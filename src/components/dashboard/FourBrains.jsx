@@ -1,0 +1,72 @@
+import { useState } from "react";
+import { Lightbulb, CheckCircle, Heart, Link2 } from "lucide-react";
+
+const brains = [
+  {
+    icon: Lightbulb,
+    label: "THINK",
+    color: "text-blue-600",
+    bg: "bg-blue-100",
+    desc: "Ideas, brainstorming, creative inspiration",
+    count: 24,
+  },
+  {
+    icon: CheckCircle,
+    label: "DO",
+    color: "text-green-600",
+    bg: "bg-green-100",
+    desc: "Reminders, tasks, lists, schedules",
+    count: 13,
+  },
+  {
+    icon: Heart,
+    label: "REMEMBER",
+    color: "text-pink-600",
+    bg: "bg-pink-100",
+    desc: "Memories, milestones, life moments",
+    count: 8,
+  },
+  {
+    icon: Link2,
+    label: "CONNECT",
+    color: "text-purple-600",
+    bg: "bg-purple-100",
+    desc: "AI finds patterns across everything",
+    count: 5,
+  },
+];
+
+export default function FourBrains() {
+  const [expanded, setExpanded] = useState(null);
+
+  return (
+    <div className="space-y-3">
+      <div className="px-5">
+        <h2 className="text-lg font-bold text-foreground">Your Four Brains</h2>
+        <p className="text-sm text-muted-foreground mt-0.5">AI sorts everything into these four</p>
+      </div>
+      <div className="grid grid-cols-2 gap-3 px-5">
+        {brains.map((brain) => (
+          <div
+            key={brain.label}
+            onClick={() => setExpanded(expanded === brain.label ? null : brain.label)}
+            className="p-4 rounded-3xl bg-card border border-border/30 shadow-sm cursor-pointer hover:shadow-md transition-all"
+          >
+            <div className="flex items-center justify-between mb-3">
+              <div className={`w-10 h-10 rounded-xl ${brain.bg} flex items-center justify-center`}>
+                <brain.icon className={`w-5 h-5 ${brain.color}`} />
+              </div>
+              <span className="text-xs font-medium text-muted-foreground">{brain.count}</span>
+            </div>
+            <h3 className="font-bold text-sm text-foreground">{brain.label}</h3>
+            {expanded === brain.label ? (
+              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{brain.desc}</p>
+            ) : (
+              <p className="text-xs text-muted-foreground mt-1 truncate">{brain.desc}</p>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

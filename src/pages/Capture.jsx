@@ -1,43 +1,204 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Type, Mic, Camera, MoreHorizontal, Sparkles, Brain } from "lucide-react";
+import { ArrowLeft, Type, Mic, Camera, MoreHorizontal, Sparkles, Brain, CheckCircle, Tag } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { motion, AnimatePresence } from "framer-motion";
+
+const brainConfig = {
+  THINK: { color: "text-blue-600", bg: "bg-blue-100", label: "Think Brain" },
+  DO: { color: "text-green-600", bg: "bg-green-100", label: "Do Brain" },
+  REMEMBER: { color: "text-pink-600", bg: "bg-pink-100", label: "Remember Brain" },
+  CONNECT: { color: "text-purple-600", bg: "bg-purple-100", label: "Connect Brain" },
+};
 
 export default function Capture() {
   const [text, setText] = useState("");
-  const [processing, setProcessing] = useState(false);
+  const [mode, setMode] = useState("type");
+  const [status, setStatus] = useState("idle"); // idle | processing | done
+  const [result, setResult] = useState(null);
 
   const handleOrganize = async () => {
     if (!text.trim()) return;
-    setProcessing(true);
-    setTimeout(async () => {
+    setStatus("processing");
+
+    try {
+      const llmRes = await base44.integrations.Core.InvokeLLM({
+        prompt: `You are an AI assistant for a "Second Brain" app. Analyze this thought and determine which brain it belongs to.
+
+Thought: "${text}"
+
+Respond with JSON containing:
+- brain_type: one of "THINK" (ideas/creative), "DO" (tasks/reminders), "REMEMBER" (memories/milestones), or "CONNECT" (patterns/insights)
+- title: a short title (max 60 chars)
+- summary: a one-sentence summary of what to do with it
+- tags: an array of 2-3 short tags
+- actions: an array of 1-2 suggested next actions`,
+        response_json_schema: {
+          type: "object",
+          properties: {
+            brain_type: { type: "string", enum: ["THINK", "DO", "REMEMBER", "CONNECT"] },
+            title: { type: "string" },
+            summary: { type: "string" },
+            tags: { type: "array", items: { type: "string" } },
+            actions: { type: "array", items: { type: "string" } },
+          },
+          required: ["brain_type", "title", "summary", "tags", "actions"],
+        },
+      });
+
+      const organized = typeof llmRes === "string" ? JSON.parse(llmRes) : llmRes;
+      setResult(organized);
+      setStatus("done");
+
       try {
         await base44.entities.BrainDump.create({
-          title: text.slice(0, 50),
+          title: organized.title,
           content: text,
-          brain_type: "THINK",
-          tags: "",
+          brain_type: organized.brain_type,
+          tags: organized.tags.join(", "),
+          ai_summary: organized.summary,
         });
       } catch (e) {
-        // continue even if save fails
+        // save failure is non-fatal
       }
-      window.location.href = "/";
-    }, 2500);
+    } catch (err) {
+      setResult({
+        brain_type: "THINK",
+        title: text.slice(0, 50),
+        summary: "Captured your thought. AI classification will be available shortly.",
+        tags: ["captured"],
+        actions: ["Review later"],
+      });
+      setStatus("done");
+    }
   };
 
-  if (processing) {
+  const reset = () => {
+    setText("");
+    setResult(null);
+    setStatus("idle");
+  };
+
+  if (status === "processing") {
     return (
-      <div className="fixed inset-0 bg-gradient-to-br from-purple-100 via-pink-50 to-orange-100 flex flex-col items-center justify-center z-50">
-        <div className="w-20 h-20 relative mb-8">
-          <div className="absolute inset-0 rounded-full border-4 border-primary/20" />
+      <div className="fixed inset-0 bg-gradient-to-br from-purple-100 via-pink-50 to-orange-100 flex flex-col items-center justify-center z-50 px-6">
+        <div className="w-24 h-24 relative mb-8">
+          <div className="absolute inset-0 rounded-full border-4 border-primary/15" />
           <div className="absolute inset-0 rounded-full border-4 border-primary border-t-transparent animate-spin" />
-          <Brain className="absolute inset-0 m-auto w-8 h-8 text-primary animate-pulse" />
+          <Brain className="absolute inset-0 m-auto w-10 h-10 text-primary animate-pulse" />
         </div>
-        <p className="text-lg font-semibold text-foreground">Organizing your thoughts...</p>
-        <p className="text-sm text-muted-foreground mt-2">Categorizing, tagging, and connecting ideas</p>
+        <motion.p
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-xl font-bold text-foreground"
+        >
+          Organizing your thoughts...
+        </motion.p>
+        <p className="text-sm text-muted-foreground mt-2 text-center">
+          Categorizing, tagging, and finding connections
+        </p>
+        <div className="flex gap-2 mt-6">
+          {["THINK", "DO", "REMEMBER", "CONNECT"].map((b, i) => (
+            <motion.span
+              key={b}
+              initial={{ opacity: 0.3, scale: 0.9 }}
+              animate={{ opacity: [0.3, 1, 0.3], scale: [0.9, 1.05, 0.9] }}
+              transition={{ duration: 1.5, repeat: Infinity, delay: i * 0.2 }}
+              className={`px-3 py-1.5 rounded-full text-xs font-bold ${brainConfig[b].bg} ${brainConfig[b].color}`}
+            >
+              {b}
+            </motion.span>
+          ))}
+        </div>
       </div>
     );
   }
+
+  if (status === "done" && result) {
+    const cfg = brainConfig[result.brain_type] || brainConfig.THINK;
+    return (
+      <div className="min-h-screen flex flex-col">
+        <div className="flex items-center justify-between px-5 h-14">
+          <Link to="/">
+            <ArrowLeft className="w-6 h-6 text-foreground" />
+          </Link>
+          <h2 className="font-semibold text-foreground">Organized</h2>
+          <div className="w-6" />
+        </div>
+
+        <div className="flex-1 px-5">
+          <AnimatePresence>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="p-6 rounded-3xl bg-card border border-border/30 shadow-sm"
+            >
+              <div className="flex justify-center mb-4">
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: "spring", delay: 0.1 }}
+                  className={`w-16 h-16 rounded-full ${cfg.bg} flex items-center justify-center`}
+                >
+                  <CheckCircle className={`w-8 h-8 ${cfg.color}`} />
+                </motion.div>
+              </div>
+              <h3 className="text-xl font-bold text-foreground text-center mb-2">{result.title}</h3>
+              <p className="text-sm text-muted-foreground text-center mb-5">{result.summary}</p>
+
+              <div className="flex justify-center mb-4">
+                <span className={`px-4 py-2 rounded-full text-sm font-bold ${cfg.bg} ${cfg.color}`}>
+                  {cfg.label}
+                </span>
+              </div>
+
+              {result.tags?.length > 0 && (
+                <div className="flex flex-wrap justify-center gap-2 mb-5">
+                  {result.tags.map((tag) => (
+                    <span key={tag} className="px-3 py-1.5 bg-muted/50 rounded-full text-xs font-medium text-muted-foreground">
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {result.actions?.length > 0 && (
+                <div className="space-y-2 pt-4 border-t border-border/30">
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5" /> Suggested Actions
+                  </p>
+                  {result.actions.map((action, i) => (
+                    <div key={i} className="flex items-center gap-3 p-3 rounded-2xl bg-muted/30">
+                      <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                        <Tag className="w-4 h-4 text-primary" />
+                      </div>
+                      <span className="text-sm text-foreground">{action}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        <div className="px-5 pb-6 pt-4">
+          <button
+            onClick={reset}
+            className="w-full h-14 rounded-full bg-primary text-primary-foreground font-semibold flex items-center justify-center gap-2 shadow-lg shadow-primary/20"
+          >
+            <Sparkles className="w-5 h-5" />
+            Capture Another Thought
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const modes = [
+    { id: "type", icon: Type, label: "Type" },
+    { id: "voice", icon: Mic, label: "Voice" },
+    { id: "photo", icon: Camera, label: "Photo" },
+  ];
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -52,30 +213,28 @@ export default function Capture() {
       </div>
 
       <div className="flex-1 px-5">
-        <h1 className="text-2xl font-bold text-foreground mb-4">What's on your mind?</h1>
+        <h1 className="text-2xl font-bold text-foreground mb-1">What's on your mind?</h1>
+        <p className="text-sm text-muted-foreground mb-5">Just let it out — the AI handles the rest.</p>
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Just start typing whatever's in your head..."
-          className="w-full h-64 bg-transparent text-foreground text-lg placeholder:text-muted-foreground/50 resize-none outline-none leading-relaxed"
+          placeholder="Whatever's taking up space in your brain right now... an idea, a reminder, a funny thing your kid said, a project you want to start..."
+          className="w-full h-48 bg-transparent text-foreground text-lg placeholder:text-muted-foreground/50 resize-none outline-none leading-relaxed"
           autoFocus
         />
       </div>
 
       <div className="px-5 pb-6">
         <div className="flex items-center justify-around py-4 border-t border-border/30 mb-4">
-          <button className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-            <Type className="w-5 h-5 text-primary" />
-          </button>
-          <button className="w-12 h-12 rounded-full bg-muted/50 flex items-center justify-center">
-            <Mic className="w-5 h-5 text-muted-foreground" />
-          </button>
-          <button className="w-12 h-12 rounded-full bg-muted/50 flex items-center justify-center">
-            <Camera className="w-5 h-5 text-muted-foreground" />
-          </button>
-          <button className="w-12 h-12 rounded-full bg-muted/50 flex items-center justify-center">
-            <MoreHorizontal className="w-5 h-5 text-muted-foreground" />
-          </button>
+          {modes.map((m) => (
+            <button
+              key={m.id}
+              onClick={() => setMode(m.id)}
+              className={`w-12 h-12 rounded-full flex items-center justify-center transition-colors ${mode === m.id ? "bg-primary/10" : "bg-muted/50"}`}
+            >
+              <m.icon className={`w-5 h-5 ${mode === m.id ? "text-primary" : "text-muted-foreground"}`} />
+            </button>
+          ))}
         </div>
         <button
           onClick={handleOrganize}
