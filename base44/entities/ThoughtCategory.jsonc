@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "emoji": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "brain_type": {
+      "type": "string"
+    },
+    "count": {
+      "type": "number"
+    },
+    "color_class": {
+      "type": "string"
+    }
+  },
+  "required": [],
+  "name": "ThoughtCategory"
+}

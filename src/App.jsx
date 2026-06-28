@@ -9,6 +9,10 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Home from './pages/Home';
 import Layout from './components/Layout';
+import Capture from './pages/Capture';
+import Categories from './pages/Categories';
+import Profile from './pages/Profile';
+import Search from './pages/Search';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -37,6 +41,10 @@ const AuthenticatedApp = () => {
         <Route path="/" element={<Home />} />
         <Route path="/Login" element={<Login />} />
         <Route path="/Register" element={<Register />} />
+                <Route path="/capture" element={<Capture />} />
+        <Route path="/categories" element={<Categories />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/search" element={<Search />} />
         {/* Add your page Route elements here */}
       </Route>
       <Route path="*" element={<PageNotFound />} />

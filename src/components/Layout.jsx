@@ -1,15 +1,15 @@
 import { Outlet } from "react-router-dom";
-import Header from "./Header";
-import Footer from "./Footer";
+import BottomNav from "./BottomNav";
 
 export default function Layout() {
   return (
-    <div className="bg-background text-foreground min-h-screen">
-      <Header />
-      <main className="pt-16">
-        <Outlet />
-      </main>
-      <Footer />
+    <div className="min-h-screen bg-background flex justify-center">
+      <div className="w-full max-w-md bg-background min-h-screen relative shadow-2xl shadow-black/5">
+        <main className="pb-24">
+          <Outlet />
+        </main>
+        <BottomNav />
+      </div>
     </div>
   );
 }

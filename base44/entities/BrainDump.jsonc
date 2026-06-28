@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "content": {
+      "type": "string"
+    },
+    "brain_type": {
+      "type": "string"
+    },
+    "tags": {
+      "type": "string"
+    },
+    "ai_summary": {
+      "type": "string"
+    },
+    "created_date": {
+      "type": "string"
+    }
+  },
+  "required": [],
+  "name": "BrainDump"
+}
