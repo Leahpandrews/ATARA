@@ -25,7 +25,7 @@ export default function Categories() {
 
       <div className="px-5">
         <h1 className="text-2xl font-bold text-foreground mb-1">Your Brain is organized!</h1>
-        <p className="text-sm text-muted-foreground mb-6">Organized by AI, customized by you</p>
+        <p className="text-sm text-muted-foreground mb-6">Here's where your thoughts live. Organized by AI, customized by you</p>
 
         <div className="grid grid-cols-3 gap-3">
           {categories.map((cat) =>
