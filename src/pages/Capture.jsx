@@ -8,7 +8,7 @@ const brainConfig = {
   THINK: { color: "text-blue-600", bg: "bg-blue-100", label: "Think Brain" },
   DO: { color: "text-green-600", bg: "bg-green-100", label: "Do Brain" },
   REMEMBER: { color: "text-pink-600", bg: "bg-pink-100", label: "Remember Brain" },
-  CONNECT: { color: "text-purple-600", bg: "bg-purple-100", label: "Connect Brain" },
+  CONNECT: { color: "text-purple-600", bg: "bg-purple-100", label: "Connect Brain" }
 };
 
 export default function Capture() {
@@ -40,10 +40,10 @@ Respond with JSON containing:
             title: { type: "string" },
             summary: { type: "string" },
             tags: { type: "array", items: { type: "string" } },
-            actions: { type: "array", items: { type: "string" } },
+            actions: { type: "array", items: { type: "string" } }
           },
-          required: ["brain_type", "title", "summary", "tags", "actions"],
-        },
+          required: ["brain_type", "title", "summary", "tags", "actions"]
+        }
       });
 
       const organized = typeof llmRes === "string" ? JSON.parse(llmRes) : llmRes;
@@ -56,18 +56,18 @@ Respond with JSON containing:
           content: text,
           brain_type: organized.brain_type,
           tags: organized.tags.join(", "),
-          ai_summary: organized.summary,
+          ai_summary: organized.summary
         });
       } catch (e) {
+
         // save failure is non-fatal
-      }
-    } catch (err) {
+      }} catch (err) {
       setResult({
         brain_type: "THINK",
         title: text.slice(0, 50),
         summary: "Captured your thought. AI classification will be available shortly.",
         tags: ["captured"],
-        actions: ["Review later"],
+        actions: ["Review later"]
       });
       setStatus("done");
     }
@@ -90,28 +90,28 @@ Respond with JSON containing:
         <motion.p
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-xl font-bold text-foreground"
-        >
+          className="text-xl font-bold text-foreground">
+          
           Organizing your thoughts...
         </motion.p>
         <p className="text-sm text-muted-foreground mt-2 text-center">
           Categorizing, tagging, and finding connections
         </p>
         <div className="flex gap-2 mt-6">
-          {["THINK", "DO", "REMEMBER", "CONNECT"].map((b, i) => (
-            <motion.span
-              key={b}
-              initial={{ opacity: 0.3, scale: 0.9 }}
-              animate={{ opacity: [0.3, 1, 0.3], scale: [0.9, 1.05, 0.9] }}
-              transition={{ duration: 1.5, repeat: Infinity, delay: i * 0.2 }}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold ${brainConfig[b].bg} ${brainConfig[b].color}`}
-            >
+          {["THINK", "DO", "REMEMBER", "CONNECT"].map((b, i) =>
+          <motion.span
+            key={b}
+            initial={{ opacity: 0.3, scale: 0.9 }}
+            animate={{ opacity: [0.3, 1, 0.3], scale: [0.9, 1.05, 0.9] }}
+            transition={{ duration: 1.5, repeat: Infinity, delay: i * 0.2 }}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold ${brainConfig[b].bg} ${brainConfig[b].color}`}>
+            
               {b}
             </motion.span>
-          ))}
+          )}
         </div>
-      </div>
-    );
+      </div>);
+
   }
 
   if (status === "done" && result) {
@@ -131,15 +131,15 @@ Respond with JSON containing:
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="p-6 rounded-3xl bg-card border border-border/30 shadow-sm"
-            >
+              className="p-6 rounded-3xl bg-card border border-border/30 shadow-sm">
+              
               <div className="flex justify-center mb-4">
                 <motion.div
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={{ type: "spring", delay: 0.1 }}
-                  className={`w-16 h-16 rounded-full ${cfg.bg} flex items-center justify-center`}
-                >
+                  className={`w-16 h-16 rounded-full ${cfg.bg} flex items-center justify-center`}>
+                  
                   <CheckCircle className={`w-8 h-8 ${cfg.color}`} />
                 </motion.div>
               </div>
@@ -152,31 +152,31 @@ Respond with JSON containing:
                 </span>
               </div>
 
-              {result.tags?.length > 0 && (
-                <div className="flex flex-wrap justify-center gap-2 mb-5">
-                  {result.tags.map((tag) => (
-                    <span key={tag} className="px-3 py-1.5 bg-muted/50 rounded-full text-xs font-medium text-muted-foreground">
+              {result.tags?.length > 0 &&
+              <div className="flex flex-wrap justify-center gap-2 mb-5">
+                  {result.tags.map((tag) =>
+                <span key={tag} className="px-3 py-1.5 bg-muted/50 rounded-full text-xs font-medium text-muted-foreground">
                       #{tag}
                     </span>
-                  ))}
+                )}
                 </div>
-              )}
+              }
 
-              {result.actions?.length > 0 && (
-                <div className="space-y-2 pt-4 border-t border-border/30">
+              {result.actions?.length > 0 &&
+              <div className="space-y-2 pt-4 border-t border-border/30">
                   <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5" /> Suggested Actions
                   </p>
-                  {result.actions.map((action, i) => (
-                    <div key={i} className="flex items-center gap-3 p-3 rounded-2xl bg-muted/30">
+                  {result.actions.map((action, i) =>
+                <div key={i} className="flex items-center gap-3 p-3 rounded-2xl bg-muted/30">
                       <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                         <Tag className="w-4 h-4 text-primary" />
                       </div>
                       <span className="text-sm text-foreground">{action}</span>
                     </div>
-                  ))}
+                )}
                 </div>
-              )}
+              }
             </motion.div>
           </AnimatePresence>
         </div>
@@ -184,21 +184,21 @@ Respond with JSON containing:
         <div className="px-5 pb-6 pt-4">
           <button
             onClick={reset}
-            className="w-full h-14 rounded-full bg-primary text-primary-foreground font-semibold flex items-center justify-center gap-2 shadow-lg shadow-primary/20"
-          >
+            className="w-full h-14 rounded-full bg-primary text-primary-foreground font-semibold flex items-center justify-center gap-2 shadow-lg shadow-primary/20">
+            
             <Sparkles className="w-5 h-5" />
             Capture Another Thought
           </button>
         </div>
-      </div>
-    );
+      </div>);
+
   }
 
   const modes = [
-    { id: "type", icon: Type, label: "Type" },
-    { id: "voice", icon: Mic, label: "Voice" },
-    { id: "photo", icon: Camera, label: "Photo" },
-  ];
+  { id: "type", icon: Type, label: "Type" },
+  { id: "voice", icon: Mic, label: "Voice" },
+  { id: "photo", icon: Camera, label: "Photo" }];
+
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -214,37 +214,37 @@ Respond with JSON containing:
 
       <div className="flex-1 px-5">
         <h1 className="text-2xl font-bold text-foreground mb-1">What's on your mind?</h1>
-        <p className="text-sm text-muted-foreground mb-5">Just let it out — the AI handles the rest.</p>
+        <p className="text-sm text-muted-foreground mb-5">Just get your thoughts out...AI will handle t</p>
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Whatever's taking up space in your brain right now... an idea, a reminder, a funny thing your kid said, a project you want to start..."
           className="w-full h-48 bg-transparent text-foreground text-lg placeholder:text-muted-foreground/50 resize-none outline-none leading-relaxed"
-          autoFocus
-        />
+          autoFocus />
+        
       </div>
 
       <div className="px-5 pb-6">
         <div className="flex items-center justify-around py-4 border-t border-border/30 mb-4">
-          {modes.map((m) => (
-            <button
-              key={m.id}
-              onClick={() => setMode(m.id)}
-              className={`w-12 h-12 rounded-full flex items-center justify-center transition-colors ${mode === m.id ? "bg-primary/10" : "bg-muted/50"}`}
-            >
+          {modes.map((m) =>
+          <button
+            key={m.id}
+            onClick={() => setMode(m.id)}
+            className={`w-12 h-12 rounded-full flex items-center justify-center transition-colors ${mode === m.id ? "bg-primary/10" : "bg-muted/50"}`}>
+            
               <m.icon className={`w-5 h-5 ${mode === m.id ? "text-primary" : "text-muted-foreground"}`} />
             </button>
-          ))}
+          )}
         </div>
         <button
           onClick={handleOrganize}
           disabled={!text.trim()}
-          className="w-full h-14 rounded-full bg-primary text-primary-foreground font-semibold flex items-center justify-center gap-2 disabled:opacity-40 shadow-lg shadow-primary/20"
-        >
+          className="w-full h-14 rounded-full bg-primary text-primary-foreground font-semibold flex items-center justify-center gap-2 disabled:opacity-40 shadow-lg shadow-primary/20">
+          
           <Sparkles className="w-5 h-5" />
           Organize My Thoughts
         </button>
       </div>
-    </div>
-  );
+    </div>);
+
 }
