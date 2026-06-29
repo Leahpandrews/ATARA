@@ -60,9 +60,9 @@ Respond with JSON containing:
         });
       } catch (e) {
 
+
         // save failure is non-fatal
-      }} catch (err) {
-      setResult({
+      }} catch (err) {setResult({
         brain_type: "THINK",
         title: text.slice(0, 50),
         summary: "Captured your thought. AI classification will be available shortly.",
@@ -214,7 +214,7 @@ Respond with JSON containing:
 
       <div className="flex-1 px-5">
         <h1 className="text-2xl font-bold text-foreground mb-1">What's on your mind?</h1>
-        <p className="text-sm text-muted-foreground mb-5">Just get your thoughts out...AI will handle t</p>
+        <p className="text-sm text-muted-foreground mb-5">Just get your thoughts out...your AI assistant will handle the rest!</p>
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
