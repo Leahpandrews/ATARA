@@ -35,7 +35,7 @@ export default function Login() {
   return (
     <AuthLayout
       icon={LogIn}
-      title="Welcome back"
+      title="Ready to organize your thoughts?"
       subtitle="Log in to your account"
       footer={
         <>
