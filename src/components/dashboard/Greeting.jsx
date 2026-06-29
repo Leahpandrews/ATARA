@@ -5,7 +5,7 @@ export default function Greeting() {
       <h1 className="text-2xl font-bold text-foreground mt-1.5 leading-tight">
         What's taking up space in your brain today?
       </h1>
-      <p className="text-sm text-muted-foreground mt-2">Let it all out. I'll take care of the rest.</p>
-    </div>
-  );
+      <p className="text-sm text-muted-foreground mt-2">Get it out. Get Clarity. Get things done.</p>
+    </div>);
+
 }
