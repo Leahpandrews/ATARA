@@ -9,7 +9,7 @@ export default function BrainDumpCTA() {
           <Brain className="w-6 h-6 text-primary" />
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="font-bold text-foreground text-base">Brain Dump</h3>
+          <h3 className="font-bold text-foreground text-base">Ready to unload your thoughts?</h3>
           <p className="text-xs text-muted-foreground">Dump whatever's in your head</p>
         </div>
         <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-md shadow-primary/20">
