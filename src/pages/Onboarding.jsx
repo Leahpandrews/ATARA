@@ -11,11 +11,11 @@ import StepCalendars from "@/components/onboarding/StepCalendars";
 import StepRecap from "@/components/onboarding/StepRecap";
 
 const DEFAULT_FOLDERS = [
-  { name: "Family", emoji: "❤️", brain_type: "REMEMBER" },
-  { name: "Work", emoji: "💼", brain_type: "DO" },
-  { name: "Kids", emoji: "🧸", brain_type: "REMEMBER" },
-  { name: "Projects", emoji: "🚀", brain_type: "DO" },
-  { name: "Grocery List", emoji: "🛒", brain_type: "DO" },
+  { name: "Family", emoji: "❤️" },
+  { name: "Work", emoji: "💼" },
+  { name: "Kids", emoji: "🧸" },
+  { name: "Projects", emoji: "🚀" },
+  { name: "Grocery List", emoji: "🛒" },
 ];
 
 const TOTAL = 8;
@@ -26,7 +26,7 @@ const META = [
   {
     title: "Your categories",
     subtitle:
-      "Set up folders for your thoughts — like Family, Work, or Projects. Each one lives under one of your four brains. Add up to 15.",
+      "Set up folders for your thoughts — like Family, Work, or Projects. I'll automatically file each thought into the right brain. Add up to 15.",
   },
   {
     title: "Tell me about you",
@@ -81,7 +81,6 @@ export default function Onboarding() {
           folders.map((f) => ({
             name: f.name,
             emoji: f.emoji || "",
-            brain_type: f.brain_type || "",
             count: 0,
           }))
         );
