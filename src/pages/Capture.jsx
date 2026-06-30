@@ -61,14 +61,14 @@ Respond with JSON containing:
       } catch (e) {
 
 
+
         // save failure is non-fatal
-      }} catch (err) {setResult({
-        brain_type: "THINK",
-        title: text.slice(0, 50),
-        summary: "Captured your thought. AI classification will be available shortly.",
-        tags: ["captured"],
-        actions: ["Review later"]
-      });
+      }} catch (err) {setResult({ brain_type: "THINK",
+          title: text.slice(0, 50),
+          summary: "Captured your thought. AI classification will be available shortly.",
+          tags: ["captured"],
+          actions: ["Review later"]
+        });
       setStatus("done");
     }
   };
@@ -206,7 +206,7 @@ Respond with JSON containing:
         <Link to="/">
           <ArrowLeft className="w-6 h-6 text-foreground" />
         </Link>
-        <h2 className="font-semibold text-foreground">Brain Dump</h2>
+        <h2 className="font-semibold text-foreground">Unload Here</h2>
         <button>
           <MoreHorizontal className="w-6 h-6 text-foreground" />
         </button>
