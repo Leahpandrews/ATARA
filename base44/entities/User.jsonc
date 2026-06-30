@@ -7,6 +7,36 @@
         "admin",
         "user"
       ]
+    },
+    "preferred_name": {
+      "type": "string",
+      "description": "The name the user wants to be called"
+    },
+    "ai_name": {
+      "type": "string",
+      "description": "The name the user chose for their AI assistant"
+    },
+    "bio": {
+      "type": "string",
+      "description": "The user's self-description to help the AI assist them"
+    },
+    "connected_drives": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Cloud drives the user selected to connect"
+    },
+    "connected_calendars": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Calendars the user selected to connect"
+    },
+    "onboarding_complete": {
+      "type": "boolean",
+      "description": "Whether the user has finished the onboarding wizard"
     }
   },
   "required": [

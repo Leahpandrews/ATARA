@@ -13,6 +13,7 @@ import Capture from './pages/Capture';
 import Categories from './pages/Categories';
 import Profile from './pages/Profile';
 import Search from './pages/Search';
+import Onboarding from './pages/Onboarding';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -37,6 +38,7 @@ const AuthenticatedApp = () => {
 
   return (
     <Routes>
+      <Route path="/onboarding" element={<Onboarding />} />
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
         <Route path="/Login" element={<Login />} />
