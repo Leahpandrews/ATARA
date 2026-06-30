@@ -1,7 +1,6 @@
 import Header from "@/components/Header";
 import Greeting from "@/components/dashboard/Greeting";
 import BrainDumpCTA from "@/components/dashboard/BrainDumpCTA";
-import QuickCapture from "@/components/dashboard/QuickCapture";
 import FourBrains from "@/components/dashboard/FourBrains";
 import RecentDumps from "@/components/dashboard/RecentDumps";
 import TodayFocus from "@/components/dashboard/TodayFocus";
@@ -14,7 +13,6 @@ export default function Home() {
       <div className="space-y-7 py-4">
         <Greeting />
         <BrainDumpCTA />
-        <QuickCapture />
         <FourBrains />
         <RecentDumps />
         <TodayFocus />
