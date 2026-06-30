@@ -2,6 +2,7 @@
 module.exports = {
   darkMode: ['class'],
   content: [
+    './index.html',
     './src/**/*.{js,jsx,ts,tsx}',
     './components/**/*.{js,jsx,ts,tsx}',
     './pages/**/*.{js,jsx,ts,tsx}',
@@ -17,6 +18,18 @@ module.exports = {
     extend: {
 
       colors: {
+        navy: {
+          100: '#dde3ef',
+          600: '#1e2a4a',
+        },
+        coral: {
+          100: '#f4ddd6',
+          600: '#c47a6a',
+        },
+        mustard: {
+          100: '#efe1b5',
+          600: '#a6841f',
+        },
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',

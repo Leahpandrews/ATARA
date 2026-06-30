@@ -2,11 +2,11 @@ import { Plane, Utensils, Mic, Briefcase, Home, Plus } from "lucide-react";
 import SectionHeader from "./SectionHeader";
 
 const categories = [
-  { name: "Travel", icon: Plane, bg: "bg-blue-100", color: "text-blue-600", count: 18 },
+  { name: "Travel", icon: Plane, bg: "bg-navy-100", color: "text-navy-600", count: 18 },
   { name: "Recipes", icon: Utensils, bg: "bg-orange-100", color: "text-orange-600", count: 7 },
-  { name: "Podcast", icon: Mic, bg: "bg-purple-100", color: "text-purple-600", count: 12 },
+  { name: "Podcast", icon: Mic, bg: "bg-mustard-100", color: "text-mustard-600", count: 12 },
   { name: "Work", icon: Briefcase, bg: "bg-yellow-100", color: "text-yellow-600", count: 25 },
-  { name: "Home", icon: Home, bg: "bg-blue-100", color: "text-blue-600", count: 9 },
+  { name: "Home", icon: Home, bg: "bg-navy-100", color: "text-navy-600", count: 9 },
 ];
 
 export default function CategoryGrid() {
