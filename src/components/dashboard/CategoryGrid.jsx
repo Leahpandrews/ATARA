@@ -3,9 +3,9 @@ import SectionHeader from "./SectionHeader";
 
 const categories = [
   { name: "Travel", icon: Plane, bg: "bg-navy-100", color: "text-navy-600", count: 18 },
-  { name: "Recipes", icon: Utensils, bg: "bg-orange-100", color: "text-orange-600", count: 7 },
+  { name: "Recipes", icon: Utensils, bg: "bg-coral-100", color: "text-coral-600", count: 7 },
   { name: "Podcast", icon: Mic, bg: "bg-mustard-100", color: "text-mustard-600", count: 12 },
-  { name: "Work", icon: Briefcase, bg: "bg-yellow-100", color: "text-yellow-600", count: 25 },
+  { name: "Work", icon: Briefcase, bg: "bg-mustard-100", color: "text-mustard-600", count: 25 },
   { name: "Home", icon: Home, bg: "bg-navy-100", color: "text-navy-600", count: 9 },
 ];
 

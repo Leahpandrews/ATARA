@@ -4,8 +4,8 @@ import SectionHeader from "./SectionHeader";
 const dumps = [
   { title: "Vacation Ideas", time: "2h ago", count: "23 items", icon: Palmtree, bg: "bg-green-100", color: "text-green-600" },
   { title: "Podcast Episode", time: "5h ago", count: "8 items", icon: Mic, bg: "bg-mustard-100", color: "text-mustard-600" },
-  { title: "Birthday Gifts", time: "Yesterday", count: "12 items", icon: Gift, bg: "bg-orange-100", color: "text-orange-600" },
-  { title: "Business Idea", time: "2d ago", count: "5 items", icon: Lightbulb, bg: "bg-yellow-100", color: "text-yellow-600" },
+  { title: "Birthday Gifts", time: "Yesterday", count: "12 items", icon: Gift, bg: "bg-coral-100", color: "text-coral-600" },
+  { title: "Business Idea", time: "2d ago", count: "5 items", icon: Lightbulb, bg: "bg-mustard-100", color: "text-mustard-600" },
 ];
 
 export default function RecentDumps() {
