@@ -11,10 +11,11 @@ import StepCalendars from "@/components/onboarding/StepCalendars";
 import StepRecap from "@/components/onboarding/StepRecap";
 
 const DEFAULT_FOLDERS = [
-  { name: "Think", emoji: "💡", brain_type: "THINK" },
-  { name: "Do", emoji: "✅", brain_type: "DO" },
-  { name: "Remember", emoji: "❤️", brain_type: "REMEMBER" },
-  { name: "Connect", emoji: "🔗", brain_type: "CONNECT" },
+  { name: "Family", emoji: "❤️", brain_type: "REMEMBER" },
+  { name: "Work", emoji: "💼", brain_type: "DO" },
+  { name: "Kids", emoji: "🧸", brain_type: "REMEMBER" },
+  { name: "Projects", emoji: "🚀", brain_type: "DO" },
+  { name: "Grocery List", emoji: "🛒", brain_type: "DO" },
 ];
 
 const TOTAL = 8;
@@ -23,9 +24,9 @@ const META = [
   { title: "Welcome!", subtitle: "What should I call you?" },
   { title: "Name your assistant", subtitle: "What would you like to call me?" },
   {
-    title: "Your folders",
+    title: "Your categories",
     subtitle:
-      "These are your primary folders — rename, delete, or add your own (up to 10).",
+      "Set up folders for your thoughts — like Family, Work, or Projects. Each one lives under one of your four brains. Add up to 15.",
   },
   {
     title: "Tell me about you",

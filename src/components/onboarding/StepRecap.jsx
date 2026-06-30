@@ -26,7 +26,7 @@ export default function StepRecap({
     { icon: Bot, label: "Your assistant", value: aiName || "Not named yet" },
     {
       icon: Folder,
-      label: "Folders",
+      label: "Categories",
       value: folders.length
         ? folders.map((f) => f.name).join(", ")
         : "None",
