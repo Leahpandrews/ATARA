@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Type, Mic, Camera, MoreHorizontal, Sparkles, Brain, CheckCircle, Tag } from "lucide-react";
+import { ArrowLeft, Type, Mic, Camera, MoreHorizontal, Sparkles, Brain, CheckCircle, Tag, X, Image as ImageIcon } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -17,6 +17,9 @@ export default function Capture() {
   const [status, setStatus] = useState("idle"); // idle | processing | done
   const [result, setResult] = useState(null);
   const [categories, setCategories] = useState([]);
+  const [photoUrl, setPhotoUrl] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     (async () => {
@@ -29,30 +32,48 @@ export default function Capture() {
     })();
   }, []);
 
+  const handlePhotoPick = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const up = await base44.integrations.Core.UploadFile({ file });
+      setPhotoUrl(up.file_url);
+    } catch (err) {
+      // ignore upload errors
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
   const handleOrganize = async () => {
-    if (!text.trim()) return;
+    if (!text.trim() && !photoUrl) return;
     setStatus("processing");
 
     let organized;
     try {
       const llmRes = await base44.integrations.Core.InvokeLLM({
         prompt: `You are an AI assistant for a "Second Brain" app. Analyze this thought and determine which brain it belongs to.
-
-Thought: "${text}"
+${photoUrl ? "The user attached a photo. Look at it carefully and treat what's in the photo as the thought." : ""}
+${text.trim() ? `Additional notes from the user: "${text}"` : ""}
 
 Respond with JSON containing:
 - brain_type: one of "THINK" (ideas/creative), "DO" (tasks/reminders), "REMEMBER" (memories/milestones), or "CONNECT" (patterns/insights)
 - title: a short title (max 60 chars)
+- content: ${photoUrl ? "a 1-3 sentence description of what's in the photo" : "the user's thought, lightly cleaned up but preserving their meaning"}
 - summary: a one-sentence summary of what to do with it
 - tags: an array of 2-3 short tags
 - actions: an array of 1-2 suggested next actions
 - category: pick the single best-fitting category name from the user's categories below (an empty string if none fit). User's categories: ${categories.length ? categories.join(", ") : "(none yet)"}
 - scheduled_event: if brain_type is "DO", propose a sensible schedule based on the thought (a near-future date and time, typically a 1-hour block, or all-day if no specific time makes sense). Provide start and end as ISO 8601 strings in local time (e.g. "2026-07-03T09:00:00"). Set all_day to true only if no specific time makes sense. If brain_type is not "DO", set this to null.`,
+        file_urls: photoUrl ? [photoUrl] : undefined,
         response_json_schema: {
           type: "object",
           properties: {
             brain_type: { type: "string", enum: ["THINK", "DO", "REMEMBER", "CONNECT"] },
             title: { type: "string" },
+            content: { type: "string" },
             summary: { type: "string" },
             tags: { type: "array", items: { type: "string" } },
             actions: { type: "array", items: { type: "string" } },
@@ -66,14 +87,15 @@ Respond with JSON containing:
               }
             }
           },
-          required: ["brain_type", "title", "summary", "tags", "actions", "category", "scheduled_event"]
+          required: ["brain_type", "title", "content", "summary", "tags", "actions", "category", "scheduled_event"]
         }
       });
       organized = typeof llmRes === "string" ? JSON.parse(llmRes) : llmRes;
     } catch (err) {
       organized = {
         brain_type: "THINK",
-        title: text.slice(0, 50),
+        title: text.slice(0, 50) || (photoUrl ? "Photo capture" : "Untitled"),
+        content: text || (photoUrl ? "Photo captured." : ""),
         summary: "Captured your thought. AI classification will be available shortly.",
         tags: ["captured"],
         actions: ["Review later"],
@@ -88,12 +110,13 @@ Respond with JSON containing:
     try {
       await base44.entities.BrainDump.create({
         title: organized.title,
-        content: text,
+        content: organized.content || text,
         brain_type: organized.brain_type,
         category: organized.category || "",
         tags: (organized.tags || []).join(", "),
         actions: (organized.actions || []).join("|||"),
-        ai_summary: organized.summary
+        ai_summary: organized.summary,
+        photo_url: photoUrl || ""
       });
     } catch (e) {
       // save failure is non-fatal
@@ -117,6 +140,7 @@ Respond with JSON containing:
 
   const reset = () => {
     setText("");
+    setPhotoUrl("");
     setResult(null);
     setStatus("idle");
   };
@@ -262,13 +286,61 @@ Respond with JSON containing:
       <div className="flex-1 px-5">
         <h1 className="text-2xl font-bold text-foreground mb-1">What's on your mind?</h1>
         <p className="text-sm text-muted-foreground mb-5">Just get your thoughts out...your AI assistant will handle the rest!</p>
-        <textarea
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Whatever's taking up space in your brain right now... an idea, a reminder, a funny thing your kid said, a project you want to start..."
-          className="w-full h-48 bg-transparent text-foreground text-lg placeholder:text-muted-foreground/50 resize-none outline-none leading-relaxed"
-          autoFocus />
-        
+
+        {mode === "photo" ? (
+          <div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={handlePhotoPick}
+              className="hidden"
+            />
+            {photoUrl ? (
+              <div className="relative rounded-3xl overflow-hidden border border-border/30">
+                <img src={photoUrl} alt="capture" className="w-full max-h-64 object-cover" />
+                <button
+                  onClick={() => setPhotoUrl("")}
+                  className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/50 text-white flex items-center justify-center"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                className="w-full h-48 rounded-3xl border-2 border-dashed border-border/50 flex flex-col items-center justify-center gap-3 text-muted-foreground hover:bg-muted/30 transition-colors"
+              >
+                {uploading ? (
+                  <div className="w-8 h-8 border-4 border-muted border-t-primary rounded-full animate-spin" />
+                ) : (
+                  <>
+                    <div className="w-14 h-14 rounded-2xl bg-muted/50 flex items-center justify-center">
+                      <ImageIcon className="w-7 h-7" />
+                    </div>
+                    <p className="text-sm font-medium">Tap to add a photo</p>
+                    <p className="text-xs text-muted-foreground/70">Your assistant will describe & organize it</p>
+                  </>
+                )}
+              </button>
+            )}
+            <textarea
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="Add a note about this photo (optional)..."
+              className="mt-4 w-full h-20 bg-transparent text-foreground text-base placeholder:text-muted-foreground/50 resize-none outline-none leading-relaxed"
+            />
+          </div>
+        ) : (
+          <textarea
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Whatever's taking up space in your brain right now... an idea, a reminder, a funny thing your kid said, a project you want to start..."
+            className="w-full h-48 bg-transparent text-foreground text-lg placeholder:text-muted-foreground/50 resize-none outline-none leading-relaxed"
+            autoFocus
+          />
+        )}
       </div>
 
       <div className="px-5 pb-6">
@@ -285,7 +357,7 @@ Respond with JSON containing:
         </div>
         <button
           onClick={handleOrganize}
-          disabled={!text.trim()}
+          disabled={!text.trim() && !photoUrl}
           className="w-full h-14 rounded-full bg-primary text-primary-foreground font-semibold flex items-center justify-center gap-2 disabled:opacity-40 shadow-lg shadow-primary/20">
           
           <Sparkles className="w-5 h-5" />

@@ -208,15 +208,23 @@ export default function ThoughtDetail() {
         </div>
 
         {editMode ? (
-          <textarea
-            value={form.content}
-            onChange={(e) => setForm({ ...form, content: e.target.value })}
-            placeholder="Edit your thought..."
-            className="w-full max-h-[45vh] overflow-y-auto p-4 rounded-3xl bg-card border border-border/30 text-foreground text-base leading-relaxed resize-none outline-none focus:ring-1 focus:ring-primary mb-4"
-          />
+          <div className="mb-4">
+            {thought.photo_url && (
+              <img src={thought.photo_url} alt={thought.title} className="w-full max-h-60 object-cover rounded-2xl mb-3" />
+            )}
+            <textarea
+              value={form.content}
+              onChange={(e) => setForm({ ...form, content: e.target.value })}
+              placeholder="Edit your thought..."
+              className="w-full max-h-[45vh] overflow-y-auto p-4 rounded-3xl bg-card border border-border/30 text-foreground text-base leading-relaxed resize-none outline-none focus:ring-1 focus:ring-primary"
+            />
+          </div>
         ) : (
-          <div className="max-h-[45vh] overflow-y-auto p-4 rounded-3xl bg-card border border-border/30 mb-4 whitespace-pre-wrap text-foreground text-base leading-relaxed">
-            {thought.content || "No content."}
+          <div className="max-h-[45vh] overflow-y-auto p-4 rounded-3xl bg-card border border-border/30 mb-4">
+            {thought.photo_url && (
+              <img src={thought.photo_url} alt={thought.title} className="w-full max-h-60 object-cover rounded-2xl mb-3" />
+            )}
+            <p className="whitespace-pre-wrap text-foreground text-base leading-relaxed">{thought.content || "No content."}</p>
           </div>
         )}
 

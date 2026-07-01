@@ -22,6 +22,9 @@
     "ai_summary": {
       "type": "string"
     },
+    "photo_url": {
+      "type": "string"
+    },
     "created_date": {
       "type": "string"
     }
