@@ -14,6 +14,7 @@ import Categories from './pages/Categories';
 import Profile from './pages/Profile';
 import Search from './pages/Search';
 import Onboarding from './pages/Onboarding';
+import Calendar from './pages/Calendar';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -47,6 +48,7 @@ const AuthenticatedApp = () => {
         <Route path="/categories" element={<Categories />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/search" element={<Search />} />
+        <Route path="/calendar" element={<Calendar />} />
         {/* Add your page Route elements here */}
       </Route>
       <Route path="*" element={<PageNotFound />} />

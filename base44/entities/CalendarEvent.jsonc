@@ -1,0 +1,33 @@
+{
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "start_datetime": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "end_datetime": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "all_day": {
+      "type": "boolean"
+    },
+    "brain_type": {
+      "type": "string"
+    },
+    "brain_dump_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "title",
+    "start_datetime"
+  ],
+  "name": "CalendarEvent"
+}

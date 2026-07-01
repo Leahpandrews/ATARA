@@ -21,6 +21,7 @@ export default function Capture() {
     if (!text.trim()) return;
     setStatus("processing");
 
+    let organized;
     try {
       const llmRes = await base44.integrations.Core.InvokeLLM({
         prompt: `You are an AI assistant for a "Second Brain" app. Analyze this thought and determine which brain it belongs to.
@@ -32,7 +33,8 @@ Respond with JSON containing:
 - title: a short title (max 60 chars)
 - summary: a one-sentence summary of what to do with it
 - tags: an array of 2-3 short tags
-- actions: an array of 1-2 suggested next actions`,
+- actions: an array of 1-2 suggested next actions
+- scheduled_event: if brain_type is "DO", propose a sensible schedule based on the thought (a near-future date and time, typically a 1-hour block, or all-day if no specific time makes sense). Provide start and end as ISO 8601 strings in local time (e.g. "2026-07-03T09:00:00"). Set all_day to true only if no specific time makes sense. If brain_type is not "DO", set this to null.`,
         response_json_schema: {
           type: "object",
           properties: {
@@ -40,36 +42,59 @@ Respond with JSON containing:
             title: { type: "string" },
             summary: { type: "string" },
             tags: { type: "array", items: { type: "string" } },
-            actions: { type: "array", items: { type: "string" } }
+            actions: { type: "array", items: { type: "string" } },
+            scheduled_event: {
+              type: "object",
+              properties: {
+                start: { type: "string" },
+                end: { type: "string" },
+                all_day: { type: "boolean" }
+              }
+            }
           },
-          required: ["brain_type", "title", "summary", "tags", "actions"]
+          required: ["brain_type", "title", "summary", "tags", "actions", "scheduled_event"]
         }
       });
+      organized = typeof llmRes === "string" ? JSON.parse(llmRes) : llmRes;
+    } catch (err) {
+      organized = {
+        brain_type: "THINK",
+        title: text.slice(0, 50),
+        summary: "Captured your thought. AI classification will be available shortly.",
+        tags: ["captured"],
+        actions: ["Review later"],
+        scheduled_event: null
+      };
+    }
 
-      const organized = typeof llmRes === "string" ? JSON.parse(llmRes) : llmRes;
-      setResult(organized);
-      setStatus("done");
+    setResult(organized);
+    setStatus("done");
 
+    try {
+      await base44.entities.BrainDump.create({
+        title: organized.title,
+        content: text,
+        brain_type: organized.brain_type,
+        tags: (organized.tags || []).join(", "),
+        ai_summary: organized.summary
+      });
+    } catch (e) {
+      // save failure is non-fatal
+    }
+
+    if (organized.brain_type === "DO" && organized.scheduled_event) {
       try {
-        await base44.entities.BrainDump.create({
+        await base44.entities.CalendarEvent.create({
           title: organized.title,
-          content: text,
-          brain_type: organized.brain_type,
-          tags: organized.tags.join(", "),
-          ai_summary: organized.summary
+          description: organized.summary,
+          start_datetime: organized.scheduled_event.start,
+          end_datetime: organized.scheduled_event.end,
+          all_day: !!organized.scheduled_event.all_day,
+          brain_type: "DO"
         });
       } catch (e) {
-
-
-
-        // save failure is non-fatal
-      }} catch (err) {setResult({ brain_type: "THINK",
-          title: text.slice(0, 50),
-          summary: "Captured your thought. AI classification will be available shortly.",
-          tags: ["captured"],
-          actions: ["Review later"]
-        });
-      setStatus("done");
+        // calendar save failure is non-fatal
+      }
     }
   };
 
