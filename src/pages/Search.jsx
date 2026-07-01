@@ -1,9 +1,10 @@
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Search as SearchIcon, Mic } from "lucide-react";
+import { ArrowLeft, Search as SearchIcon } from "lucide-react";
 import moment from "moment";
 import { useBrainDumps } from "@/hooks/useBrainData";
 import { getBrainMeta } from "@/components/dashboard/brainMeta";
+import DictateButton from "@/components/DictateButton";
 
 const tabs = ["All", "Think", "Do", "Remember", "Connect"];
 const tabToBrain = { Think: "THINK", Do: "DO", Remember: "REMEMBER", Connect: "CONNECT" };
@@ -12,50 +13,6 @@ export default function Search() {
   const [query, setQuery] = useState("");
   const [activeTab, setActiveTab] = useState("All");
   const { data: dumps = [], isLoading } = useBrainDumps();
-
-  const [listening, setListening] = useState(false);
-  const recognitionRef = useRef(null);
-
-  useEffect(() => {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) return;
-    const rec = new SR();
-    rec.continuous = false;
-    rec.interimResults = true;
-    rec.lang = "en-US";
-    let finalText = "";
-    rec.onresult = (e) => {
-      let interim = "";
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const t = e.results[i][0].transcript;
-        if (e.results[i].isFinal) finalText += t;
-        else interim += t;
-      }
-      setQuery((finalText + interim).trim());
-    };
-    rec.onerror = () => setListening(false);
-    rec.onend = () => setListening(false);
-    recognitionRef.current = rec;
-    return () => {
-      try {
-        rec.stop();
-      } catch (e) {}
-    };
-  }, []);
-
-  const toggleDictate = () => {
-    const rec = recognitionRef.current;
-    if (!rec) return;
-    if (listening) {
-      rec.stop();
-      setListening(false);
-    } else {
-      try {
-        rec.start();
-        setListening(true);
-      } catch (e) {}
-    }
-  };
 
   const q = query.trim().toLowerCase();
   const filtered = (dumps || []).filter((d) => {
@@ -105,15 +62,7 @@ export default function Search() {
             className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground"
             autoFocus
           />
-          <button
-            onClick={toggleDictate}
-            title="Dictate search"
-            className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
-              listening ? "bg-destructive/15 text-destructive animate-pulse" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <Mic className="w-4 h-4" />
-          </button>
+          <DictateButton value={query} onChange={setQuery} className="w-8 h-8" />
         </div>
       </div>
 

@@ -6,6 +6,7 @@ import { ArrowLeft, Pencil, Save, Trash2, Sparkles, Tag, CheckCircle, X } from "
 import { useCategories } from "@/hooks/useBrainData";
 import { getBrainMeta } from "@/components/dashboard/brainMeta";
 import AssistantEdit from "@/components/thoughts/AssistantEdit";
+import DictateButton from "@/components/DictateButton";
 
 export default function ThoughtDetail() {
   const { id } = useParams();
@@ -170,11 +171,14 @@ export default function ThoughtDetail() {
 
       <div className="flex-1 px-5 pb-28">
         {editMode ? (
-          <input
-            value={form.title}
-            onChange={(e) => setForm({ ...form, title: e.target.value })}
-            className="w-full text-2xl font-bold bg-transparent outline-none text-foreground mb-2"
-          />
+          <div className="relative mb-2">
+            <input
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              className="w-full text-2xl font-bold bg-transparent outline-none text-foreground pr-10"
+            />
+            <DictateButton value={form.title} onChange={(v) => setForm({ ...form, title: v })} className="absolute top-0 right-0 w-8 h-8" />
+          </div>
         ) : (
           <h1 className="text-2xl font-bold text-foreground mb-2 leading-tight">
             {thought.title || "Untitled"}
@@ -212,12 +216,15 @@ export default function ThoughtDetail() {
             {thought.photo_url && (
               <img src={thought.photo_url} alt={thought.title} className="w-full max-h-60 object-cover rounded-2xl mb-3" />
             )}
-            <textarea
-              value={form.content}
-              onChange={(e) => setForm({ ...form, content: e.target.value })}
-              placeholder="Edit your thought..."
-              className="w-full max-h-[45vh] overflow-y-auto p-4 rounded-3xl bg-card border border-border/30 text-foreground text-base leading-relaxed resize-none outline-none focus:ring-1 focus:ring-primary"
-            />
+            <div className="relative">
+              <textarea
+                value={form.content}
+                onChange={(e) => setForm({ ...form, content: e.target.value })}
+                placeholder="Edit your thought..."
+                className="w-full max-h-[45vh] overflow-y-auto p-4 rounded-3xl bg-card border border-border/30 text-foreground text-base leading-relaxed resize-none outline-none focus:ring-1 focus:ring-primary pr-12"
+              />
+              <DictateButton value={form.content} onChange={(v) => setForm({ ...form, content: v })} className="absolute top-2 right-2 w-9 h-9 bg-background/80 border border-border/40 shadow-sm" />
+            </div>
           </div>
         ) : (
           <div className="max-h-[45vh] overflow-y-auto p-4 rounded-3xl bg-card border border-border/30 mb-4">
@@ -268,12 +275,15 @@ export default function ThoughtDetail() {
             <Sparkles className="w-3.5 h-3.5" /> Suggested Actions
           </p>
           {editMode ? (
-            <textarea
-              value={form.actions}
-              onChange={(e) => setForm({ ...form, actions: e.target.value })}
-              placeholder="One action per line"
-              className="w-full max-h-32 overflow-y-auto p-3 rounded-2xl bg-card border border-border/30 text-sm outline-none focus:ring-1 focus:ring-primary resize-none"
-            />
+            <div className="relative">
+              <textarea
+                value={form.actions}
+                onChange={(e) => setForm({ ...form, actions: e.target.value })}
+                placeholder="One action per line"
+                className="w-full max-h-32 overflow-y-auto p-3 rounded-2xl bg-card border border-border/30 text-sm outline-none focus:ring-1 focus:ring-primary resize-none pr-10"
+              />
+              <DictateButton value={form.actions} onChange={(v) => setForm({ ...form, actions: v })} className="absolute top-2 right-2 w-8 h-8 bg-background/80 border border-border/40 shadow-sm" />
+            </div>
           ) : actionsList.length > 0 ? (
             <div className="space-y-2">
               {actionsList.map((a, i) => (

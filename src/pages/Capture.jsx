@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, Type, Mic, Camera, MoreHorizontal, Sparkles, Brain, CheckCircle, Tag, X, Image as ImageIcon } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { motion, AnimatePresence } from "framer-motion";
+import DictateButton from "@/components/DictateButton";
 
 const brainConfig = {
   THINK: { color: "text-blue-600", bg: "bg-blue-100", label: "Think Brain" },
@@ -325,21 +326,27 @@ Respond with JSON containing:
                 )}
               </button>
             )}
+            <div className="relative mt-4">
+              <textarea
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder="Add a note about this photo (optional)..."
+                className="w-full h-20 bg-transparent text-foreground text-base placeholder:text-muted-foreground/50 resize-none outline-none leading-relaxed pr-10"
+              />
+              <DictateButton value={text} onChange={setText} className="absolute bottom-0 right-0 w-8 h-8 bg-card border border-border/40 shadow-sm" />
+            </div>
+          </div>
+        ) : (
+          <div className="relative">
             <textarea
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="Add a note about this photo (optional)..."
-              className="mt-4 w-full h-20 bg-transparent text-foreground text-base placeholder:text-muted-foreground/50 resize-none outline-none leading-relaxed"
+              placeholder="Whatever's taking up space in your brain right now... an idea, a reminder, a funny thing your kid said, a project you want to start..."
+              className="w-full h-48 bg-transparent text-foreground text-lg placeholder:text-muted-foreground/50 resize-none outline-none leading-relaxed pr-10"
+              autoFocus
             />
+            <DictateButton value={text} onChange={setText} className="absolute bottom-1 right-0 w-9 h-9 bg-card border border-border/40 shadow-sm" />
           </div>
-        ) : (
-          <textarea
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Whatever's taking up space in your brain right now... an idea, a reminder, a funny thing your kid said, a project you want to start..."
-            className="w-full h-48 bg-transparent text-foreground text-lg placeholder:text-muted-foreground/50 resize-none outline-none leading-relaxed"
-            autoFocus
-          />
         )}
       </div>
 
