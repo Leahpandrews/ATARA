@@ -37,6 +37,10 @@
     "onboarding_complete": {
       "type": "boolean",
       "description": "Whether the user has finished the onboarding wizard"
+    },
+    "digest_opt_in": {
+      "type": "boolean",
+      "description": "Whether the user has opted in to the daily digest email"
     }
   },
   "required": [

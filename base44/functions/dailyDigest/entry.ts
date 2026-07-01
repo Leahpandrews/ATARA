@@ -6,6 +6,7 @@ Deno.serve(async (req) => {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
     if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
+    if (!user.digest_opt_in) return Response.json({ sent: false, reason: 'opted_out' });
 
     const remember = await base44.entities.BrainDump.filter({ brain_type: 'REMEMBER' }, '-created_date', 20);
     const events = await base44.entities.CalendarEvent.filter({ brain_type: 'DO' }, 'start_datetime', 100);
