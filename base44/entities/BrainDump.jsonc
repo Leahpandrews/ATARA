@@ -10,6 +10,9 @@
     "brain_type": {
       "type": "string"
     },
+    "category": {
+      "type": "string"
+    },
     "tags": {
       "type": "string"
     },

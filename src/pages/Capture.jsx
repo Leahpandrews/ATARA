@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Type, Mic, Camera, MoreHorizontal, Sparkles, Brain, CheckCircle, Tag } from "lucide-react";
 import { base44 } from "@/api/base44Client";
@@ -16,6 +16,18 @@ export default function Capture() {
   const [mode, setMode] = useState("type");
   const [status, setStatus] = useState("idle"); // idle | processing | done
   const [result, setResult] = useState(null);
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const cats = await base44.entities.ThoughtCategory.list();
+        setCategories((cats || []).map((c) => c.name).filter(Boolean));
+      } catch (e) {
+        setCategories([]);
+      }
+    })();
+  }, []);
 
   const handleOrganize = async () => {
     if (!text.trim()) return;
@@ -34,6 +46,7 @@ Respond with JSON containing:
 - summary: a one-sentence summary of what to do with it
 - tags: an array of 2-3 short tags
 - actions: an array of 1-2 suggested next actions
+- category: pick the single best-fitting category name from the user's categories below (an empty string if none fit). User's categories: ${categories.length ? categories.join(", ") : "(none yet)"}
 - scheduled_event: if brain_type is "DO", propose a sensible schedule based on the thought (a near-future date and time, typically a 1-hour block, or all-day if no specific time makes sense). Provide start and end as ISO 8601 strings in local time (e.g. "2026-07-03T09:00:00"). Set all_day to true only if no specific time makes sense. If brain_type is not "DO", set this to null.`,
         response_json_schema: {
           type: "object",
@@ -43,6 +56,7 @@ Respond with JSON containing:
             summary: { type: "string" },
             tags: { type: "array", items: { type: "string" } },
             actions: { type: "array", items: { type: "string" } },
+            category: { type: "string" },
             scheduled_event: {
               type: "object",
               properties: {
@@ -52,7 +66,7 @@ Respond with JSON containing:
               }
             }
           },
-          required: ["brain_type", "title", "summary", "tags", "actions", "scheduled_event"]
+          required: ["brain_type", "title", "summary", "tags", "actions", "category", "scheduled_event"]
         }
       });
       organized = typeof llmRes === "string" ? JSON.parse(llmRes) : llmRes;
@@ -63,6 +77,7 @@ Respond with JSON containing:
         summary: "Captured your thought. AI classification will be available shortly.",
         tags: ["captured"],
         actions: ["Review later"],
+        category: "",
         scheduled_event: null
       };
     }
@@ -75,6 +90,7 @@ Respond with JSON containing:
         title: organized.title,
         content: text,
         brain_type: organized.brain_type,
+        category: organized.category || "",
         tags: (organized.tags || []).join(", "),
         ai_summary: organized.summary
       });
@@ -171,10 +187,15 @@ Respond with JSON containing:
               <h3 className="text-xl font-bold text-foreground text-center mb-2">{result.title}</h3>
               <p className="text-sm text-muted-foreground text-center mb-5">{result.summary}</p>
 
-              <div className="flex justify-center mb-4">
+              <div className="flex justify-center flex-wrap gap-2 mb-4">
                 <span className={`px-4 py-2 rounded-full text-sm font-bold ${cfg.bg} ${cfg.color}`}>
                   {cfg.label}
                 </span>
+                {result.category && (
+                  <span className="px-4 py-2 rounded-full text-sm font-bold bg-muted text-foreground">
+                    {result.category}
+                  </span>
+                )}
               </div>
 
               {result.tags?.length > 0 &&
