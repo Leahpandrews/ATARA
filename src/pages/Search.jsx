@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Search as SearchIcon } from "lucide-react";
+import { ArrowLeft, Search as SearchIcon, Mic } from "lucide-react";
 import moment from "moment";
 import { useBrainDumps } from "@/hooks/useBrainData";
 import { getBrainMeta } from "@/components/dashboard/brainMeta";
@@ -12,6 +12,50 @@ export default function Search() {
   const [query, setQuery] = useState("");
   const [activeTab, setActiveTab] = useState("All");
   const { data: dumps = [], isLoading } = useBrainDumps();
+
+  const [listening, setListening] = useState(false);
+  const recognitionRef = useRef(null);
+
+  useEffect(() => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return;
+    const rec = new SR();
+    rec.continuous = false;
+    rec.interimResults = true;
+    rec.lang = "en-US";
+    let finalText = "";
+    rec.onresult = (e) => {
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const t = e.results[i][0].transcript;
+        if (e.results[i].isFinal) finalText += t;
+        else interim += t;
+      }
+      setQuery((finalText + interim).trim());
+    };
+    rec.onerror = () => setListening(false);
+    rec.onend = () => setListening(false);
+    recognitionRef.current = rec;
+    return () => {
+      try {
+        rec.stop();
+      } catch (e) {}
+    };
+  }, []);
+
+  const toggleDictate = () => {
+    const rec = recognitionRef.current;
+    if (!rec) return;
+    if (listening) {
+      rec.stop();
+      setListening(false);
+    } else {
+      try {
+        rec.start();
+        setListening(true);
+      } catch (e) {}
+    }
+  };
 
   const q = query.trim().toLowerCase();
   const filtered = (dumps || []).filter((d) => {
@@ -52,7 +96,7 @@ export default function Search() {
           <ArrowLeft className="w-6 h-6 text-foreground" />
         </Link>
         <div className="flex-1 flex items-center gap-2 px-4 py-2.5 bg-muted/50 rounded-full">
-          <SearchIcon className="w-4 h-4 text-muted-foreground" />
+          <SearchIcon className="w-4 h-4 text-muted-foreground shrink-0" />
           <input
             type="text"
             value={query}
@@ -61,6 +105,15 @@ export default function Search() {
             className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground"
             autoFocus
           />
+          <button
+            onClick={toggleDictate}
+            title="Dictate search"
+            className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+              listening ? "bg-destructive/15 text-destructive animate-pulse" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Mic className="w-4 h-4" />
+          </button>
         </div>
       </div>
 
