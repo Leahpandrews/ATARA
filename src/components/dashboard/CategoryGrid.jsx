@@ -1,7 +1,8 @@
-import { Folder, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Link } from "react-router-dom";
 import SectionHeader from "./SectionHeader";
 import { useCategories, useBrainDumps } from "@/hooks/useBrainData";
+import FolderGraphic from "@/components/FolderGraphic";
 
 const palette = [
   "bg-navy-100",
@@ -38,13 +39,7 @@ export default function CategoryGrid() {
               to={`/category/${encodeURIComponent(cat.name)}`}
               className="aspect-square p-3 rounded-3xl bg-card border border-border/30 shadow-sm flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow"
             >
-              <div className={`w-9 h-9 rounded-xl ${palette[i % palette.length]} flex items-center justify-center`}>
-                {cat.emoji ? (
-                  <span className="text-lg leading-none">{cat.emoji}</span>
-                ) : (
-                  <Folder className="w-5 h-5 text-muted-foreground" />
-                )}
-              </div>
+              <FolderGraphic value={cat.emoji} tileClass="w-9 h-9 rounded-xl flex items-center justify-center" paletteClass={palette[i % palette.length]} iconClass="w-5 h-5" />
               <div>
                 <p className="font-semibold text-xs text-foreground truncate">{cat.name}</p>
                 <p className="text-[10px] text-muted-foreground">{counts[cat.name] || 0} items</p>

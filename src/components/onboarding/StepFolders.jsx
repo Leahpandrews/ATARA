@@ -3,6 +3,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Pencil, Trash2, Plus, Check } from "lucide-react";
 import OnboardingActions from "./OnboardingActions";
+import FolderGraphic from "@/components/FolderGraphic";
+import FolderIconPicker from "@/components/FolderIconPicker";
 
 const MAX = 15;
 
@@ -42,44 +44,66 @@ export default function StepFolders({ folders, setFolders, onNext, onSkip }) {
         {folders.map((f, i) => (
           <div
             key={i}
-            className="flex items-center gap-2 p-3 rounded-2xl bg-card border border-border/40"
+            className="p-3 rounded-2xl bg-card border border-border/40"
           >
-            <span className="text-lg shrink-0">{f.emoji}</span>
-            {editingIndex === i ? (
-              <>
-                <Input
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && saveEdit()}
-                  className="h-9"
-                  autoFocus
+            <div className="flex items-center gap-2">
+              <FolderGraphic
+                value={f.emoji}
+                tileClass="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+                emojiClass="text-lg leading-none"
+                iconClass="w-4 h-4"
+              />
+              {editingIndex === i ? (
+                <>
+                  <Input
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && saveEdit()}
+                    className="h-9"
+                    autoFocus
+                  />
+                  <Button size="icon" variant="ghost" onClick={saveEdit} type="button">
+                    <Check className="w-4 h-4 text-primary" />
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <span className="flex-1 text-sm font-medium text-foreground">
+                    {f.name}
+                  </span>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => startEdit(i)}
+                    type="button"
+                  >
+                    <Pencil className="w-4 h-4 text-muted-foreground" />
+                  </Button>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => remove(i)}
+                    type="button"
+                  >
+                    <Trash2 className="w-4 h-4 text-muted-foreground" />
+                  </Button>
+                </>
+              )}
+            </div>
+            {editingIndex === i && (
+              <div className="mt-3 pt-3 border-t border-border/30">
+                <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+                  Choose an image
+                </p>
+                <FolderIconPicker
+                  value={f.emoji}
+                  onChange={(v) => {
+                    const next = [...folders];
+                    next[i] = { ...next[i], emoji: v };
+                    setFolders(next);
+                  }}
                 />
-                <Button size="icon" variant="ghost" onClick={saveEdit} type="button">
-                  <Check className="w-4 h-4 text-primary" />
-                </Button>
-              </>
-            ) : (
-              <>
-                <span className="flex-1 text-sm font-medium text-foreground">
-                  {f.name}
-                </span>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  onClick={() => startEdit(i)}
-                  type="button"
-                >
-                  <Pencil className="w-4 h-4 text-muted-foreground" />
-                </Button>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  onClick={() => remove(i)}
-                  type="button"
-                >
-                  <Trash2 className="w-4 h-4 text-muted-foreground" />
-                </Button>
-              </>
+              </div>
             )}
           </div>
         ))}

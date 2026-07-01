@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft, Plus, Folder } from "lucide-react";
+import { ArrowLeft, Plus } from "lucide-react";
 import { useCategories, useBrainDumps } from "@/hooks/useBrainData";
 import { categoryPalette } from "@/components/dashboard/brainMeta";
+import FolderGraphic from "@/components/FolderGraphic";
 
 export default function Categories() {
   const { data: categories = [] } = useCategories();
@@ -41,13 +42,7 @@ export default function Categories() {
                 to={`/category/${encodeURIComponent(cat.name)}`}
                 className="aspect-square p-4 rounded-3xl bg-card border border-border/30 shadow-sm flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow"
               >
-                <div className={`w-10 h-10 rounded-xl ${categoryPalette[i % categoryPalette.length]} flex items-center justify-center`}>
-                  {cat.emoji ? (
-                    <span className="text-lg leading-none">{cat.emoji}</span>
-                  ) : (
-                    <Folder className="w-5 h-5 text-muted-foreground" />
-                  )}
-                </div>
+                <FolderGraphic value={cat.emoji} tileClass="w-10 h-10 rounded-xl flex items-center justify-center" paletteClass={categoryPalette[i % categoryPalette.length]} iconClass="w-5 h-5" />
                 <div>
                   <p className="font-semibold text-sm text-foreground truncate">{cat.name}</p>
                   <p className="text-xs text-muted-foreground">{counts[cat.name] || 0} items</p>
