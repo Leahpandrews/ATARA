@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Search as SearchIcon } from "lucide-react";
+import { ArrowLeft, Search as SearchIcon, Sparkles, Loader2 } from "lucide-react";
 import moment from "moment";
 import { useBrainDumps } from "@/hooks/useBrainData";
+import { useSemanticSearch } from "@/hooks/useSemanticSearch";
 import { getBrainMeta } from "@/components/dashboard/brainMeta";
 import DictateButton from "@/components/DictateButton";
 
@@ -12,16 +13,30 @@ const tabToBrain = { Think: "THINK", Do: "DO", Remember: "REMEMBER", Connect: "C
 export default function Search() {
   const [query, setQuery] = useState("");
   const [activeTab, setActiveTab] = useState("All");
+  const [aiMode, setAiMode] = useState(false);
   const { data: dumps = [], isLoading } = useBrainDumps();
+  const { results: aiIds, loading: aiLoading } = useSemanticSearch(dumps, query, aiMode);
 
   const q = query.trim().toLowerCase();
-  const filtered = (dumps || []).filter((d) => {
-    if (activeTab !== "All" && d.brain_type !== tabToBrain[activeTab]) return false;
-    if (!q) return true;
-    return [d.title, d.content, d.tags, d.category, d.ai_summary].some((f) =>
-      (f || "").toLowerCase().includes(q)
+  const baseList = (dumps || []).filter(
+    (d) => activeTab === "All" || d.brain_type === tabToBrain[activeTab]
+  );
+
+  let filtered;
+  if (aiMode && q) {
+    filtered = aiIds
+      .map((id) => dumps.find((d) => d.id === id))
+      .filter(Boolean)
+      .filter((d) => activeTab === "All" || d.brain_type === tabToBrain[activeTab]);
+  } else {
+    filtered = baseList.filter((d) =>
+      !q
+        ? true
+        : [d.title, d.content, d.tags, d.category, d.ai_summary].some((f) =>
+            (f || "").toLowerCase().includes(q)
+          )
     );
-  });
+  }
 
   const renderResult = (r) => {
     const meta = getBrainMeta(r.brain_type);
@@ -63,6 +78,21 @@ export default function Search() {
             autoFocus
           />
           <DictateButton value={query} onChange={setQuery} className="w-8 h-8" />
+          <button
+            type="button"
+            onClick={() => setAiMode((v) => !v)}
+            className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+              aiMode ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+            }`}
+            aria-label="AI semantic search"
+            title="AI semantic search"
+          >
+            {aiLoading ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Sparkles className="w-4 h-4" />
+            )}
+          </button>
         </div>
       </div>
 
@@ -81,7 +111,7 @@ export default function Search() {
           ))}
         </div>
 
-        {isLoading ? (
+        {isLoading || aiLoading ? (
           <div className="space-y-2">
             {[0, 1, 2].map((i) => (
               <div key={i} className="h-16 rounded-2xl bg-muted/40 animate-pulse" />
@@ -98,6 +128,12 @@ export default function Search() {
           </div>
         ) : (
           <>
+            {aiMode && q && (
+              <div className="flex items-center gap-1.5 mb-3 text-xs text-muted-foreground">
+                <Sparkles className="w-3.5 h-3.5 text-primary" />
+                <span>AI matched by meaning</span>
+              </div>
+            )}
             <h2 className="text-lg font-bold text-foreground mb-3">Top Results</h2>
             <div className="space-y-2 mb-6">{filtered.slice(0, 2).map(renderResult)}</div>
             {filtered.length > 2 && (
