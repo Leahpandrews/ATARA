@@ -1,43 +1,22 @@
 import { useState } from "react";
 import { Lightbulb, CheckCircle, Heart, Link2 } from "lucide-react";
+import { useBrainDumps } from "@/hooks/useBrainData";
 
 const brains = [
-  {
-    icon: Lightbulb,
-    label: "THINK",
-    color: "text-navy-600",
-    bg: "bg-navy-100",
-    desc: "Ideas, brainstorming, creative inspiration",
-    count: 24,
-  },
-  {
-    icon: CheckCircle,
-    label: "DO",
-    color: "text-green-600",
-    bg: "bg-green-100",
-    desc: "Reminders, tasks, lists, schedules",
-    count: 13,
-  },
-  {
-    icon: Heart,
-    label: "REMEMBER",
-    color: "text-coral-600",
-    bg: "bg-coral-100",
-    desc: "Memories, milestones, life moments",
-    count: 8,
-  },
-  {
-    icon: Link2,
-    label: "CONNECT",
-    color: "text-mustard-600",
-    bg: "bg-mustard-100",
-    desc: "AI finds patterns across everything",
-    count: 5,
-  },
+  { icon: Lightbulb, label: "THINK", color: "text-navy-600", bg: "bg-navy-100", desc: "Ideas, brainstorming, creative inspiration" },
+  { icon: CheckCircle, label: "DO", color: "text-green-600", bg: "bg-green-100", desc: "Reminders, tasks, lists, schedules" },
+  { icon: Heart, label: "REMEMBER", color: "text-coral-600", bg: "bg-coral-100", desc: "Memories, milestones, life moments" },
+  { icon: Link2, label: "CONNECT", color: "text-mustard-600", bg: "bg-mustard-100", desc: "AI finds patterns across everything" },
 ];
 
 export default function FourBrains() {
   const [expanded, setExpanded] = useState(null);
+  const { data: dumps = [] } = useBrainDumps();
+
+  const counts = brains.reduce((acc, b) => {
+    acc[b.label] = (dumps || []).filter((d) => d.brain_type === b.label).length;
+    return acc;
+  }, {});
 
   return (
     <div className="space-y-3">
@@ -56,7 +35,7 @@ export default function FourBrains() {
               <div className={`w-10 h-10 rounded-xl ${brain.bg} flex items-center justify-center`}>
                 <brain.icon className={`w-5 h-5 ${brain.color}`} />
               </div>
-              <span className="text-xs font-medium text-muted-foreground">{brain.count}</span>
+              <span className="text-xs font-medium text-muted-foreground">{counts[brain.label] ?? 0}</span>
             </div>
             <h3 className="font-bold text-sm text-foreground">{brain.label}</h3>
             {expanded === brain.label ? (

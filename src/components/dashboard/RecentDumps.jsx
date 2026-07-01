@@ -1,31 +1,56 @@
-import { Palmtree, Mic, Gift, Lightbulb } from "lucide-react";
+import moment from "moment";
+import { Link } from "react-router-dom";
 import SectionHeader from "./SectionHeader";
-
-const dumps = [
-  { title: "Vacation Ideas", time: "2h ago", count: "23 items", icon: Palmtree, bg: "bg-green-100", color: "text-green-600" },
-  { title: "Podcast Episode", time: "5h ago", count: "8 items", icon: Mic, bg: "bg-mustard-100", color: "text-mustard-600" },
-  { title: "Birthday Gifts", time: "Yesterday", count: "12 items", icon: Gift, bg: "bg-coral-100", color: "text-coral-600" },
-  { title: "Business Idea", time: "2d ago", count: "5 items", icon: Lightbulb, bg: "bg-mustard-100", color: "text-mustard-600" },
-];
+import { useBrainDumps } from "@/hooks/useBrainData";
+import { getBrainMeta } from "./brainMeta";
 
 export default function RecentDumps() {
+  const { data: dumps = [], isLoading } = useBrainDumps();
+  const recent = (dumps || []).slice(0, 8);
+
   return (
     <div className="space-y-3">
       <SectionHeader title="Recent Brain Dumps" actionLabel="View all" />
-      <div className="flex gap-3 overflow-x-auto no-scrollbar px-5 pb-1">
-        {dumps.map((dump) => (
-          <div key={dump.title} className="shrink-0 w-36 p-4 rounded-3xl border border-border/30 shadow-sm cursor-pointer hover:shadow-md transition-shadow">
-            <div className={`w-10 h-10 rounded-xl ${dump.bg} flex items-center justify-center mb-3`}>
-              <dump.icon className={`w-5 h-5 ${dump.color}`} />
-            </div>
-            <h4 className="font-semibold text-sm text-foreground">{dump.title}</h4>
-            <p className="text-xs text-muted-foreground mt-0.5">{dump.time}</p>
-            <span className="inline-block mt-2 px-2.5 py-1 bg-muted/60 rounded-full text-xs font-medium text-muted-foreground">
-              {dump.count}
-            </span>
-          </div>
-        ))}
-      </div>
+      {isLoading ? (
+        <div className="flex gap-3 overflow-x-auto no-scrollbar px-5 pb-1">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="shrink-0 w-36 h-28 rounded-3xl bg-muted/40 animate-pulse" />
+          ))}
+        </div>
+      ) : recent.length === 0 ? (
+        <div className="mx-5 p-6 rounded-3xl border border-dashed border-border/50 text-center">
+          <p className="text-sm text-muted-foreground">No thoughts captured yet.</p>
+          <Link to="/capture" className="text-sm text-primary font-medium mt-1 inline-block">
+            Dump your first thought →
+          </Link>
+        </div>
+      ) : (
+        <div className="flex gap-3 overflow-x-auto no-scrollbar px-5 pb-1">
+          {recent.map((dump) => {
+            const meta = getBrainMeta(dump.brain_type);
+            const Icon = meta.icon;
+            return (
+              <div
+                key={dump.id}
+                className="shrink-0 w-36 p-4 rounded-3xl border border-border/30 shadow-sm cursor-pointer hover:shadow-md transition-shadow bg-card"
+              >
+                <div className={`w-10 h-10 rounded-xl ${meta.bg} flex items-center justify-center mb-3`}>
+                  <Icon className={`w-5 h-5 ${meta.color}`} />
+                </div>
+                <h4 className="font-semibold text-sm text-foreground line-clamp-2">{dump.title || "Untitled"}</h4>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {dump.created_date ? moment(dump.created_date).fromNow() : ""}
+                </p>
+                {dump.category && (
+                  <span className="inline-block mt-2 px-2.5 py-1 bg-muted/60 rounded-full text-xs font-medium text-muted-foreground">
+                    {dump.category}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
