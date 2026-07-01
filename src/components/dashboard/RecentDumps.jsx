@@ -30,9 +30,10 @@ export default function RecentDumps() {
             const meta = getBrainMeta(dump.brain_type);
             const Icon = meta.icon;
             return (
-              <div
+              <Link
                 key={dump.id}
-                className="shrink-0 w-36 p-4 rounded-3xl border border-border/30 shadow-sm cursor-pointer hover:shadow-md transition-shadow bg-card"
+                to={`/thought/${dump.id}`}
+                className="shrink-0 w-36 p-4 rounded-3xl border border-border/30 shadow-sm cursor-pointer hover:shadow-md transition-shadow bg-card block"
               >
                 <div className={`w-10 h-10 rounded-xl ${meta.bg} flex items-center justify-center mb-3`}>
                   <Icon className={`w-5 h-5 ${meta.color}`} />
@@ -46,7 +47,7 @@ export default function RecentDumps() {
                     {dump.category}
                   </span>
                 )}
-              </div>
+              </Link>
             );
           })}
         </div>

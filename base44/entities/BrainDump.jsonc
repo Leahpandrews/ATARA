@@ -16,6 +16,9 @@
     "tags": {
       "type": "string"
     },
+    "actions": {
+      "type": "string"
+    },
     "ai_summary": {
       "type": "string"
     },

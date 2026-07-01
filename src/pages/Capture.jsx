@@ -92,6 +92,7 @@ Respond with JSON containing:
         brain_type: organized.brain_type,
         category: organized.category || "",
         tags: (organized.tags || []).join(", "),
+        actions: (organized.actions || []).join("|||"),
         ai_summary: organized.summary
       });
     } catch (e) {

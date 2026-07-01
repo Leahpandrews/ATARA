@@ -1,4 +1,5 @@
 import { Target, CheckCircle } from "lucide-react";
+import { Link } from "react-router-dom";
 import SectionHeader from "./SectionHeader";
 import { useBrainDumps } from "@/hooks/useBrainData";
 
@@ -24,8 +25,9 @@ export default function TodayFocus() {
       ) : (
         <div className="mx-5 space-y-2">
           {focus.map((d) => (
-            <div
+            <Link
               key={d.id}
+              to={`/thought/${d.id}`}
               className="p-4 rounded-3xl bg-card border border-border/30 shadow-sm flex items-center gap-3"
             >
               <div className="w-9 h-9 rounded-xl bg-green-100 flex items-center justify-center shrink-0">
@@ -35,7 +37,7 @@ export default function TodayFocus() {
                 <h4 className="font-semibold text-sm text-foreground truncate">{d.title || "Untitled"}</h4>
                 {d.ai_summary && <p className="text-xs text-muted-foreground mt-0.5 truncate">{d.ai_summary}</p>}
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       )}
