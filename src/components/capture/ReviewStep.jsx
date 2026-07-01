@@ -1,0 +1,169 @@
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Check, CheckCircle, Sparkles, Tag, ArrowRight } from "lucide-react";
+import DictateButton from "@/components/DictateButton";
+
+const brainConfig = {
+  THINK: { color: "text-blue-600", bg: "bg-blue-100", label: "Think Brain" },
+  DO: { color: "text-green-600", bg: "bg-green-100", label: "Do Brain" },
+  REMEMBER: { color: "text-pink-600", bg: "bg-pink-100", label: "Remember Brain" },
+  CONNECT: { color: "text-purple-600", bg: "bg-purple-100", label: "Connect Brain" },
+};
+const BRAINS = ["THINK", "DO", "REMEMBER", "CONNECT"];
+
+export default function ReviewStep({ result, categories = [], saving, onConfirm, onSaveChanges }) {
+  const [editing, setEditing] = useState(false);
+  const [brain, setBrain] = useState(result.brain_type);
+  const [category, setCategory] = useState(result.category || "");
+  const [voiceText, setVoiceText] = useState("");
+
+  // Interpret dictated answers
+  useEffect(() => {
+    if (editing) return;
+    const t = voiceText.trim().toLowerCase();
+    if (t.length < 2) return;
+    const confirmWords = ["yes", "yep", "yeah", "yup", "correct", "looks good", "looks right", "that's right", "perfect", "keep it", "good"];
+    const changeWords = ["no", "change", "different", "wrong", "move", "switch", "not right", "actually"];
+    if (confirmWords.some((w) => t.includes(w))) onConfirm();
+    else if (changeWords.some((w) => t.includes(w))) setEditing(true);
+  }, [voiceText, editing, onConfirm]);
+
+  const cfg = brainConfig[result.brain_type] || brainConfig.THINK;
+
+  const save = () => {
+    onSaveChanges({ ...result, brain_type: brain, category });
+  };
+
+  return (
+    <div>
+      <AnimatePresence mode="wait">
+        {!editing ? (
+          <motion.div
+            key="confirm"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+          >
+            <p className="text-sm text-muted-foreground mb-1">I've filed this under</p>
+            <div className="p-5 rounded-3xl bg-card border border-border/30 shadow-sm mb-4">
+              <div className="flex items-center gap-3 mb-3">
+                <span className={`px-3 py-1.5 rounded-full text-sm font-bold ${cfg.bg} ${cfg.color}`}>
+                  {cfg.label}
+                </span>
+                {result.category && (
+                  <span className="px-3 py-1.5 rounded-full text-sm font-bold bg-muted text-foreground">
+                    {result.category}
+                  </span>
+                )}
+              </div>
+              <h3 className="text-lg font-bold text-foreground leading-snug">{result.title}</h3>
+            </div>
+
+            <p className="text-base font-semibold text-foreground mb-4">Does that look right?</p>
+
+            <div className="space-y-3">
+              <button
+                onClick={onConfirm}
+                disabled={saving}
+                className="w-full h-14 rounded-full bg-primary text-primary-foreground font-semibold flex items-center justify-center gap-2 shadow-lg shadow-primary/20 disabled:opacity-50"
+              >
+                {saving ? (
+                  <div className="w-5 h-5 border-4 border-primary-foreground/40 border-t-primary-foreground rounded-full animate-spin" />
+                ) : (
+                  <>
+                    <Check className="w-5 h-5" />
+                    Yep, looks good
+                  </>
+                )}
+              </button>
+              <button
+                onClick={() => setEditing(true)}
+                disabled={saving}
+                className="w-full h-14 rounded-full bg-card border border-border/40 text-foreground font-semibold flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                <Tag className="w-5 h-5" />
+                Change it
+              </button>
+            </div>
+
+            <div className="mt-6 flex items-center gap-2 px-4 py-3 rounded-2xl bg-muted/30">
+              <input
+                value={voiceText}
+                onChange={(e) => setVoiceText(e.target.value)}
+                placeholder="…or just say it"
+                className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground/60 outline-none"
+              />
+              <DictateButton value={voiceText} onChange={setVoiceText} className="w-8 h-8 bg-card border border-border/40 shadow-sm" />
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="edit"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+          >
+            <p className="text-sm text-muted-foreground mb-2">Pick the right brain</p>
+            <div className="grid grid-cols-2 gap-3 mb-5">
+              {BRAINS.map((b) => {
+                const c = brainConfig[b];
+                const selected = brain === b;
+                return (
+                  <button
+                    key={b}
+                    onClick={() => setBrain(b)}
+                    className={`p-4 rounded-3xl border text-left transition-all ${
+                      selected ? `${c.bg} border-transparent shadow-sm` : "bg-card border-border/30"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className={`text-sm font-bold ${selected ? c.color : "text-foreground"}`}>{c.label}</span>
+                      {selected && <CheckCircle className={`w-5 h-5 ${c.color}`} />}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="text-sm text-muted-foreground mb-2">Category</p>
+            <div className="flex flex-wrap gap-2 mb-6">
+              {categories.length === 0 && (
+                <span className="text-xs text-muted-foreground/60">No categories yet — it'll be uncategorized.</span>
+              )}
+              {categories.map((cat) => {
+                const selected = category === cat;
+                return (
+                  <button
+                    key={cat}
+                    onClick={() => setCategory(selected ? "" : cat)}
+                    className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                      selected ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              onClick={save}
+              disabled={saving}
+              className="w-full h-14 rounded-full bg-primary text-primary-foreground font-semibold flex items-center justify-center gap-2 shadow-lg shadow-primary/20 disabled:opacity-50"
+            >
+              {saving ? (
+                <div className="w-5 h-5 border-4 border-primary-foreground/40 border-t-primary-foreground rounded-full animate-spin" />
+              ) : (
+                <>
+                  <Sparkles className="w-5 h-5" />
+                  Save it
+                  <ArrowRight className="w-5 h-5" />
+                </>
+              )}
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

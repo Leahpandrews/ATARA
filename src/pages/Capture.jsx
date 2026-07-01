@@ -4,6 +4,7 @@ import { ArrowLeft, Type, Mic, Camera, MoreHorizontal, Sparkles, Brain, CheckCir
 import { base44 } from "@/api/base44Client";
 import { motion, AnimatePresence } from "framer-motion";
 import DictateButton from "@/components/DictateButton";
+import ReviewStep from "@/components/capture/ReviewStep";
 
 const brainConfig = {
   THINK: { color: "text-blue-600", bg: "bg-blue-100", label: "Think Brain" },
@@ -20,6 +21,7 @@ export default function Capture() {
   const [categories, setCategories] = useState([]);
   const [photoUrl, setPhotoUrl] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const fileInputRef = useRef(null);
 
   useEffect(() => {
@@ -106,37 +108,44 @@ Respond with JSON containing:
     }
 
     setResult(organized);
-    setStatus("done");
+    setStatus("review");
+  };
 
+  const confirmAndSave = async (finalResult) => {
+    const r = finalResult || result;
+    if (!r) return;
+    setSaving(true);
     try {
       await base44.entities.BrainDump.create({
-        title: organized.title,
-        content: organized.content || text,
-        brain_type: organized.brain_type,
-        category: organized.category || "",
-        tags: (organized.tags || []).join(", "),
-        actions: (organized.actions || []).join("|||"),
-        ai_summary: organized.summary,
+        title: r.title,
+        content: r.content || text,
+        brain_type: r.brain_type,
+        category: r.category || "",
+        tags: (r.tags || []).join(", "),
+        actions: (r.actions || []).join("|||"),
+        ai_summary: r.summary,
         photo_url: photoUrl || ""
       });
     } catch (e) {
       // save failure is non-fatal
     }
 
-    if (organized.brain_type === "DO" && organized.scheduled_event) {
+    if (r.brain_type === "DO" && r.scheduled_event) {
       try {
         await base44.entities.CalendarEvent.create({
-          title: organized.title,
-          description: organized.summary,
-          start_datetime: organized.scheduled_event.start,
-          end_datetime: organized.scheduled_event.end,
-          all_day: !!organized.scheduled_event.all_day,
+          title: r.title,
+          description: r.summary,
+          start_datetime: r.scheduled_event.start,
+          end_datetime: r.scheduled_event.end,
+          all_day: !!r.scheduled_event.all_day,
           brain_type: "DO"
         });
       } catch (e) {
         // calendar save failure is non-fatal
       }
     }
+    setSaving(false);
+    setStatus("done");
   };
 
   const reset = () => {
@@ -179,6 +188,29 @@ Respond with JSON containing:
         </div>
       </div>);
 
+  }
+
+  if (status === "review" && result) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <div className="flex items-center justify-between px-5 h-14">
+          <Link to="/">
+            <ArrowLeft className="w-6 h-6 text-foreground" />
+          </Link>
+          <h2 className="font-semibold text-foreground">Quick Check</h2>
+          <div className="w-6" />
+        </div>
+        <div className="flex-1 px-5">
+          <ReviewStep
+            result={result}
+            categories={categories}
+            saving={saving}
+            onConfirm={() => confirmAndSave(result)}
+            onSaveChanges={(r) => confirmAndSave(r)}
+          />
+        </div>
+      </div>
+    );
   }
 
   if (status === "done" && result) {
