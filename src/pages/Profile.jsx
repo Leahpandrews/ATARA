@@ -1,15 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Settings, Brain, Clock, CheckCircle, Flame, Award, TrendingUp, Mail, Loader2 } from "lucide-react";
+import { ArrowLeft, Settings, Brain, CheckCircle, Flame, Award, TrendingUp, Mail, Loader2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Switch } from "@/components/ui/switch";
-
-const stats = [
-  { label: "Thoughts Captured", value: "127", icon: Brain, color: "text-primary" },
-  { label: "Hours Reclaimed", value: "23h", icon: Clock, color: "text-blue-500" },
-  { label: "Projects Done", value: "8", icon: CheckCircle, color: "text-green-500" },
-  { label: "Days Streak", value: "15", icon: Flame, color: "text-orange-500" },
-];
+import { useBrainDumps } from "@/hooks/useBrainData";
 
 const achievements = [
   { title: "First Brain Dump", desc: "Captured your first thought", icon: Award, bg: "bg-yellow-100", color: "text-yellow-600" },
@@ -19,16 +13,18 @@ const achievements = [
 
 export default function Profile() {
   const [optIn, setOptIn] = useState(false);
-  const [email, setEmail] = useState("");
+  const [profile, setProfile] = useState(null);
   const [loadingPref, setLoadingPref] = useState(true);
   const [saving, setSaving] = useState(false);
+
+  const { data: dumps = [] } = useBrainDumps();
 
   useEffect(() => {
     (async () => {
       try {
         const me = await base44.auth.me();
+        setProfile(me);
         setOptIn(!!me.digest_opt_in);
-        setEmail(me.email || "");
       } catch (e) {
         // ignore
       } finally {
@@ -36,6 +32,43 @@ export default function Profile() {
       }
     })();
   }, []);
+
+  const stats = useMemo(() => {
+    const total = dumps.length;
+    const done = dumps.filter((d) => d.brain_type === "DO").length;
+
+    // streak: consecutive days (ending today/yesterday) with at least one capture
+    const days = new Set(
+      (dumps || [])
+        .filter((d) => d.created_date)
+        .map((d) => new Date(d.created_date).toLocaleDateString("en-CA"))
+    );
+    let streak = 0;
+    const cursor = new Date();
+    for (let i = 0; i < 365; i++) {
+      const key = cursor.toLocaleDateString("en-CA");
+      if (days.has(key)) {
+        streak++;
+      } else if (i === 0) {
+        // allow today to be empty, continue to yesterday
+      } else {
+        break;
+      }
+      cursor.setDate(cursor.getDate() - 1);
+    }
+
+    return [
+      { label: "Thoughts Captured", value: String(total), icon: Brain, color: "text-primary" },
+      { label: "Do Tasks", value: String(done), icon: CheckCircle, color: "text-green-500" },
+      { label: "Days Streak", value: `${streak}`, icon: Flame, color: "text-orange-500" },
+    ];
+  }, [dumps]);
+
+  const displayName = profile?.preferred_name || profile?.full_name || (profile?.email ? profile.email.split("@")[0] : "there");
+  const initial = (displayName || "U").charAt(0).toUpperCase();
+  const joinText = profile?.created_date
+    ? `Organizing thoughts since ${new Date(profile.created_date).toLocaleDateString("en-US", { month: "long", year: "numeric" })}`
+    : "Organizing your thoughts";
 
   const toggleDigest = async (checked) => {
     const next = !optIn;
@@ -65,19 +98,20 @@ export default function Profile() {
       <div className="px-5">
         <div className="flex flex-col items-center text-center mb-8">
           <div className="w-20 h-20 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center mb-4">
-            <span className="text-2xl font-bold text-primary">L</span>
+            <span className="text-2xl font-bold text-primary">{initial}</span>
           </div>
-          <h1 className="text-xl font-bold text-foreground">Leah Thompson</h1>
-          <p className="text-sm text-muted-foreground mt-1">Organizing thoughts since 2026</p>
+          <h1 className="text-xl font-bold text-foreground capitalize">{displayName}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{joinText}</p>
+          {profile?.email && <p className="text-xs text-muted-foreground/70 mt-0.5">{profile.email}</p>}
         </div>
 
-        <h2 className="text-lg font-bold text-foreground mb-3">This Month</h2>
-        <div className="grid grid-cols-2 gap-3 mb-8">
+        <h2 className="text-lg font-bold text-foreground mb-3">Your Activity</h2>
+        <div className="grid grid-cols-3 gap-3 mb-8">
           {stats.map((stat) => (
             <div key={stat.label} className="p-4 rounded-3xl bg-card border border-border/30 shadow-sm">
               <div className="flex items-center gap-2 mb-2">
                 <stat.icon className={`w-5 h-5 ${stat.color}`} />
-                <span className="text-2xl bold text-foreground">{stat.value}</span>
+                <span className="text-2xl font-bold text-foreground">{stat.value}</span>
               </div>
               <p className="text-xs text-muted-foreground">{stat.label}</p>
             </div>
@@ -109,7 +143,7 @@ export default function Profile() {
               <p className="font-semibold text-sm text-foreground">Daily Brain Digest</p>
               <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
                 Get a morning email summary of your Remember thoughts and upcoming Do-brain events.
-                {email ? <span className="block mt-1 text-foreground/70">Sends to {email}</span> : null}
+                {profile?.email ? <span className="block mt-1 text-foreground/70">Sends to {profile.email}</span> : null}
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0 pt-1">
