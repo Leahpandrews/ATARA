@@ -1,4 +1,5 @@
 import { Folder, Plus } from "lucide-react";
+import { Link } from "react-router-dom";
 import SectionHeader from "./SectionHeader";
 import { useCategories, useBrainDumps } from "@/hooks/useBrainData";
 
@@ -32,8 +33,9 @@ export default function CategoryGrid() {
       ) : (
         <div className="grid grid-cols-3 gap-3 px-5">
           {categories.map((cat, i) => (
-            <div
+            <Link
               key={cat.id || cat.name}
+              to={`/category/${encodeURIComponent(cat.name)}`}
               className="aspect-square p-3 rounded-3xl bg-card border border-border/30 shadow-sm flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow"
             >
               <div className={`w-9 h-9 rounded-xl ${palette[i % palette.length]} flex items-center justify-center`}>
@@ -47,7 +49,7 @@ export default function CategoryGrid() {
                 <p className="font-semibold text-xs text-foreground truncate">{cat.name}</p>
                 <p className="text-[10px] text-muted-foreground">{counts[cat.name] || 0} items</p>
               </div>
-            </div>
+            </Link>
           ))}
           <div className="aspect-square p-3 rounded-3xl bg-muted/20 border border-dashed border-border/50 flex flex-col justify-between cursor-pointer hover:bg-muted/40 transition-colors">
             <div className="w-9 h-9 rounded-xl bg-muted/40 flex items-center justify-center">
