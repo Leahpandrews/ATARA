@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "properties": {
+    "mood": {
+      "type": "string"
+    },
+    "rating": {
+      "type": "number"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "mood",
+    "rating"
+  ],
+  "name": "MoodEntry"
+}

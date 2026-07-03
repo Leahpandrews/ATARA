@@ -17,6 +17,7 @@ import Onboarding from './pages/Onboarding';
 import Calendar from './pages/Calendar';
 import ThoughtDetail from './pages/ThoughtDetail';
 import CategoryView from './pages/CategoryView';
+import Trackers from './pages/Trackers';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -53,6 +54,7 @@ const AuthenticatedApp = () => {
         <Route path="/search" element={<Search />} />
         <Route path="/calendar" element={<Calendar />} />
         <Route path="/category/:name" element={<CategoryView />} />
+        <Route path="/trackers" element={<Trackers />} />
         {/* Add your page Route elements here */}
       </Route>
       <Route path="*" element={<PageNotFound />} />

@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "streak": {
+      "type": "number",
+      "default": 0
+    },
+    "last_completed_date": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "name": "HabitEntry"
+}

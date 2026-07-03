@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "properties": {
+    "symptom": {
+      "type": "string"
+    },
+    "severity": {
+      "type": "number"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "symptom",
+    "severity"
+  ],
+  "name": "SymptomEntry"
+}
