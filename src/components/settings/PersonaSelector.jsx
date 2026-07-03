@@ -25,7 +25,7 @@ export default function PersonaSelector({ selected, onSelect }) {
               <p className="font-semibold text-sm text-foreground">{p.name}</p>
               <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{p.description}</p>
             </div>
-            <VoicePreviewButton text={p.sample} rate={p.rate} pitch={p.pitch} />
+            <VoicePreviewButton text={p.sample} rate={p.rate} pitch={p.pitch} preferredVoices={p.preferredVoices || []} />
             {isActive && (
               <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center shrink-0">
                 <Check className="w-3.5 h-3.5 text-primary-foreground" />

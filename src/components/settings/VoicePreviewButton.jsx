@@ -1,23 +1,40 @@
-import { useState, useRef } from "react";
-import { Volume2, Loader2, Square } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Volume2, Square } from "lucide-react";
 
 /**
  * Plays a quick text-to-speech preview using the browser's SpeechSynthesis API.
- * Props:
- * - text: the sample line to speak
- * - rate: speech rate (0.5–2, default 1)
- * - pitch: voice pitch (0–2, default 1)
- * - size: icon button size class
+ * Picks a specific system voice from `preferredVoices` (case-insensitive partial match)
+ * so different options sound genuinely different.
  */
-export default function VoicePreviewButton({ text, rate = 1, pitch = 1, className = "" }) {
+export default function VoicePreviewButton({ text, rate = 1, pitch = 1, preferredVoices = [], className = "" }) {
   const [playing, setPlaying] = useState(false);
+  const [voices, setVoices] = useState([]);
   const utterRef = useRef(null);
+
+  useEffect(() => {
+    if (!window.speechSynthesis) return;
+    const loadVoices = () => {
+      const v = window.speechSynthesis.getVoices() || [];
+      if (v.length) setVoices(v);
+    };
+    loadVoices();
+    window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
+    return () => window.speechSynthesis.removeEventListener("voiceschanged", loadVoices);
+  }, []);
+
+  const pickVoice = () => {
+    if (!voices.length) return null;
+    for (const name of preferredVoices) {
+      const match = voices.find((v) => v.name.toLowerCase().includes(name.toLowerCase()));
+      if (match) return match;
+    }
+    return null;
+  };
 
   const handlePlay = (e) => {
     e?.stopPropagation?.();
     if (!window.speechSynthesis) return;
 
-    // stop any current speech
     window.speechSynthesis.cancel();
 
     if (playing) {
@@ -28,6 +45,8 @@ export default function VoicePreviewButton({ text, rate = 1, pitch = 1, classNam
     const u = new SpeechSynthesisUtterance(text);
     u.rate = rate;
     u.pitch = pitch;
+    const v = pickVoice();
+    if (v) u.voice = v;
     u.onend = () => setPlaying(false);
     u.onerror = () => setPlaying(false);
     utterRef.current = u;

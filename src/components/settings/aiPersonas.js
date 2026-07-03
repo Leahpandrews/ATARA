@@ -8,6 +8,7 @@ export const personas = [
     sample: "Let's take a moment to reflect on what's on your mind today.",
     rate: 0.92,
     pitch: 1.0,
+    preferredVoices: ["Samantha", "Google US English", "Zira"],
   },
   {
     id: "executive_assistant",
@@ -18,6 +19,7 @@ export const personas = [
     sample: "Good morning. You have three priority items on your agenda today.",
     rate: 0.98,
     pitch: 0.9,
+    preferredVoices: ["Daniel", "David", "Google UK English Male", "Alex"],
   },
   {
     id: "best_friend",
@@ -28,6 +30,7 @@ export const personas = [
     sample: "Hey! Okay so I was thinking about your list — let's knock it out together!",
     rate: 1.05,
     pitch: 1.15,
+    preferredVoices: ["Allison", "Susan", "Fiona", "Google UK English Female"],
   },
   {
     id: "mom_dad",
@@ -38,6 +41,7 @@ export const personas = [
     sample: "Sweetheart, did you drink any water today? Let's get you sorted.",
     rate: 0.9,
     pitch: 0.95,
+    preferredVoices: ["Karen", "Moira", "Victoria", "Google UK English Female"],
   },
   {
     id: "sarcastic_friend",
@@ -48,6 +52,7 @@ export const personas = [
     sample: "Oh wow, another to-do you haven't finished? Shocking. Truly.",
     rate: 1.1,
     pitch: 0.85,
+    preferredVoices: ["Tom", "Oliver", "Mark", "Google UK English Male"],
   },
   {
     id: "professor",
@@ -58,6 +63,7 @@ export const personas = [
     sample: "Let me break this down step by step so it's perfectly clear.",
     rate: 0.92,
     pitch: 0.8,
+    preferredVoices: ["Alex", "Daniel", "David", "Google UK English Male"],
   },
   {
     id: "calm_guide",
@@ -68,6 +74,7 @@ export const personas = [
     sample: "Let's slow down for a moment. Everything is going to be okay.",
     rate: 0.82,
     pitch: 1.0,
+    preferredVoices: ["Moira", "Tessa", "Victoria", "Google UK English Female"],
   },
 ];
 
@@ -81,11 +88,69 @@ export const sliderConfigs = [
 ];
 
 export const voiceOptions = [
-  { id: "river", name: "River", description: "Calm, neutral", sample: "Here's a quick preview of how I'll sound.", rate: 0.95, pitch: 1.0 },
-  { id: "honey", name: "Honey", description: "Warm, soft", sample: "Here's a quick preview of how I'll sound.", rate: 0.9, pitch: 0.88 },
-  { id: "sunny", name: "Sunny", description: "Bright, upbeat", sample: "Here's a quick preview of how I'll sound!", rate: 1.1, pitch: 1.2 },
-  { id: "storm", name: "Storm", description: "Formal, authoritative", sample: "Here is a quick preview of how I will sound.", rate: 0.95, pitch: 0.75 },
-  { id: "spark", name: "Spark", description: "Energetic, quick", sample: "Quick preview — this is how I sound!", rate: 1.2, pitch: 1.1 },
+  {
+    id: "river",
+    name: "River",
+    description: "Calm, neutral female",
+    sample: "Here's a quick preview of how I'll sound.",
+    rate: 0.95,
+    pitch: 1.0,
+    preferredVoices: ["Samantha", "Google US English", "Zira", "Karen"],
+  },
+  {
+    id: "honey",
+    name: "Honey",
+    description: "Warm, soft female",
+    sample: "Here's a quick preview of how I'll sound.",
+    rate: 0.9,
+    pitch: 0.9,
+    preferredVoices: ["Victoria", "Google UK English Female", "Tessa", "Moira"],
+  },
+  {
+    id: "sunny",
+    name: "Sunny",
+    description: "Bright, upbeat female",
+    sample: "Here's a quick preview of how I'll sound!",
+    rate: 1.1,
+    pitch: 1.25,
+    preferredVoices: ["Allison", "Susan", "Fiona", "Google UK English Female"],
+  },
+  {
+    id: "storm",
+    name: "Storm",
+    description: "Formal, authoritative male",
+    sample: "Here is a quick preview of how I will sound.",
+    rate: 0.92,
+    pitch: 0.8,
+    preferredVoices: ["Daniel", "Google UK English Male", "David", "Alex"],
+  },
+  {
+    id: "spark",
+    name: "Spark",
+    description: "Energetic, quick male",
+    sample: "Quick preview — this is how I sound!",
+    rate: 1.2,
+    pitch: 1.1,
+    preferredVoices: ["Tom", "Oliver", "Mark", "Google UK English Male"],
+  },
+  {
+    id: "sage",
+    name: "Sage",
+    description: "Wise, measured male",
+    sample: "Let me share a quick preview of my voice with you.",
+    rate: 0.85,
+    pitch: 0.7,
+    preferredVoices: ["Alex", "Daniel", "David", "Google UK English Male"],
+  },
+  {
+    id: "jade",
+    name: "Jade",
+    description: "Young, curious female",
+    sample: "Hi! Want to hear how I sound? Here's a quick preview!",
+    rate: 1.05,
+    pitch: 1.35,
+    preferredVoices: ["Karen", "Fiona", "Susan", "Google UK English Female"],
+  },
 ];
 
 export function getPersona(id) {

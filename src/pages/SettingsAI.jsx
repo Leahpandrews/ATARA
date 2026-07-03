@@ -132,7 +132,7 @@ export default function SettingsAI() {
                   <p className="text-sm font-semibold text-foreground">{v.name}</p>
                   <p className="text-xs text-muted-foreground">{v.description}</p>
                 </div>
-                <VoicePreviewButton text={v.sample} rate={v.rate} pitch={v.pitch} />
+                <VoicePreviewButton text={v.sample} rate={v.rate} pitch={v.pitch} preferredVoices={v.preferredVoices || []} />
               </button>
             ))}
           </div>
