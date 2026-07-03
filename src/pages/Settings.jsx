@@ -18,26 +18,26 @@ const sections = [
   {
     title: "Preferences",
     items: [
-      { label: "General", icon: SettingsIcon },
-      { label: "Notifications", icon: Bell },
-      { label: "Capture Settings", icon: Camera },
-      { label: "AI Preferences", icon: Sparkles },
-      { label: "Themes", icon: Palette, value: "Light" },
+      { label: "General", icon: SettingsIcon, to: "/settings/general" },
+      { label: "Notifications", icon: Bell, to: "/settings/notifications" },
+      { label: "Capture Settings", icon: Camera, to: "/settings/capture" },
+      { label: "AI Preferences", icon: Sparkles, to: "/settings/ai" },
+      { label: "Themes", icon: Palette, value: "Light", to: "/settings/themes" },
     ],
   },
   {
     title: "Data & Sync",
     items: [
-      { label: "Backup & Restore", icon: Cloud },
-      { label: "Import", icon: Upload },
-      { label: "Export", icon: Download },
+      { label: "Backup & Restore", icon: Cloud, to: "/settings/backup" },
+      { label: "Import", icon: Upload, to: "/settings/import" },
+      { label: "Export", icon: Download, to: "/settings/export" },
     ],
   },
   {
     title: "Other",
     items: [
-      { label: "Help & Support", icon: HelpCircle },
-      { label: "About Brain Dump", icon: Info },
+      { label: "Help & Support", icon: HelpCircle, to: "/settings/help" },
+      { label: "About Brain Dump", icon: Info, to: "/settings/about" },
     ],
   },
 ];
@@ -59,9 +59,9 @@ export default function Settings() {
             <h3 className="text-base font-bold text-foreground mb-2 px-1">{section.title}</h3>
             <div className="rounded-3xl bg-card border border-border/30 shadow-sm overflow-hidden divide-y divide-border/30">
               {section.items.map((item) => (
-                <button
+                <Link
                   key={item.label}
-                  type="button"
+                  to={item.to}
                   className="w-full flex items-center gap-4 px-4 py-4 hover:bg-muted/40 transition-colors text-left"
                 >
                   <div className="w-9 h-9 rounded-xl bg-muted/50 flex items-center justify-center shrink-0">
@@ -72,7 +72,7 @@ export default function Settings() {
                     <span className="text-sm text-muted-foreground">{item.value}</span>
                   )}
                   <ChevronRight className="w-5 h-5 text-muted-foreground/60 shrink-0" />
-                </button>
+                </Link>
               ))}
             </div>
           </div>

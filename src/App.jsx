@@ -19,6 +19,8 @@ import ThoughtDetail from './pages/ThoughtDetail';
 import CategoryView from './pages/CategoryView';
 import Trackers from './pages/Trackers';
 import Settings from './pages/Settings';
+import SettingsGeneral from './pages/SettingsGeneral';
+import SettingsPlaceholder from './pages/SettingsPlaceholder';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -57,6 +59,16 @@ const AuthenticatedApp = () => {
         <Route path="/category/:name" element={<CategoryView />} />
         <Route path="/trackers" element={<Trackers />} />
         <Route path="/settings" element={<Settings />} />
+        <Route path="/settings/general" element={<SettingsGeneral />} />
+        <Route path="/settings/notifications" element={<SettingsPlaceholder title="Notifications" />} />
+        <Route path="/settings/capture" element={<SettingsPlaceholder title="Capture Settings" />} />
+        <Route path="/settings/ai" element={<SettingsPlaceholder title="AI Preferences" />} />
+        <Route path="/settings/themes" element={<SettingsPlaceholder title="Themes" />} />
+        <Route path="/settings/backup" element={<SettingsPlaceholder title="Backup & Restore" />} />
+        <Route path="/settings/import" element={<SettingsPlaceholder title="Import" />} />
+        <Route path="/settings/export" element={<SettingsPlaceholder title="Export" />} />
+        <Route path="/settings/help" element={<SettingsPlaceholder title="Help & Support" />} />
+        <Route path="/settings/about" element={<SettingsPlaceholder title="About Brain Dump" />} />
         {/* Add your page Route elements here */}
       </Route>
       <Route path="*" element={<PageNotFound />} />

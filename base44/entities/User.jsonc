@@ -1,4 +1,5 @@
 {
+  "type": "object",
   "properties": {
     "role": {
       "type": "string",
@@ -11,6 +12,10 @@
     "preferred_name": {
       "type": "string",
       "description": "The name the user wants to be called"
+    },
+    "avatar_url": {
+      "type": "string",
+      "description": "URL of the user's profile photo"
     },
     "ai_name": {
       "type": "string",
@@ -46,6 +51,5 @@
   "required": [
     "role"
   ],
-  "name": "User",
-  "type": "object"
+  "name": "User"
 }
