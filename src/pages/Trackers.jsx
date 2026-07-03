@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import MoodTracker from "@/components/trackers/MoodTracker";
 import SymptomTracker from "@/components/trackers/SymptomTracker";
 import HabitTracker from "@/components/trackers/HabitTracker";
+import QuickLog from "@/components/trackers/QuickLog";
 
 const tabs = [
   { id: "mood", label: "Mood" },
@@ -23,6 +24,9 @@ export default function Trackers() {
         <h1 className="text-lg font-bold text-foreground">Trackers</h1>
       </div>
       <div className="px-5">
+        <div className="mb-5">
+          <QuickLog />
+        </div>
         <div className="flex gap-2 mb-5">
           {tabs.map((t) => (
             <button
