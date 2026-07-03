@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -13,8 +14,25 @@ import {
   HelpCircle,
   Info,
 } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+import { colorSchemes } from "@/components/settings/themePresets";
 
-const sections = [
+export default function Settings() {
+  const [themeLabel, setThemeLabel] = useState("Light");
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const me = await base44.auth.me();
+        const mode = me.theme_mode || "light";
+        const color = colorSchemes.find((c) => c.id === (me.theme_color || "sage"));
+        const modeLabel = mode.charAt(0).toUpperCase() + mode.slice(1);
+        setThemeLabel(color ? `${color.name} · ${modeLabel}` : modeLabel);
+      } catch (e) {}
+    })();
+  }, []);
+
+  const sections = [
   {
     title: "Preferences",
     items: [
@@ -22,7 +40,7 @@ const sections = [
       { label: "Notifications", icon: Bell, to: "/settings/notifications" },
       { label: "Capture Settings", icon: Camera, to: "/settings/capture" },
       { label: "AI Preferences", icon: Sparkles, to: "/settings/ai" },
-      { label: "Themes", icon: Palette, value: "Light", to: "/settings/themes" },
+      { label: "Themes", icon: Palette, value: themeLabel, to: "/settings/themes" },
     ],
   },
   {
@@ -42,7 +60,6 @@ const sections = [
   },
 ];
 
-export default function Settings() {
   return (
     <div className="min-h-screen pb-6">
       <div className="flex items-center justify-between px-5 h-14 mb-2">

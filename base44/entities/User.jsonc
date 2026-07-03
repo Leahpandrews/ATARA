@@ -142,6 +142,23 @@
     "capture_draft_autosave": {
       "type": "boolean",
       "description": "Whether to auto-save draft captures"
+    },
+    "theme_mode": {
+      "type": "string",
+      "description": "Light, dark, or system appearance mode",
+      "enum": [
+        "light",
+        "dark",
+        "system"
+      ]
+    },
+    "theme_color": {
+      "type": "string",
+      "description": "Color scheme preset name"
+    },
+    "theme_font": {
+      "type": "string",
+      "description": "Font style preset name"
     }
   },
   "required": [
