@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
-import { ArrowLeft, Pencil, Save, Trash2, Sparkles, Tag, CheckCircle, X } from "lucide-react";
+import { ArrowLeft, Pencil, Save, Trash2, Sparkles, Tag, CheckCircle, X, Share2 } from "lucide-react";
 import { useCategories } from "@/hooks/useBrainData";
 import { getBrainMeta } from "@/components/dashboard/brainMeta";
 import AssistantEdit from "@/components/thoughts/AssistantEdit";
+import ShareSheet from "@/components/thoughts/ShareSheet";
 import DictateButton from "@/components/DictateButton";
 
 export default function ThoughtDetail() {
@@ -22,6 +23,7 @@ export default function ThoughtDetail() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [savedFlash, setSavedFlash] = useState(false);
+  const [showShare, setShowShare] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -163,9 +165,14 @@ export default function ThoughtDetail() {
             <X className="w-5 h-5 text-foreground" />
           </button>
         ) : (
-          <button onClick={() => setEditMode(true)} className="w-10 h-10 flex items-center justify-center">
-            <Pencil className="w-5 h-5 text-foreground" />
-          </button>
+          <div className="flex items-center gap-1">
+            <button onClick={() => setShowShare(true)} className="w-10 h-10 flex items-center justify-center">
+              <Share2 className="w-5 h-5 text-foreground" />
+            </button>
+            <button onClick={() => setEditMode(true)} className="w-10 h-10 flex items-center justify-center">
+              <Pencil className="w-5 h-5 text-foreground" />
+            </button>
+          </div>
         )}
       </div>
 
@@ -377,6 +384,8 @@ export default function ThoughtDetail() {
           </div>
         </div>
       )}
+
+      {showShare && <ShareSheet thought={thought} onClose={() => setShowShare(false)} />}
     </div>
   );
 }
