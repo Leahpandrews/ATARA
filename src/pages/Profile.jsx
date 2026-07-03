@@ -90,7 +90,7 @@ export default function Profile() {
           <ArrowLeft className="w-6 h-6 text-foreground" />
         </Link>
         <h2 className="font-semibold text-foreground">Profile</h2>
-        <Link to="/">
+        <Link to="/settings">
           <Settings className="w-6 h-6 text-foreground" />
         </Link>
       </div>
