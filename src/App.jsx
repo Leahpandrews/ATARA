@@ -21,6 +21,7 @@ import Trackers from './pages/Trackers';
 import Settings from './pages/Settings';
 import SettingsGeneral from './pages/SettingsGeneral';
 import SettingsPlaceholder from './pages/SettingsPlaceholder';
+import SettingsAI from './pages/SettingsAI';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -62,7 +63,7 @@ const AuthenticatedApp = () => {
         <Route path="/settings/general" element={<SettingsGeneral />} />
         <Route path="/settings/notifications" element={<SettingsPlaceholder title="Notifications" />} />
         <Route path="/settings/capture" element={<SettingsPlaceholder title="Capture Settings" />} />
-        <Route path="/settings/ai" element={<SettingsPlaceholder title="AI Preferences" />} />
+        <Route path="/settings/ai" element={<SettingsAI />} />
         <Route path="/settings/themes" element={<SettingsPlaceholder title="Themes" />} />
         <Route path="/settings/backup" element={<SettingsPlaceholder title="Backup & Restore" />} />
         <Route path="/settings/import" element={<SettingsPlaceholder title="Import" />} />

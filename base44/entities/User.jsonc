@@ -21,6 +21,38 @@
       "type": "string",
       "description": "The name the user chose for their AI assistant"
     },
+    "ai_persona": {
+      "type": "string",
+      "description": "The selected AI persona preset"
+    },
+    "ai_voice": {
+      "type": "string",
+      "description": "The voice style for AI audio responses"
+    },
+    "ai_personality_sliders": {
+      "type": "object",
+      "description": "Customizable personality slider values (0-100)",
+      "properties": {
+        "encouraging_direct": {
+          "type": "number"
+        },
+        "funny_professional": {
+          "type": "number"
+        },
+        "gentle_accountability": {
+          "type": "number"
+        },
+        "talkative_concise": {
+          "type": "number"
+        },
+        "emotional_logical": {
+          "type": "number"
+        },
+        "casual_formal": {
+          "type": "number"
+        }
+      }
+    },
     "bio": {
       "type": "string",
       "description": "The user's self-description to help the AI assist them"

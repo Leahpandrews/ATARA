@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Camera, Loader2, Check, Mail, Bot, User } from "lucide-react";
+import { Camera, Loader2, Check, Mail, User } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,7 +14,6 @@ export default function ProfileSection() {
   const fileRef = useRef(null);
 
   const [name, setName] = useState("");
-  const [aiName, setAiName] = useState("");
   const [bio, setBio] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
 
@@ -24,7 +23,6 @@ export default function ProfileSection() {
         const me = await base44.auth.me();
         setProfile(me);
         setName(me.preferred_name || "");
-        setAiName(me.ai_name || "");
         setBio(me.bio || "");
         setAvatarUrl(me.avatar_url || "");
       } catch (e) {}
@@ -50,7 +48,6 @@ export default function ProfileSection() {
     try {
       await base44.auth.updateMe({
         preferred_name: name,
-        ai_name: aiName,
         bio: bio,
         avatar_url: avatarUrl,
       });
@@ -108,14 +105,6 @@ export default function ProfileSection() {
           <Input value={profile?.email || ""} disabled className="pl-10 h-12 rounded-2xl opacity-60" />
         </div>
         <p className="text-xs text-muted-foreground/70 mt-1">Email can't be changed here.</p>
-      </div>
-
-      <div>
-        <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5 block">AI Assistant Name</label>
-        <div className="relative">
-          <Bot className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input value={aiName} onChange={(e) => setAiName(e.target.value)} placeholder="e.g. Jarvis, Pixie..." className="pl-10 h-12 rounded-2xl" />
-        </div>
       </div>
 
       <div>
