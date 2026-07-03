@@ -1,18 +1,19 @@
 import moment from "moment";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import SectionHeader from "./SectionHeader";
 import { useBrainDumps } from "@/hooks/useBrainData";
 import { getBrainMeta } from "./brainMeta";
 
 export default function RecentDumps() {
   const { data: dumps = [], isLoading } = useBrainDumps();
+  const navigate = useNavigate();
   const recent = (dumps || []).slice(0, 8);
 
   return (
     <div className="space-y-3">
-      <SectionHeader title="Recent Brain Dumps" actionLabel="View all" />
+      <SectionHeader title="Recent Brain Dumps" actionLabel="View all" onAction={() => navigate("/search")} />
       {isLoading ? (
-        <div className="flex gap-3 overflow-x-auto no-scrollbar px-5 pb-1">
+        <div className="flex gap-3 overflow-x-auto px-5 pb-2">
           {[0, 1, 2].map((i) => (
             <div key={i} className="shrink-0 w-36 h-28 rounded-3xl bg-muted/40 animate-pulse" />
           ))}
@@ -25,7 +26,7 @@ export default function RecentDumps() {
           </Link>
         </div>
       ) : (
-        <div className="flex gap-3 overflow-x-auto no-scrollbar px-5 pb-1">
+        <div className="flex gap-3 overflow-x-auto px-5 pb-2">
           {recent.map((dump) => {
             const meta = getBrainMeta(dump.brain_type);
             const Icon = meta.icon;
