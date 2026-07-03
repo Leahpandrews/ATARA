@@ -29,6 +29,10 @@
       "type": "string",
       "description": "The voice style for AI audio responses"
     },
+    "ai_speech_speed": {
+      "type": "number",
+      "description": "Speech playback speed multiplier (0.5 to 2.0)"
+    },
     "ai_personality_sliders": {
       "type": "object",
       "description": "Customizable personality slider values (0-100)",

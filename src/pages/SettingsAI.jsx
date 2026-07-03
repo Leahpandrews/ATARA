@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-import { Loader2, Check, Bot, Volume2, RotateCcw } from "lucide-react";
+import { Loader2, Check, Bot, Volume2, RotateCcw, Gauge } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
 import SettingsSubHeader from "@/components/settings/SettingsSubHeader";
 import PersonaSelector from "@/components/settings/PersonaSelector";
 import PersonalitySliders from "@/components/settings/PersonalitySliders";
@@ -19,6 +20,7 @@ export default function SettingsAI() {
   const [aiName, setAiName] = useState("");
   const [personaId, setPersonaId] = useState("");
   const [voice, setVoice] = useState("river");
+  const [speechSpeed, setSpeechSpeed] = useState(1);
   const [sliders, setSliders] = useState(defaultSliders);
   const [customized, setCustomized] = useState(false);
 
@@ -29,6 +31,7 @@ export default function SettingsAI() {
         setAiName(me.ai_name || "");
         setPersonaId(me.ai_persona || "");
         setVoice(me.ai_voice || "river");
+        setSpeechSpeed(me.ai_speech_speed ?? 1);
         if (me.ai_personality_sliders) {
           setSliders({ ...defaultSliders, ...me.ai_personality_sliders });
         } else if (me.ai_persona) {
@@ -75,6 +78,7 @@ export default function SettingsAI() {
         ai_name: aiName,
         ai_persona: personaId,
         ai_voice: voice,
+        ai_speech_speed: speechSpeed,
         ai_personality_sliders: sliders,
       });
       setSaved(true);
@@ -135,6 +139,43 @@ export default function SettingsAI() {
                 <VoicePreviewButton text={v.sample} rate={v.rate} pitch={v.pitch} preferredVoices={v.preferredVoices || []} />
               </button>
             ))}
+          </div>
+        </div>
+
+        {/* Speed */}
+        <div>
+          <div className="flex items-center gap-2 mb-1 px-1">
+            <Gauge className="w-4 h-4 text-muted-foreground" />
+            <h3 className="text-base font-bold text-foreground">Playback Speed</h3>
+          </div>
+          <p className="text-xs text-muted-foreground mb-4 px-1">Adjust how fast your AI speaks — just like audiobooks and podcasts.</p>
+          <div className="p-5 rounded-3xl bg-card border border-border/30 shadow-sm">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-semibold text-muted-foreground">0.5×</span>
+              <span className="text-lg font-bold text-primary tabular-nums">{speechSpeed.toFixed(2)}×</span>
+              <span className="text-xs font-semibold text-muted-foreground">2.0×</span>
+            </div>
+            <Slider
+              value={[speechSpeed]}
+              onValueChange={(v) => setSpeechSpeed(v[0])}
+              min={0.5}
+              max={2}
+              step={0.25}
+            />
+            <div className="flex justify-between mt-2 px-0.5">
+              {[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].map((mark) => (
+                <button
+                  key={mark}
+                  type="button"
+                  onClick={() => setSpeechSpeed(mark)}
+                  className={`text-[10px] font-medium transition-colors ${
+                    speechSpeed === mark ? "text-primary" : "text-muted-foreground/60"
+                  }`}
+                >
+                  {mark}×
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
