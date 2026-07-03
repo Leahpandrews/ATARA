@@ -156,38 +156,102 @@ Respond with JSON containing:
   };
 
   if (status === "processing") {
+    const pills = [
+      { emoji: "💡", label: "Ideas", bg: "bg-[#fff9e6]", pos: "top-0 left-2" },
+      { emoji: "🧳", label: "Travel", bg: "bg-[#e8f5f1]", pos: "top-4 right-0" },
+      { emoji: "💼", label: "Work", bg: "bg-[#eaf3fb]", pos: "top-24 left-0" },
+      { emoji: "🛒", label: "Shopping", bg: "bg-[#fbe9e9]", pos: "top-28 right-2" },
+      { emoji: "🍲", label: "Recipes", bg: "bg-[#fdece3]", pos: "bottom-28 left-4" },
+      { emoji: "✨", label: "& more", bg: "bg-[#edeff2]", pos: "bottom-24 right-4" },
+    ];
     return (
-      <div className="fixed inset-0 bg-gradient-to-br from-purple-100 via-pink-50 to-orange-100 flex flex-col items-center justify-center z-50 px-6">
-        <div className="w-24 h-24 relative mb-8">
-          <div className="absolute inset-0 rounded-full border-4 border-primary/15" />
-          <div className="absolute inset-0 rounded-full border-4 border-primary border-t-transparent animate-spin" />
-          <Brain className="absolute inset-0 m-auto w-10 h-10 text-primary animate-pulse" />
-        </div>
-        <motion.p
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-xl font-bold text-foreground">
-          
-          Organizing your thoughts...
-        </motion.p>
-        <p className="text-sm text-muted-foreground mt-2 text-center">
-          Categorizing, tagging, and finding connections
-        </p>
-        <div className="flex gap-2 mt-6">
-          {["THINK", "DO", "REMEMBER", "CONNECT"].map((b, i) =>
-          <motion.span
-            key={b}
-            initial={{ opacity: 0.3, scale: 0.9 }}
-            animate={{ opacity: [0.3, 1, 0.3], scale: [0.9, 1.05, 0.9] }}
-            transition={{ duration: 1.5, repeat: Infinity, delay: i * 0.2 }}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold ${brainConfig[b].bg} ${brainConfig[b].color}`}>
-            
-              {b}
-            </motion.span>
-          )}
-        </div>
-      </div>);
+      <div className="fixed inset-0 bg-gradient-to-b from-[#fdf9ff] to-[#fbfaf7] flex flex-col items-center justify-center z-50 px-6 overflow-hidden">
+        {/* sparkle decorations */}
+        <Sparkles className="absolute top-12 left-10 w-3 h-3 text-[#7a6699]/20" fill="currentColor" />
+        <Sparkles className="absolute top-20 right-12 w-2.5 h-2.5 text-[#7a6699]/15" fill="currentColor" />
+        <Sparkles className="absolute bottom-40 left-8 w-2 h-2 text-[#7a6699]/20" fill="currentColor" />
+        <Sparkles className="absolute bottom-32 right-10 w-3.5 h-3.5 text-[#7a6699]/15" fill="currentColor" />
+        <Sparkles className="absolute top-1/3 left-6 w-2 h-2 text-[#7a6699]/10" fill="currentColor" />
+        <Sparkles className="absolute top-2/3 right-6 w-2.5 h-2.5 text-[#7a6699]/20" fill="currentColor" />
 
+        {/* header icon */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="w-16 h-16 rounded-full bg-white shadow-sm flex items-center justify-center mb-6 relative z-10"
+        >
+          <Brain className="w-8 h-8 text-[#7a6699]" />
+        </motion.div>
+
+        {/* text */}
+        <motion.h2
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-xl font-bold text-[#1e2532] text-center"
+        >
+          Organizing your thoughts...
+        </motion.h2>
+        <motion.p
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="text-sm text-[#7a6699]/70 text-center mt-2 max-w-xs"
+        >
+          Our AI is sorting everything into the right places.
+        </motion.p>
+
+        {/* scattered pills with dashed connector lines */}
+        <div className="relative w-full max-w-xs h-64 my-2">
+          {/* dashed lines to center */}
+          <svg className="absolute inset-0 w-full h-full" viewBox="0 0 300 260" fill="none" preserveAspectRatio="none">
+            <line x1="60" y1="20" x2="150" y2="130" stroke="#7a6699" strokeOpacity="0.15" strokeWidth="1" strokeDasharray="4 4" />
+            <line x1="250" y1="35" x2="150" y2="130" stroke="#7a6699" strokeOpacity="0.15" strokeWidth="1" strokeDasharray="4 4" />
+            <line x1="40" y1="100" x2="150" y2="130" stroke="#7a6699" strokeOpacity="0.15" strokeWidth="1" strokeDasharray="4 4" />
+            <line x1="260" y1="110" x2="150" y2="130" stroke="#7a6699" strokeOpacity="0.15" strokeWidth="1" strokeDasharray="4 4" />
+            <line x1="70" y1="200" x2="150" y2="130" stroke="#7a6699" strokeOpacity="0.15" strokeWidth="1" strokeDasharray="4 4" />
+            <line x1="245" y1="195" x2="150" y2="130" stroke="#7a6699" strokeOpacity="0.15" strokeWidth="1" strokeDasharray="4 4" />
+          </svg>
+
+          {/* center dot */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-[#7a6699]/20" />
+
+          {pills.map((p, i) => (
+            <motion.div
+              key={p.label}
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{
+                opacity: [0, 1, 0.7, 1],
+                scale: [0.8, 1.05, 0.97, 1],
+                y: [0, -3, 0],
+              }}
+              transition={{
+                duration: 2,
+                repeat: Infinity,
+                delay: i * 0.25,
+                ease: "easeInOut",
+              }}
+              className={`absolute ${p.pos} ${p.bg} px-3.5 py-2 rounded-2xl flex items-center gap-1.5 shadow-sm`}
+            >
+              {p.emoji && <span className="text-sm">{p.emoji}</span>}
+              <span className="text-xs font-semibold text-[#1e2532]/80">{p.label}</span>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* progress bar */}
+        <div className="w-full max-w-xs mt-4">
+          <div className="h-1.5 bg-[#e0e0e0] rounded-full overflow-hidden">
+            <motion.div
+              initial={{ width: "0%" }}
+              animate={{ width: ["0%", "30%", "50%", "45%", "65%"] }}
+              transition={{ duration: 6, times: [0, 0.3, 0.6, 0.8, 1], repeat: Infinity }}
+              className="h-full bg-[#7088b2] rounded-full"
+            />
+          </div>
+          <p className="text-xs text-[#7a6699]/50 text-center mt-3">This usually takes about 10-20 seconds.</p>
+        </div>
+      </div>
+    );
   }
 
   if (status === "review" && result) {
