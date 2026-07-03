@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import SettingsSubHeader from "@/components/settings/SettingsSubHeader";
 import PersonaSelector from "@/components/settings/PersonaSelector";
 import PersonalitySliders from "@/components/settings/PersonalitySliders";
+import VoicePreviewButton from "@/components/settings/VoicePreviewButton";
 import { personas, voiceOptions, getPersona, sliderConfigs } from "@/components/settings/aiPersonas";
 
 const defaultSliders = Object.fromEntries(sliderConfigs.map((s) => [s.key, 50]));
@@ -131,6 +132,7 @@ export default function SettingsAI() {
                   <p className="text-sm font-semibold text-foreground">{v.name}</p>
                   <p className="text-xs text-muted-foreground">{v.description}</p>
                 </div>
+                <VoicePreviewButton text={v.sample} rate={v.rate} pitch={v.pitch} />
               </button>
             ))}
           </div>
