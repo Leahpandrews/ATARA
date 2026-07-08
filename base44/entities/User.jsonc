@@ -159,6 +159,10 @@
     "theme_font": {
       "type": "string",
       "description": "Font style preset name"
+    },
+    "memory_aid_enabled": {
+      "type": "boolean",
+      "description": "Whether the user has opted in to the Memory Aid breadcrumb feature"
     }
   },
   "required": [

@@ -24,6 +24,7 @@ import SettingsPlaceholder from './pages/SettingsPlaceholder';
 import SettingsAI from './pages/SettingsAI';
 import SettingsCapture from './pages/SettingsCapture';
 import SettingsThemes from './pages/SettingsThemes';
+import SettingsMemoryAid from './pages/SettingsMemoryAid';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -67,6 +68,7 @@ const AuthenticatedApp = () => {
         <Route path="/settings/capture" element={<SettingsCapture />} />
         <Route path="/settings/ai" element={<SettingsAI />} />
         <Route path="/settings/themes" element={<SettingsThemes />} />
+        <Route path="/settings/memory-aid" element={<SettingsMemoryAid />} />
         <Route path="/settings/backup" element={<SettingsPlaceholder title="Backup & Restore" />} />
         <Route path="/settings/import" element={<SettingsPlaceholder title="Import" />} />
         <Route path="/settings/export" element={<SettingsPlaceholder title="Export" />} />

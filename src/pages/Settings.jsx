@@ -8,6 +8,7 @@ import {
   Camera,
   Sparkles,
   Palette,
+  Brain,
   Cloud,
   Upload,
   Download,
@@ -41,6 +42,7 @@ export default function Settings() {
       { label: "Capture Settings", icon: Camera, to: "/settings/capture" },
       { label: "AI Preferences", icon: Sparkles, to: "/settings/ai" },
       { label: "Themes", icon: Palette, value: themeLabel, to: "/settings/themes" },
+      { label: "Memory Aid", icon: Brain, to: "/settings/memory-aid" },
     ],
   },
   {
