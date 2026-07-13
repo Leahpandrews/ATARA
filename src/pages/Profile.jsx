@@ -1,8 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Settings, Brain, CheckCircle, Flame, Award, TrendingUp, Mail, Loader2 } from "lucide-react";
+import { ArrowLeft, Settings, Brain, CheckCircle, Flame, Award, TrendingUp, Bell, ChevronRight } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import { Switch } from "@/components/ui/switch";
 import { useBrainDumps } from "@/hooks/useBrainData";
 
 const achievements = [
@@ -12,10 +11,7 @@ const achievements = [
 ];
 
 export default function Profile() {
-  const [optIn, setOptIn] = useState(false);
   const [profile, setProfile] = useState(null);
-  const [loadingPref, setLoadingPref] = useState(true);
-  const [saving, setSaving] = useState(false);
 
   const { data: dumps = [] } = useBrainDumps();
 
@@ -24,12 +20,7 @@ export default function Profile() {
       try {
         const me = await base44.auth.me();
         setProfile(me);
-        setOptIn(!!me.digest_opt_in);
-      } catch (e) {
-        // ignore
-      } finally {
-        setLoadingPref(false);
-      }
+      } catch (e) {}
     })();
   }, []);
 
@@ -69,19 +60,6 @@ export default function Profile() {
   const joinText = profile?.created_date
     ? `Organizing thoughts since ${new Date(profile.created_date).toLocaleDateString("en-US", { month: "long", year: "numeric" })}`
     : "Organizing your thoughts";
-
-  const toggleDigest = async (checked) => {
-    const next = !optIn;
-    setOptIn(next);
-    setSaving(true);
-    try {
-      await base44.auth.updateMe({ digest_opt_in: next });
-    } catch (e) {
-      setOptIn(!next);
-    } finally {
-      setSaving(false);
-    }
-  };
 
   return (
     <div className="min-h-screen pb-6">
@@ -134,29 +112,20 @@ export default function Profile() {
         </div>
 
         <h2 className="text-lg font-bold text-foreground mb-3">Settings</h2>
-        <div className="p-4 rounded-3xl bg-card border border-border/30 shadow-sm">
-          <div className="flex items-start gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-primary/10 flex items-center justify-center shrink-0">
-              <Mail className="w-5 h-5 text-primary" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="font-semibold text-sm text-foreground">Daily Brain Digest</p>
-              <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-                Get a morning email summary of your Remember thoughts and upcoming Do-brain events.
-                {profile?.email ? <span className="block mt-1 text-foreground/70">Sends to {profile.email}</span> : null}
-              </p>
-            </div>
-            <div className="flex items-center gap-2 shrink-0 pt-1">
-              {saving && <Loader2 className="w-4 h-4 text-muted-foreground animate-spin" />}
-              <Switch
-                checked={optIn}
-                disabled={loadingPref || saving}
-                onCheckedChange={toggleDigest}
-                aria-label="Daily digest opt in"
-              />
+        <Link to="/settings/notifications" className="block">
+          <div className="p-4 rounded-3xl bg-card border border-border/30 shadow-sm">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-primary/10 flex items-center justify-center shrink-0">
+                <Bell className="w-5 h-5 text-primary" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold text-sm text-foreground">Notifications</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Reminders, email nudges & daily digest</p>
+              </div>
+              <ChevronRight className="w-5 h-5 text-muted-foreground/60 shrink-0" />
             </div>
           </div>
-        </div>
+        </Link>
       </div>
     </div>
   );

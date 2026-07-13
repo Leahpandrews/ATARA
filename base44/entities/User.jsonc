@@ -171,6 +171,19 @@
     "reminder_email_opt_in": {
       "type": "boolean",
       "description": "Whether to send email nudges for due reminders"
+    },
+    "notification_enabled": {
+      "type": "boolean",
+      "description": "Master toggle for all notifications"
+    },
+    "notification_style": {
+      "type": "string",
+      "description": "Notification intensity preset: quiet, daily, or active",
+      "enum": [
+        "quiet",
+        "daily",
+        "active"
+      ]
     }
   },
   "required": [
