@@ -1,0 +1,247 @@
+import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import { ArrowLeft, Sparkles, RefreshCw, Lightbulb, CheckCircle, Heart, Link2, TrendingUp } from "lucide-react";
+import { weeklyReview } from "@/functions/weeklyReview";
+
+const brainMeta = {
+  THINK: { icon: Lightbulb, label: "Think", color: "text-navy-600", bg: "bg-navy-100" },
+  DO: { icon: CheckCircle, label: "Do", color: "text-green-600", bg: "bg-green-100" },
+  REMEMBER: { icon: Heart, label: "Remember", color: "text-coral-600", bg: "bg-coral-100" },
+  CONNECT: { icon: Link2, label: "Connect", color: "text-mustard-600", bg: "bg-mustard-100" },
+};
+const brainOrder = ["THINK", "DO", "REMEMBER", "CONNECT"];
+
+export default function WeeklyReview() {
+  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState(null);
+  const [error, setError] = useState(null);
+
+  const generate = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await weeklyReview({});
+      const result = res.data || res;
+      if (result.error) throw new Error(result.error);
+      setData(result);
+    } catch (e) {
+      setError(e.message || "Something went wrong");
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    generate();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <div className="flex items-center justify-between px-5 h-14">
+          <Link to="/">
+            <ArrowLeft className="w-6 h-6 text-foreground" />
+          </Link>
+          <h2 className="font-semibold text-foreground">Weekly Review</h2>
+          <div className="w-6" />
+        </div>
+        <div className="flex-1 flex flex-col items-center justify-center px-6">
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+            className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-6"
+          >
+            <Sparkles className="w-7 h-7 text-primary" />
+          </motion.div>
+          <h3 className="text-lg font-bold text-foreground text-center">Analyzing your week...</h3>
+          <p className="text-sm text-muted-foreground text-center mt-2 max-w-xs">
+            Finding patterns and connections across your captures.
+          </p>
+          <div className="w-32 mt-6">
+            <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+              <motion.div
+                animate={{ width: ["0%", "70%", "40%", "90%", "60%"] }}
+                transition={{ duration: 3, repeat: Infinity }}
+                className="h-full bg-primary rounded-full"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <div className="flex items-center justify-between px-5 h-14">
+          <Link to="/">
+            <ArrowLeft className="w-6 h-6 text-foreground" />
+          </Link>
+          <h2 className="font-semibold text-foreground">Weekly Review</h2>
+          <div className="w-6" />
+        </div>
+        <div className="flex-1 flex flex-col items-center justify-center px-6 text-center">
+          <p className="text-sm text-muted-foreground mb-4">{error}</p>
+          <button
+            onClick={generate}
+            className="px-6 h-11 rounded-full bg-primary text-primary-foreground font-medium text-sm flex items-center gap-2"
+          >
+            <RefreshCw className="w-4 h-4" /> Try Again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (data && !data.hasData) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <div className="flex items-center justify-between px-5 h-14">
+          <Link to="/">
+            <ArrowLeft className="w-6 h-6 text-foreground" />
+          </Link>
+          <h2 className="font-semibold text-foreground">Weekly Review</h2>
+          <div className="w-6" />
+        </div>
+        <div className="flex-1 flex flex-col items-center justify-center px-6 text-center">
+          <div className="w-16 h-16 rounded-3xl bg-muted/50 flex items-center justify-center mb-5">
+            <Sparkles className="w-8 h-8 text-muted-foreground" />
+          </div>
+          <h3 className="text-lg font-bold text-foreground">Nothing to review yet</h3>
+          <p className="text-sm text-muted-foreground mt-2 max-w-xs">
+            Capture some thoughts this week and come back for your AI-powered review.
+          </p>
+          <Link
+            to="/capture"
+            className="mt-6 px-6 h-11 rounded-full bg-primary text-primary-foreground font-medium text-sm flex items-center gap-2"
+          >
+            <Sparkles className="w-4 h-4" /> Capture a Thought
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const review = data?.review;
+
+  return (
+    <div className="min-h-screen pb-8">
+      <div className="flex items-center justify-between px-5 h-14">
+        <Link to="/">
+          <ArrowLeft className="w-6 h-6 text-foreground" />
+        </Link>
+        <h2 className="font-semibold text-foreground">Weekly Review</h2>
+        <button onClick={generate} className="text-primary">
+          <RefreshCw className="w-5 h-5" />
+        </button>
+      </div>
+
+      {review && (
+        <div className="px-5 space-y-6">
+          {/* Headline */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="p-5 rounded-3xl bg-gradient-to-br from-primary/10 to-accent/10 border border-primary/20"
+          >
+            <div className="flex items-center gap-2 mb-2">
+              <Sparkles className="w-4 h-4 text-primary" />
+              <span className="text-xs font-semibold text-primary uppercase tracking-wide">This Week</span>
+            </div>
+            <h1 className="text-xl font-bold text-foreground leading-snug">{review.headline}</h1>
+          </motion.div>
+
+          {/* Stats */}
+          <div>
+            <h3 className="text-sm font-bold text-foreground mb-2 px-1">Captures by Brain</h3>
+            <div className="grid grid-cols-4 gap-2">
+              {brainOrder.map((type) => {
+                const meta = brainMeta[type];
+                const Icon = meta.icon;
+                const count = review.stats?.[type] || 0;
+                return (
+                  <div key={type} className={`p-3 rounded-2xl ${meta.bg} flex flex-col items-center gap-1.5`}>
+                    <Icon className={`w-5 h-5 ${meta.color}`} />
+                    <span className="text-lg font-bold text-foreground">{count}</span>
+                    <span className="text-[10px] font-medium text-muted-foreground">{meta.label}</span>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="text-xs text-muted-foreground mt-2 px-1">
+              {review.stats?.total || 0} total captures this week
+            </p>
+          </div>
+
+          {/* Patterns */}
+          {review.patterns?.length > 0 && (
+            <div>
+              <h3 className="text-sm font-bold text-foreground mb-2 px-1 flex items-center gap-1.5">
+                <TrendingUp className="w-4 h-4 text-primary" /> Patterns We Noticed
+              </h3>
+              <div className="space-y-2">
+                {review.patterns.map((pattern, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.1 }}
+                    className="p-4 rounded-2xl bg-card border border-border/30"
+                  >
+                    <p className="text-sm text-foreground leading-relaxed">{pattern}</p>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* CONNECT Insight */}
+          {review.connect_insight && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="p-5 rounded-3xl bg-gradient-to-br from-mustard-100/50 to-primary/5 border border-mustard-600/20"
+            >
+              <div className="flex items-center gap-2 mb-2">
+                <Link2 className="w-4 h-4 text-mustard-600" />
+                <span className="text-xs font-semibold text-mustard-600 uppercase tracking-wide">Connect Insight</span>
+              </div>
+              <p className="text-sm text-foreground leading-relaxed">{review.connect_insight}</p>
+            </motion.div>
+          )}
+
+          {/* Suggestions */}
+          {review.suggestions?.length > 0 && (
+            <div>
+              <h3 className="text-sm font-bold text-foreground mb-2 px-1">What to Do Next</h3>
+              <div className="space-y-2">
+                {review.suggestions.map((suggestion, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.1 }}
+                    className="flex items-start gap-3 p-4 rounded-2xl bg-primary/5 border border-primary/15"
+                  >
+                    <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                      <CheckCircle className="w-4 h-4 text-primary" />
+                    </div>
+                    <p className="text-sm text-foreground leading-relaxed">{suggestion}</p>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <button
+            onClick={generate}
+            className="w-full h-12 rounded-full bg-card border border-border/30 text-sm font-medium text-foreground flex items-center justify-center gap-2"
+          >
+            <RefreshCw className="w-4 h-4 text-muted-foreground" /> Refresh Review
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

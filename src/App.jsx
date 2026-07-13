@@ -26,6 +26,7 @@ import SettingsCapture from './pages/SettingsCapture';
 import SettingsThemes from './pages/SettingsThemes';
 import SettingsMemoryAid from './pages/SettingsMemoryAid';
 import SettingsNotifications from './pages/SettingsNotifications';
+import WeeklyReview from './pages/WeeklyReview';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -52,6 +53,7 @@ const AuthenticatedApp = () => {
     <Routes>
       <Route path="/onboarding" element={<Onboarding />} />
       <Route path="/thought/:id" element={<ThoughtDetail />} />
+      <Route path="/weekly-review" element={<WeeklyReview />} />
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
         <Route path="/Login" element={<Login />} />

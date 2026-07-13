@@ -1,0 +1,81 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
+
+Deno.serve(async (req) => {
+  try {
+    const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me();
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+
+    // Fetch recent brain dumps and filter to past 7 days
+    const dumps = await base44.entities.BrainDump.list('-created_date', 200);
+    const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    const weekDumps = (dumps || []).filter(
+      (d) => d.created_date && new Date(d.created_date) >= weekAgo
+    );
+
+    if (weekDumps.length === 0) {
+      return Response.json({ hasData: false });
+    }
+
+    // Count by brain type
+    const counts = { THINK: 0, DO: 0, REMEMBER: 0, CONNECT: 0 };
+    weekDumps.forEach((d) => {
+      if (counts[d.brain_type] !== undefined) counts[d.brain_type]++;
+    });
+
+    // Condensed data for LLM analysis
+    const condensed = weekDumps.map((d) => ({
+      t: d.title,
+      b: d.brain_type,
+      c: d.category || '',
+      tags: d.tags || '',
+      s: (d.content || '').slice(0, 150),
+      d: d.created_date,
+    }));
+
+    const firstName = (user.preferred_name || user.full_name || user.email || 'there').split(' ')[0];
+
+    const llmRes = await base44.integrations.Core.InvokeLLM({
+      prompt: `You are the CONNECT brain in a "Second Brain" app — your job is to find patterns and connections across the user's week that they might not see themselves.
+
+User's name: ${firstName}
+Their captures from the past 7 days (${weekDumps.length} total):
+${JSON.stringify(condensed)}
+
+Brain type counts: THINK=${counts.THINK} (ideas/creative), DO=${counts.DO} (tasks/actions), REMEMBER=${counts.REMEMBER} (memories/milestones), CONNECT=${counts.CONNECT} (patterns/insights).
+
+Analyze their week and generate a review. Be specific — reference actual topics and content from their captures. Be warm but honest. Don't be generic or repetitive.
+
+Respond with JSON:
+- headline: a catchy, personalized one-sentence summary of their week (e.g. "You were brimming with ideas this week, ${firstName}!")
+- patterns: array of 2-3 specific patterns you noticed. Each is a full sentence with a concrete observation. Examples: "You captured 12 work ideas but only 2 became tasks — there's a backlog of unactioned ideas.", "Your REMEMBER brain was quiet this week — only 1 memory captured.", "Most of your DO items clustered around Tuesday — that was your high-energy day."
+- connect_insight: one deeper insight (2-3 sentences) that ties multiple thoughts together or reveals something about how they're thinking. This should feel like a genuine "aha" — a theme across brain types, a tension between thinking and doing, or an emerging priority.
+- suggestions: array of 1-2 actionable next steps based on the patterns (e.g. "Action 3 of your unactioned THINK items this week")`,
+      response_json_schema: {
+        type: 'object',
+        properties: {
+          headline: { type: 'string' },
+          patterns: { type: 'array', items: { type: 'string' } },
+          connect_insight: { type: 'string' },
+          suggestions: { type: 'array', items: { type: 'string' } },
+        },
+        required: ['headline', 'patterns', 'connect_insight', 'suggestions'],
+      },
+    });
+
+    const review = typeof llmRes === 'string' ? JSON.parse(llmRes) : llmRes;
+
+    return Response.json({
+      hasData: true,
+      review: {
+        ...review,
+        stats: {
+          total: weekDumps.length,
+          ...counts,
+        },
+      },
+    });
+  } catch (error) {
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+});
