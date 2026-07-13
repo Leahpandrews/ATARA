@@ -84,6 +84,7 @@ export default function Capture() {
           photo_quality: me.capture_photo_quality || "compressed",
           auto_archive_days: me.capture_auto_archive_days ?? 0,
           draft_autosave: me.capture_draft_autosave ?? true,
+          reminder_enabled: me.reminder_enabled ?? false,
         };
         setCaptureSettings(s);
         if (s.default_mode) setMode(s.default_mode);
@@ -198,7 +199,7 @@ Respond with JSON containing:
     if (!r) return;
     setSaving(true);
     try {
-      await base44.entities.BrainDump.create({
+      const brainDump = await base44.entities.BrainDump.create({
         title: r.title,
         content: r.content || text,
         brain_type: r.brain_type,
@@ -208,6 +209,18 @@ Respond with JSON containing:
         ai_summary: r.summary,
         photo_url: photoUrl || ""
       });
+
+      if (r.brain_type === "DO" && captureSettings.reminder_enabled && brainDump?.id) {
+        try {
+          const remindAt = r.scheduled_event?.start || new Date(Date.now() + 60 * 60 * 1000).toISOString();
+          await base44.entities.Reminder.create({
+            brain_dump_id: brainDump.id,
+            title: r.title,
+            remind_at: remindAt,
+            status: "pending"
+          });
+        } catch (e) {}
+      }
     } catch (e) {
       // save failure is non-fatal
     }

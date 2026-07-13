@@ -163,6 +163,14 @@
     "memory_aid_enabled": {
       "type": "boolean",
       "description": "Whether the user has opted in to the Memory Aid breadcrumb feature"
+    },
+    "reminder_enabled": {
+      "type": "boolean",
+      "description": "Whether smart reminders are enabled for DO items"
+    },
+    "reminder_email_opt_in": {
+      "type": "boolean",
+      "description": "Whether to send email nudges for due reminders"
     }
   },
   "required": [

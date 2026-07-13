@@ -1,0 +1,38 @@
+{
+  "type": "object",
+  "properties": {
+    "brain_dump_id": {
+      "type": "string",
+      "description": "ID of the linked BrainDump thought"
+    },
+    "title": {
+      "type": "string",
+      "description": "The reminder title \u2014 what to do"
+    },
+    "remind_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the reminder should fire"
+    },
+    "status": {
+      "type": "string",
+      "description": "Lifecycle state of the reminder",
+      "enum": [
+        "pending",
+        "done",
+        "dismissed"
+      ],
+      "default": "pending"
+    },
+    "notified": {
+      "type": "boolean",
+      "description": "Whether the email nudge has been sent",
+      "default": false
+    }
+  },
+  "required": [
+    "title",
+    "remind_at"
+  ],
+  "name": "Reminder"
+}

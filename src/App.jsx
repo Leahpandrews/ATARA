@@ -25,6 +25,7 @@ import SettingsAI from './pages/SettingsAI';
 import SettingsCapture from './pages/SettingsCapture';
 import SettingsThemes from './pages/SettingsThemes';
 import SettingsMemoryAid from './pages/SettingsMemoryAid';
+import SettingsNotifications from './pages/SettingsNotifications';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -64,7 +65,7 @@ const AuthenticatedApp = () => {
         <Route path="/trackers" element={<Trackers />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/settings/general" element={<SettingsGeneral />} />
-        <Route path="/settings/notifications" element={<SettingsPlaceholder title="Notifications" />} />
+        <Route path="/settings/notifications" element={<SettingsNotifications />} />
         <Route path="/settings/capture" element={<SettingsCapture />} />
         <Route path="/settings/ai" element={<SettingsAI />} />
         <Route path="/settings/themes" element={<SettingsThemes />} />
