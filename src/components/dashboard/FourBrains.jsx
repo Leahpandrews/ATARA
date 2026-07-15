@@ -3,10 +3,10 @@ import { Lightbulb, CheckCircle, Heart, Link2 } from "lucide-react";
 import { useBrainDumps } from "@/hooks/useBrainData";
 
 const brains = [
-  { icon: Lightbulb, label: "THINK", color: "text-brain-think", bg: "bg-brain-think/20", desc: "Ideas, brainstorming, creative inspiration" },
-  { icon: CheckCircle, label: "DO", color: "text-brain-do", bg: "bg-brain-do/20", desc: "Reminders, tasks, lists, schedules" },
-  { icon: Heart, label: "REMEMBER", color: "text-brain-remember", bg: "bg-brain-remember/20", desc: "Memories, milestones, life moments" },
-  { icon: Link2, label: "CONNECT", color: "text-brain-connect", bg: "bg-brain-connect/20", desc: "AI finds patterns across everything" },
+  { icon: Lightbulb, label: "THINK", color: "text-[#8A939F]", bg: "bg-[#8A939F]/20", desc: "Ideas, brainstorming, creative inspiration" },
+  { icon: CheckCircle, label: "DO", color: "text-[#747343]", bg: "bg-[#747343]/20", desc: "Reminders, tasks, lists, schedules" },
+  { icon: Heart, label: "REMEMBER", color: "text-[#D7895A]", bg: "bg-[#D7895A]/20", desc: "Memories, milestones, life moments" },
+  { icon: Link2, label: "CONNECT", color: "text-[#E4B762]", bg: "bg-[#E4B762]/20", desc: "AI finds patterns across everything" },
 ];
 
 export default function FourBrains() {

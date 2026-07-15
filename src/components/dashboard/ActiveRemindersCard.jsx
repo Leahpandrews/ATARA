@@ -64,10 +64,10 @@ export default function ActiveRemindersCard() {
               <button
                 onClick={() => handleAction(r.id, "done")}
                 disabled={busyId === r.id}
-                className="w-8 h-8 rounded-lg bg-brain-do/20 flex items-center justify-center disabled:opacity-40 shrink-0"
+                className="w-8 h-8 rounded-lg bg-[#747343]/20 flex items-center justify-center disabled:opacity-40 shrink-0"
                 title="Mark done"
               >
-                <Check className="w-4 h-4 text-brain-do" />
+                <Check className="w-4 h-4 text-[#747343]" />
               </button>
               <button
                 onClick={() => handleAction(r.id, "snooze")}

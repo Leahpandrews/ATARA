@@ -5,10 +5,10 @@ import { ArrowLeft, Sparkles, RefreshCw, Lightbulb, CheckCircle, Heart, Link2, T
 import { weeklyReview } from "@/functions/weeklyReview";
 
 const brainMeta = {
-  THINK: { icon: Lightbulb, label: "Think", color: "text-brain-think", bg: "bg-brain-think/20" },
-  DO: { icon: CheckCircle, label: "Do", color: "text-brain-do", bg: "bg-brain-do/20" },
-  REMEMBER: { icon: Heart, label: "Remember", color: "text-brain-remember", bg: "bg-brain-remember/20" },
-  CONNECT: { icon: Link2, label: "Connect", color: "text-brain-connect", bg: "bg-brain-connect/20" },
+  THINK: { icon: Lightbulb, label: "Think", color: "text-[#8A939F]", bg: "bg-[#8A939F]/20" },
+  DO: { icon: CheckCircle, label: "Do", color: "text-[#747343]", bg: "bg-[#747343]/20" },
+  REMEMBER: { icon: Heart, label: "Remember", color: "text-[#D7895A]", bg: "bg-[#D7895A]/20" },
+  CONNECT: { icon: Link2, label: "Connect", color: "text-[#E4B762]", bg: "bg-[#E4B762]/20" },
 };
 const brainOrder = ["THINK", "DO", "REMEMBER", "CONNECT"];
 
@@ -201,11 +201,11 @@ export default function WeeklyReview() {
             <motion.div
               initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="p-5 rounded-3xl bg-gradient-to-br from-brain-connect/20 to-primary/5 border border-brain-connect/20"
+              className="p-5 rounded-3xl bg-gradient-to-br from-[#E4B762]/20 to-primary/5 border border-[#E4B762]/20"
             >
               <div className="flex items-center gap-2 mb-2">
-                <Link2 className="w-4 h-4 text-brain-connect" />
-                <span className="text-xs font-semibold text-brain-connect uppercase tracking-wide">Connect Insight</span>
+                <Link2 className="w-4 h-4 text-[#E4B762]" />
+                <span className="text-xs font-semibold text-[#E4B762] uppercase tracking-wide">Connect Insight</span>
               </div>
               <p className="text-sm text-foreground leading-relaxed">{review.connect_insight}</p>
             </motion.div>

@@ -30,8 +30,8 @@ export default function TodayFocus() {
               to={`/thought/${d.id}`}
               className="p-4 rounded-3xl bg-card border border-border/30 shadow-sm flex items-center gap-3"
             >
-              <div className="w-9 h-9 rounded-xl bg-brain-do/20 flex items-center justify-center shrink-0">
-                <CheckCircle className="w-5 h-5 text-brain-do" />
+              <div className="w-9 h-9 rounded-xl bg-[#747343]/20 flex items-center justify-center shrink-0">
+                <CheckCircle className="w-5 h-5 text-[#747343]" />
               </div>
               <div className="flex-1 min-w-0">
                 <h4 className="font-semibold text-sm text-foreground truncate">{d.title || "Untitled"}</h4>
