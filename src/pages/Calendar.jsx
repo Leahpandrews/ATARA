@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
+import BackButton from "@/components/BackButton";
 import { ArrowLeft, ChevronLeft, ChevronRight, Clock, CalendarPlus } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import {
@@ -80,9 +81,7 @@ export default function Calendar() {
   return (
     <div className="min-h-screen pb-24">
       <div className="flex items-center justify-between px-5 h-14">
-        <Link to="/">
-          <ArrowLeft className="w-6 h-6 text-foreground" />
-        </Link>
+        <BackButton />
         <h2 className="font-semibold text-foreground">Calendar</h2>
         <div className="w-6" />
       </div>

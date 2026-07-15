@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import BackButton from "@/components/BackButton";
 import { motion } from "framer-motion";
 import { ArrowLeft, Sparkles, RefreshCw, Lightbulb, CheckCircle, Heart, Link2, TrendingUp } from "lucide-react";
 import { weeklyReview } from "@/functions/weeklyReview";
@@ -39,9 +40,7 @@ export default function WeeklyReview() {
     return (
       <div className="min-h-screen flex flex-col">
         <div className="flex items-center justify-between px-5 h-14">
-          <Link to="/">
-            <ArrowLeft className="w-6 h-6 text-foreground" />
-          </Link>
+          <BackButton />
           <h2 className="font-semibold text-foreground">Weekly Review</h2>
           <div className="w-6" />
         </div>
@@ -76,9 +75,7 @@ export default function WeeklyReview() {
     return (
       <div className="min-h-screen flex flex-col">
         <div className="flex items-center justify-between px-5 h-14">
-          <Link to="/">
-            <ArrowLeft className="w-6 h-6 text-foreground" />
-          </Link>
+          <BackButton />
           <h2 className="font-semibold text-foreground">Weekly Review</h2>
           <div className="w-6" />
         </div>
@@ -99,9 +96,7 @@ export default function WeeklyReview() {
     return (
       <div className="min-h-screen flex flex-col">
         <div className="flex items-center justify-between px-5 h-14">
-          <Link to="/">
-            <ArrowLeft className="w-6 h-6 text-foreground" />
-          </Link>
+          <BackButton />
           <h2 className="font-semibold text-foreground">Weekly Review</h2>
           <div className="w-6" />
         </div>
@@ -129,9 +124,7 @@ export default function WeeklyReview() {
   return (
     <div className="min-h-screen pb-8">
       <div className="flex items-center justify-between px-5 h-14">
-        <Link to="/">
-          <ArrowLeft className="w-6 h-6 text-foreground" />
-        </Link>
+        <BackButton />
         <h2 className="font-semibold text-foreground">Weekly Review</h2>
         <button onClick={generate} className="text-primary">
           <RefreshCw className="w-5 h-5" />

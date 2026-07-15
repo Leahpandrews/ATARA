@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
+import BackButton from "@/components/BackButton";
 import { ArrowLeft, Type, Mic, Camera, MoreHorizontal, Sparkles, CheckCircle, Tag, X, Image as ImageIcon } from "lucide-react";
 import { MosaicImg } from "@/components/brand/BrandLogos";
 import { base44 } from "@/api/base44Client";
@@ -319,9 +320,7 @@ Respond with JSON containing:
     return (
       <div className="min-h-screen flex flex-col">
         <div className="flex items-center justify-between px-5 h-14">
-          <Link to="/">
-            <ArrowLeft className="w-6 h-6 text-foreground" />
-          </Link>
+          <BackButton />
           <h2 className="font-semibold text-foreground">Quick Check</h2>
           <div className="w-6" />
         </div>
@@ -343,9 +342,7 @@ Respond with JSON containing:
     return (
       <div className="min-h-screen flex flex-col">
         <div className="flex items-center justify-between px-5 h-14">
-          <Link to="/">
-            <ArrowLeft className="w-6 h-6 text-foreground" />
-          </Link>
+          <BackButton />
           <h2 className="font-semibold text-foreground">Organized</h2>
           <div className="w-6" />
         </div>
@@ -432,9 +429,7 @@ Respond with JSON containing:
   return (
     <div className="min-h-screen flex flex-col">
       <div className="flex items-center justify-between px-5 h-14">
-        <Link to="/">
-          <ArrowLeft className="w-6 h-6 text-foreground" />
-        </Link>
+        <BackButton />
         <h2 className="font-semibold text-foreground">Unload Here</h2>
         <button>
           <MoreHorizontal className="w-6 h-6 text-foreground" />

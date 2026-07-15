@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import BackButton from "@/components/BackButton";
 import { ArrowLeft } from "lucide-react";
 import MoodTracker from "@/components/trackers/MoodTracker";
 import SymptomTracker from "@/components/trackers/SymptomTracker";
@@ -20,9 +21,7 @@ export default function Trackers() {
   return (
     <div className="min-h-screen pb-6">
       <div className="flex items-center gap-3 px-5 h-14 mb-2">
-        <Link to="/">
-          <ArrowLeft className="w-6 h-6 text-foreground" />
-        </Link>
+        <BackButton />
         <h1 className="text-lg font-bold text-foreground">Trackers</h1>
       </div>
       <div className="px-5">

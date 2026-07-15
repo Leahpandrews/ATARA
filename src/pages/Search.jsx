@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import BackButton from "@/components/BackButton";
 import { ArrowLeft, Search as SearchIcon, Sparkles, Loader2 } from "lucide-react";
 import moment from "moment";
 import { useBrainDumps } from "@/hooks/useBrainData";
@@ -64,9 +65,7 @@ export default function Search() {
   return (
     <div className="min-h-screen pb-6">
       <div className="flex items-center gap-3 px-5 h-14 mb-2">
-        <Link to="/">
-          <ArrowLeft className="w-6 h-6 text-foreground" />
-        </Link>
+        <BackButton />
         <div className="flex-1 flex items-center gap-2 px-4 py-2.5 bg-muted/50 rounded-full">
           <SearchIcon className="w-4 h-4 text-muted-foreground shrink-0" />
           <input

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import BackButton from "@/components/BackButton";
 import { ArrowLeft, Plus } from "lucide-react";
 import { useCategories, useBrainDumps } from "@/hooks/useBrainData";
 import { categoryPalette } from "@/components/dashboard/brainMeta";
@@ -16,9 +17,7 @@ export default function Categories() {
   return (
     <div className="min-h-screen pb-6">
       <div className="flex items-center justify-between px-5 h-14 mb-2">
-        <Link to="/">
-          <ArrowLeft className="w-6 h-6 text-foreground" />
-        </Link>
+        <BackButton />
         <h2 className="font-semibold text-foreground">Categories</h2>
         <div className="w-6" />
       </div>
