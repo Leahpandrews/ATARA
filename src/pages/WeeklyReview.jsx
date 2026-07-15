@@ -154,7 +154,7 @@ export default function WeeklyReview() {
 
           {/* Stats */}
           <div>
-            <h3 className="text-sm font-bold text-foreground mb-2 px-1">Captures by Brain</h3>
+            <h3 className="text-sm font-bold text-foreground mb-2 px-1">Your thoughts settled</h3>
             <div className="grid grid-cols-4 gap-2">
               {brainOrder.map((type) => {
                 const meta = brainMeta[type];

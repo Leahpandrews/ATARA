@@ -11,7 +11,7 @@ export default function RecentDumps() {
 
   return (
     <div className="space-y-3">
-      <SectionHeader title="Recent Brain Dumps" actionLabel="View all" onAction={() => navigate("/search")} />
+      <SectionHeader title="Thoughts, Ideas, Life. All in one place." actionLabel="View all" onAction={() => navigate("/search")} />
       {isLoading ? (
         <div className="flex gap-3 overflow-x-auto px-5 pb-2">
           {[0, 1, 2].map((i) => (

@@ -21,8 +21,8 @@ export default function FourBrains() {
   return (
     <div className="space-y-3">
       <div className="px-5">
-        <h2 className="text-lg font-bold text-foreground">Your Four Brains</h2>
-        <p className="text-sm text-muted-foreground mt-0.5">AI sorts everything into these four</p>
+        <h2 className="text-lg font-bold text-foreground">A Place for Every Thought</h2>
+        <p className="text-sm text-muted-foreground mt-0.5">Every thought settles into one of these four places</p>
       </div>
       <div className="grid grid-cols-2 gap-3 px-5">
         {brains.map((brain) => (
