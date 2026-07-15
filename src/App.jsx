@@ -76,7 +76,7 @@ const AuthenticatedApp = () => {
         <Route path="/settings/import" element={<SettingsPlaceholder title="Import" />} />
         <Route path="/settings/export" element={<SettingsPlaceholder title="Export" />} />
         <Route path="/settings/help" element={<SettingsPlaceholder title="Help & Support" />} />
-        <Route path="/settings/about" element={<SettingsPlaceholder title="About Brain Dump" />} />
+        <Route path="/settings/about" element={<SettingsPlaceholder title="About ATARA" logo />} />
         {/* Add your page Route elements here */}
       </Route>
       <Route path="*" element={<PageNotFound />} />

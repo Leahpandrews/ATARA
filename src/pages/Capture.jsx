@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Type, Mic, Camera, MoreHorizontal, Sparkles, Brain, CheckCircle, Tag, X, Image as ImageIcon } from "lucide-react";
+import { ArrowLeft, Type, Mic, Camera, MoreHorizontal, Sparkles, CheckCircle, Tag, X, Image as ImageIcon } from "lucide-react";
+import { MosaicImg } from "@/components/brand/BrandLogos";
 import { base44 } from "@/api/base44Client";
 import { motion, AnimatePresence } from "framer-motion";
 import DictateButton from "@/components/DictateButton";
@@ -276,7 +277,7 @@ Respond with JSON containing:
           animate={{ opacity: 1, scale: 1 }}
           className="w-16 h-16 rounded-full bg-white shadow-sm flex items-center justify-center mb-6 relative z-10"
         >
-          <Brain className="w-8 h-8 text-[#7a6699]" />
+          <MosaicImg className="w-10 h-10" />
         </motion.div>
 
         {/* text */}

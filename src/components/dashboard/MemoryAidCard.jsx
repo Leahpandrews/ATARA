@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { Brain, Sparkles, Send, Footprints } from "lucide-react";
+import { Sparkles, Send, Footprints } from "lucide-react";
+import { MosaicImg } from "@/components/brand/BrandLogos";
 import { base44 } from "@/api/base44Client";
 import WhatWasIDoing from "@/components/memoryaid/WhatWasIDoing";
 
@@ -55,7 +56,7 @@ export default function MemoryAidCard() {
       <div className="mx-5 p-4 rounded-3xl bg-card border border-primary/20 shadow-sm">
         <div className="flex items-center gap-2 mb-3">
           <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center">
-            <Brain className="w-4 h-4 text-primary" />
+            <MosaicImg className="w-5 h-5" />
           </div>
           <div className="flex-1">
             <p className="text-sm font-bold text-foreground">Memory Aid</p>

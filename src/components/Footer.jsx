@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { Brain, Sparkles, Twitter, Instagram, Linkedin, Youtube, Heart } from "lucide-react";
+import { Sparkles, Twitter, Instagram, Linkedin, Youtube, Heart } from "lucide-react";
+import { LogoA } from "@/components/brand/BrandLogos";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -13,7 +14,7 @@ export default function Footer() {
           <div className="lg:col-span-1">
             <Link to="/" className="flex items-center gap-2.5 mb-5 group">
               <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center shadow-md shadow-primary/30 group-hover:scale-105 transition-transform">
-                <Brain className="w-5 h-5 text-primary-foreground" />
+                <LogoA className="w-6 h-6" />
               </div>
               <span className="font-bold text-xl text-background">
                 Brain<span className="text-primary">Dump</span>

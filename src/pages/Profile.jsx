@@ -1,13 +1,14 @@
 import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Settings, Brain, CheckCircle, Flame, Award, TrendingUp, Bell, ChevronRight } from "lucide-react";
+import { ArrowLeft, Settings, CheckCircle, Flame, Award, TrendingUp, Bell, ChevronRight } from "lucide-react";
+import { MosaicImg } from "@/components/brand/BrandLogos";
 import { base44 } from "@/api/base44Client";
 import { useBrainDumps } from "@/hooks/useBrainData";
 
 const achievements = [
   { title: "First Brain Dump", desc: "Captured your first thought", icon: Award, bg: "bg-yellow-100", color: "text-yellow-600" },
   { title: "Week Warrior", desc: "7-day streak achieved", icon: TrendingUp, bg: "bg-green-100", color: "text-green-600" },
-  { title: "Idea Machine", desc: "50+ ideas captured", icon: Brain, bg: "bg-purple-100", color: "text-purple-600" },
+  { title: "Idea Machine", desc: "50+ ideas captured", icon: MosaicImg, bg: "bg-purple-100", color: "text-purple-600" },
 ];
 
 export default function Profile() {
@@ -49,7 +50,7 @@ export default function Profile() {
     }
 
     return [
-      { label: "Thoughts Captured", value: String(total), icon: Brain, color: "text-primary" },
+      { label: "Thoughts Captured", value: String(total), icon: MosaicImg, color: "text-primary" },
       { label: "Do Tasks", value: String(done), icon: CheckCircle, color: "text-[#747343]" },
       { label: "Days Streak", value: `${streak}`, icon: Flame, color: "text-orange-500" },
     ];

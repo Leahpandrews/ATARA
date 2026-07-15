@@ -1,4 +1,4 @@
-import { Brain } from "lucide-react";
+import { LogoA } from "@/components/brand/BrandLogos";
 
 export default function OnboardingShell({ step, total, title, subtitle, children }) {
   return (
@@ -7,7 +7,7 @@ export default function OnboardingShell({ step, total, title, subtitle, children
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-2">
             <div className="w-9 h-9 rounded-2xl bg-primary/10 flex items-center justify-center">
-              <Brain className="w-5 h-5 text-primary" />
+              <LogoA className="w-6 h-6" />
             </div>
             <span className="font-bold text-foreground">
               Brain<span className="text-primary">Dump</span>

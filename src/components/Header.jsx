@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { Menu, Brain, Search, Bell, CalendarDays } from "lucide-react";
+import { Menu, Search, Bell, CalendarDays } from "lucide-react";
+import { LogoA } from "@/components/brand/BrandLogos";
 
 export default function Header() {
   return (
@@ -8,7 +9,7 @@ export default function Header() {
         <Menu className="w-5 h-5" />
       </button>
       <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center">
-        <Brain className="w-5 h-5 text-primary" />
+        <LogoA className="w-7 h-7" />
       </div>
       <div className="flex items-center gap-1">
         <Link to="/calendar" className="w-10 h-10 flex items-center justify-center text-foreground">

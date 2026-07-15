@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Sparkles, Loader2, Brain, HelpCircle } from "lucide-react";
+import { X, Sparkles, Loader2, HelpCircle } from "lucide-react";
+import { MosaicImg } from "@/components/brand/BrandLogos";
 import { base44 } from "@/api/base44Client";
 
 export default function WhatWasIDoing({ open, onClose }) {
@@ -82,7 +83,7 @@ If there's genuinely nothing to go on, say so honestly and suggest they start dr
           {/* Header */}
           <div className="flex items-center justify-between px-5 h-14 shrink-0">
             <div className="flex items-center gap-2">
-              <Brain className="w-5 h-5 text-primary" />
+              <MosaicImg className="w-6 h-6" />
               <h2 className="font-semibold text-foreground">What was I doing?</h2>
             </div>
             <button onClick={handleClose} className="w-9 h-9 rounded-full bg-muted/50 flex items-center justify-center">
@@ -128,7 +129,7 @@ If there's genuinely nothing to go on, say so honestly and suggest they start dr
                   transition={{ duration: 1.5, repeat: Infinity }}
                   className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4"
                 >
-                  <Brain className="w-8 h-8 text-primary" />
+                  <MosaicImg className="w-10 h-10" />
                 </motion.div>
                 <p className="text-sm font-medium text-foreground">Retracing your steps...</p>
                 <p className="text-xs text-muted-foreground mt-1">Looking through your recent breadcrumbs and thoughts.</p>

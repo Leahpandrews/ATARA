@@ -8,7 +8,6 @@ import {
   Camera,
   Sparkles,
   Palette,
-  Brain,
   Cloud,
   Upload,
   Download,
@@ -17,6 +16,7 @@ import {
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { colorSchemes } from "@/components/settings/themePresets";
+import { MosaicImg } from "@/components/brand/BrandLogos";
 
 export default function Settings() {
   const [themeLabel, setThemeLabel] = useState("Light");
@@ -42,7 +42,7 @@ export default function Settings() {
       { label: "Capture Settings", icon: Camera, to: "/settings/capture" },
       { label: "AI Preferences", icon: Sparkles, to: "/settings/ai" },
       { label: "Themes", icon: Palette, value: themeLabel, to: "/settings/themes" },
-      { label: "Memory Aid", icon: Brain, to: "/settings/memory-aid" },
+      { label: "Memory Aid", icon: MosaicImg, to: "/settings/memory-aid" },
     ],
   },
   {
@@ -57,7 +57,7 @@ export default function Settings() {
     title: "Other",
     items: [
       { label: "Help & Support", icon: HelpCircle, to: "/settings/help" },
-      { label: "About Brain Dump", icon: Info, to: "/settings/about" },
+      { label: "About ATARA", icon: Info, to: "/settings/about" },
     ],
   },
 ];
