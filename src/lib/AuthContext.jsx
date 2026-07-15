@@ -128,8 +128,9 @@ export const AuthProvider = ({ children }) => {
   };
 
   const navigateToLogin = () => {
-    // Use the SDK's redirectToLogin method
-    base44.auth.redirectToLogin(window.location.href);
+    const path = window.location.pathname.toLowerCase();
+    if (path === '/login' || path === '/register') return;
+    window.location.href = '/login';
   };
 
   return (
