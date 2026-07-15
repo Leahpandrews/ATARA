@@ -78,7 +78,7 @@ export default function HabitTracker() {
                 <div className="flex-1 min-w-0">
                   <p className={`text-sm font-medium ${doneToday ? "text-foreground" : "text-foreground/70"}`}>{h.name}</p>
                   {h.streak > 0 && (
-                    <p className="text-xs text-orange-500 flex items-center gap-1">
+                    <p className="text-xs text-[#D7895A] flex items-center gap-1">
                       <Flame className="w-3 h-3" /> {h.streak} day streak
                     </p>
                   )}

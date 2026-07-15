@@ -4,9 +4,9 @@ import SectionHeader from "./SectionHeader";
 
 export default function TrackersCard() {
   const items = [
-    { label: "Mood", icon: Smile, color: "text-amber-500", bg: "bg-amber-100" },
-    { label: "Symptoms", icon: Activity, color: "text-rose-500", bg: "bg-rose-100" },
-    { label: "Habits", icon: Repeat, color: "text-emerald-500", bg: "bg-emerald-100" },
+    { label: "Mood", icon: Smile, color: "text-[#E4B762]", bg: "bg-[#E4B762]/20" },
+    { label: "Symptoms", icon: Activity, color: "text-[#D7895A]", bg: "bg-[#D7895A]/20" },
+    { label: "Habits", icon: Repeat, color: "text-[#747343]", bg: "bg-[#747343]/20" },
   ];
   return (
     <div className="space-y-3">
