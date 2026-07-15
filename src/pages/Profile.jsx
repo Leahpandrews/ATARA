@@ -80,7 +80,6 @@ export default function Profile() {
           </div>
           <h1 className="text-xl font-bold text-foreground capitalize">{displayName}</h1>
           <p className="text-sm text-muted-foreground mt-1">{joinText}</p>
-          {profile?.email && <p className="text-xs text-muted-foreground/70 mt-0.5">{profile.email}</p>}
         </div>
 
         <h2 className="text-lg font-bold text-foreground mb-3">Your Activity</h2>
