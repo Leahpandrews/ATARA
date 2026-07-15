@@ -7,9 +7,9 @@ import { base44 } from "@/api/base44Client";
 import { useBrainDumps } from "@/hooks/useBrainData";
 
 const achievements = [
-  { title: "First Brain Dump", desc: "Captured your first thought", icon: Award, bg: "bg-yellow-100", color: "text-yellow-600" },
-  { title: "Week Warrior", desc: "7-day streak achieved", icon: TrendingUp, bg: "bg-green-100", color: "text-green-600" },
-  { title: "Idea Machine", desc: "50+ ideas captured", icon: MosaicImg, bg: "bg-purple-100", color: "text-purple-600" },
+  { title: "First Brain Dump", desc: "Captured your first thought", icon: Award, bg: "bg-mustard-100", color: "text-mustard-600" },
+  { title: "Week Warrior", desc: "7-day streak achieved", icon: TrendingUp, bg: "bg-coral-100", color: "text-coral-600" },
+  { title: "Idea Machine", desc: "50+ ideas captured", icon: MosaicImg, bg: "bg-navy-100", color: "text-navy-600" },
 ];
 
 export default function Profile() {
@@ -53,7 +53,7 @@ export default function Profile() {
     return [
       { label: "Thoughts Captured", value: String(total), icon: MosaicImg, color: "text-primary" },
       { label: "Do Tasks", value: String(done), icon: CheckCircle, color: "text-[#747343]" },
-      { label: "Days Streak", value: `${streak}`, icon: Flame, color: "text-orange-500" },
+      { label: "Days Streak", value: `${streak}`, icon: Flame, color: "text-coral-600" },
     ];
   }, [dumps]);
 
