@@ -76,7 +76,7 @@ export default function Search() {
             className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground"
             autoFocus
           />
-          <DictateButton value={query} onChange={setQuery} className="w-8 h-8" />
+          <DictateButton value={query} onChange={setQuery} className="w-8 h-8 bg-card border border-border/40 shadow-sm shrink-0" />
           <button
             type="button"
             onClick={() => setAiMode((v) => !v)}
