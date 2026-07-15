@@ -35,10 +35,10 @@ const compressImage = (file, maxWidth = 1280, quality = 0.7) => {
 };
 
 const brainConfig = {
-  THINK: { color: "text-blue-600", bg: "bg-blue-100", label: "Think Brain" },
-  DO: { color: "text-green-600", bg: "bg-green-100", label: "Do Brain" },
-  REMEMBER: { color: "text-pink-600", bg: "bg-pink-100", label: "Remember Brain" },
-  CONNECT: { color: "text-purple-600", bg: "bg-purple-100", label: "Connect Brain" }
+  THINK: { color: "text-brain-think", bg: "bg-brain-think/20", label: "Think Brain" },
+  DO: { color: "text-brain-do", bg: "bg-brain-do/20", label: "Do Brain" },
+  REMEMBER: { color: "text-brain-remember", bg: "bg-brain-remember/20", label: "Remember Brain" },
+  CONNECT: { color: "text-brain-connect", bg: "bg-brain-connect/20", label: "Connect Brain" }
 };
 
 export default function Capture() {

@@ -50,7 +50,7 @@ export default function Profile() {
 
     return [
       { label: "Thoughts Captured", value: String(total), icon: Brain, color: "text-primary" },
-      { label: "Do Tasks", value: String(done), icon: CheckCircle, color: "text-green-500" },
+      { label: "Do Tasks", value: String(done), icon: CheckCircle, color: "text-brain-do" },
       { label: "Days Streak", value: `${streak}`, icon: Flame, color: "text-orange-500" },
     ];
   }, [dumps]);

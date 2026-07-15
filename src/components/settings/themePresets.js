@@ -1,11 +1,11 @@
 export const colorSchemes = [
   {
     id: "sage",
-    name: "Sage",
-    description: "Calm teal-green",
-    swatch: "hsl(170, 18%, 44%)",
-    light: { primary: "170 18% 44%", accent: "168 25% 47%", ring: "168 25% 47%" },
-    dark: { primary: "170 20% 50%", accent: "168 25% 52%", ring: "168 25% 52%" },
+    name: "ATARA",
+    description: "Warm earthy brand",
+    swatch: "hsl(20, 52%, 54%)",
+    light: { primary: "20 52% 54%", accent: "44 56% 45%", ring: "20 52% 54%" },
+    dark: { primary: "20 55% 58%", accent: "44 56% 52%", ring: "20 55% 58%" },
   },
   {
     id: "ocean",

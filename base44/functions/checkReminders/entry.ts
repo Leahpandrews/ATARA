@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
 
         const html = `<!DOCTYPE html><html><body style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:#f7f6f1;margin:0;padding:24px;">
   <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #ece9df;">
-    <div style="background:#3f7a6b;color:#ffffff;padding:24px 28px;">
+    <div style="background:#B3B396;color:#152A3F;padding:24px 28px;">
       <div style="font-size:13px;letter-spacing:1px;text-transform:uppercase;opacity:0.85;">⏰ Reminder</div>
       <div style="font-size:20px;font-weight:700;margin-top:6px;">Hey ${esc(firstName)}, don't forget...</div>
     </div>

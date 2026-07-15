@@ -30,6 +30,12 @@ module.exports = {
           100: '#efe1b5',
           600: '#a6841f',
         },
+        brain: {
+          think: '#8A939F',
+          do: '#747343',
+          remember: '#D7895A',
+          connect: '#E4B762',
+        },
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
