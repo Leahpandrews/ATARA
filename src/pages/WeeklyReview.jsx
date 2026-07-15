@@ -46,14 +46,15 @@ export default function WeeklyReview() {
           <div className="w-6" />
         </div>
         <div className="flex-1 flex flex-col items-center justify-center px-6">
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-            className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-6"
-          >
-            <Sparkles className="w-7 h-7 text-primary" />
-          </motion.div>
-          <h3 className="text-lg font-bold text-foreground text-center">Analyzing your week...</h3>
+          <video
+            src="https://media.base44.com/videos/public/6a3ff10ead88517a2b22c5c8/0ce0fe2e1_Fireflycreateananimatevideoclipofthisimageofapebbledroppingintowatercausingchaoticr.mp4"
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="w-full max-w-xs h-64 object-contain mb-2 rounded-2xl"
+          />
+          <h3 className="text-lg font-bold text-foreground text-center">Settling your week into place...</h3>
           <p className="text-sm text-muted-foreground text-center mt-2 max-w-xs">
             Finding patterns and connections across your captures.
           </p>
