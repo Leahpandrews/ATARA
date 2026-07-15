@@ -253,14 +253,6 @@ Respond with JSON containing:
   };
 
   if (status === "processing") {
-    const pills = [
-      { emoji: "💡", label: "Ideas", bg: "bg-[#fff9e6]", pos: "top-0 left-2" },
-      { emoji: "🧳", label: "Travel", bg: "bg-[#e8f5f1]", pos: "top-4 right-0" },
-      { emoji: "💼", label: "Work", bg: "bg-[#eaf3fb]", pos: "top-24 left-0" },
-      { emoji: "🛒", label: "Shopping", bg: "bg-[#fbe9e9]", pos: "top-28 right-2" },
-      { emoji: "🍲", label: "Recipes", bg: "bg-[#fdece3]", pos: "bottom-28 left-4" },
-      { emoji: "✨", label: "& more", bg: "bg-[#edeff2]", pos: "bottom-24 right-4" },
-    ];
     return (
       <div className="fixed inset-0 bg-gradient-to-b from-[#fdf9ff] to-[#fbfaf7] flex flex-col items-center justify-center z-50 px-6 overflow-hidden">
         {/* sparkle decorations */}
@@ -297,43 +289,15 @@ Respond with JSON containing:
           Our AI is sorting everything into the right places.
         </motion.p>
 
-        {/* scattered pills with dashed connector lines */}
-        <div className="relative w-full max-w-xs h-64 my-2">
-          {/* dashed lines to center */}
-          <svg className="absolute inset-0 w-full h-full" viewBox="0 0 300 260" fill="none" preserveAspectRatio="none">
-            <line x1="60" y1="20" x2="150" y2="130" stroke="#7a6699" strokeOpacity="0.15" strokeWidth="1" strokeDasharray="4 4" />
-            <line x1="250" y1="35" x2="150" y2="130" stroke="#7a6699" strokeOpacity="0.15" strokeWidth="1" strokeDasharray="4 4" />
-            <line x1="40" y1="100" x2="150" y2="130" stroke="#7a6699" strokeOpacity="0.15" strokeWidth="1" strokeDasharray="4 4" />
-            <line x1="260" y1="110" x2="150" y2="130" stroke="#7a6699" strokeOpacity="0.15" strokeWidth="1" strokeDasharray="4 4" />
-            <line x1="70" y1="200" x2="150" y2="130" stroke="#7a6699" strokeOpacity="0.15" strokeWidth="1" strokeDasharray="4 4" />
-            <line x1="245" y1="195" x2="150" y2="130" stroke="#7a6699" strokeOpacity="0.15" strokeWidth="1" strokeDasharray="4 4" />
-          </svg>
-
-          {/* center dot */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-[#7a6699]/20" />
-
-          {pills.map((p, i) => (
-            <motion.div
-              key={p.label}
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{
-                opacity: [0, 1, 0.7, 1],
-                scale: [0.8, 1.05, 0.97, 1],
-                y: [0, -3, 0],
-              }}
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-                delay: i * 0.25,
-                ease: "easeInOut",
-              }}
-              className={`absolute ${p.pos} ${p.bg} px-3.5 py-2 rounded-2xl flex items-center gap-1.5 shadow-sm`}
-            >
-              {p.emoji && <span className="text-sm">{p.emoji}</span>}
-              <span className="text-xs font-semibold text-[#1e2532]/80">{p.label}</span>
-            </motion.div>
-          ))}
-        </div>
+        {/* mosaic assembling — the organizing visual */}
+        <video
+          src="https://media.base44.com/videos/public/6a3ff10ead88517a2b22c5c8/9fa7a8e7c_Video.MP4"
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="w-full max-w-xs h-64 object-contain my-2 rounded-2xl"
+        />
 
         {/* progress bar */}
         <div className="w-full max-w-xs mt-4">
