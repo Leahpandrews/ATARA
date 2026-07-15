@@ -72,6 +72,7 @@ module.exports = {
       fontFamily: {
         heading: 'var(--font-heading)',
         body: 'var(--font-body)',
+        subtitle: 'var(--font-subtitle)',
       },
       keyframes: {
         'accordion-down': {

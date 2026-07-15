@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Lora:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Ovo&family=Quattrocento:wght@400;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,68 +6,71 @@
 
 @layer base {
   :root {
-    --background: 60 14% 97%;
-    --foreground: 196 34% 15%;
+    /* ATARA brand palette — Warm Ivory base, Deep Ink Navy text, Terracotta primary */
+    --background: 35 42% 91%;
+    --foreground: 210 50% 16%;
 
-    --card: 40 33% 96%;
-    --card-foreground: 196 34% 15%;
+    --card: 36 48% 96%;
+    --card-foreground: 210 50% 16%;
 
-    --popover: 40 33% 96%;
-    --popover-foreground: 196 34% 15%;
+    --popover: 36 48% 96%;
+    --popover-foreground: 210 50% 16%;
 
-    --primary: 170 18% 44%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 20 52% 54%;
+    --primary-foreground: 36 48% 96%;
 
-    --secondary: 60 14% 94%;
-    --secondary-foreground: 196 34% 15%;
+    --secondary: 86 15% 60%;
+    --secondary-foreground: 210 50% 16%;
 
-    --muted: 60 14% 93%;
-    --muted-foreground: 194 13% 40%;
+    --muted: 34 30% 86%;
+    --muted-foreground: 210 26% 40%;
 
-    --accent: 168 25% 47%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 44 56% 45%;
+    --accent-foreground: 36 48% 96%;
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive: 10 58% 48%;
+    --destructive-foreground: 36 48% 96%;
 
-    --border: 60 14% 90%;
-    --input: 60 14% 90%;
-    --ring: 168 25% 47%;
+    --border: 34 28% 84%;
+    --input: 34 28% 84%;
+    --ring: 20 52% 54%;
 
     --radius: 1.25rem;
 
-    --font-heading: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-heading: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    --font-body: 'Inter', 'Montserrat', system-ui, sans-serif;
+    --font-subtitle: 'Ovo', 'Quattrocento', Georgia, serif;
   }
 
   .dark {
-    --background: 196 34% 10%;
-    --foreground: 60 14% 95%;
+    /* ATARA dark — Deep Ink Navy base, Warm Ivory text */
+    --background: 210 50% 14%;
+    --foreground: 35 42% 91%;
 
-    --card: 196 34% 13%;
-    --card-foreground: 60 14% 95%;
+    --card: 210 45% 19%;
+    --card-foreground: 35 42% 91%;
 
-    --popover: 196 34% 13%;
-    --popover-foreground: 60 14% 95%;
+    --popover: 210 45% 19%;
+    --popover-foreground: 35 42% 91%;
 
-    --primary: 170 20% 50%;
-    --primary-foreground: 196 34% 10%;
+    --primary: 20 55% 58%;
+    --primary-foreground: 210 50% 14%;
 
-    --secondary: 196 34% 18%;
-    --secondary-foreground: 60 14% 95%;
+    --secondary: 67 26% 45%;
+    --secondary-foreground: 35 42% 91%;
 
-    --muted: 196 34% 18%;
-    --muted-foreground: 60 14% 65%;
+    --muted: 210 38% 24%;
+    --muted-foreground: 35 30% 75%;
 
-    --accent: 168 25% 52%;
-    --accent-foreground: 196 34% 10%;
+    --accent: 44 56% 52%;
+    --accent-foreground: 210 50% 14%;
 
-    --destructive: 0 62% 45%;
-    --destructive-foreground: 60 14% 95%;
+    --destructive: 12 55% 52%;
+    --destructive-foreground: 35 42% 91%;
 
-    --border: 196 34% 20%;
-    --input: 196 34% 20%;
-    --ring: 168 25% 52%;
+    --border: 210 38% 26%;
+    --input: 210 38% 26%;
+    --ring: 20 55% 58%;
   }
 }
 
@@ -78,6 +81,11 @@
 
   body {
     @apply bg-background text-foreground;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    letter-spacing: 0.08em;
+    font-family: var(--font-heading);
   }
 }
 
