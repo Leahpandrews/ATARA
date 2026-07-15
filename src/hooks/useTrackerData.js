@@ -33,3 +33,14 @@ export function useHabits() {
     staleTime: 30 * 1000,
   });
 }
+
+export function useBooks() {
+  return useQuery({
+    queryKey: ["books"],
+    queryFn: async () => {
+      const all = await base44.entities.Book.list("-created_date", 200);
+      return all || [];
+    },
+    staleTime: 30 * 1000,
+  });
+}
