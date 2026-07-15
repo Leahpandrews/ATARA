@@ -67,7 +67,8 @@ export default function Onboarding() {
     base44
       .auth.me()
       .then((u) => {
-        if (u?.onboarding_complete) window.location.href = "/";
+        // temporarily disabled for branding review — remind me to restore before testing
+        // if (u?.onboarding_complete) window.location.href = "/";
       })
       .catch(() => {});
   }, []);
