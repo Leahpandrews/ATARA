@@ -8,6 +8,7 @@ import StepBio from "@/components/onboarding/StepBio";
 import StepSuggestions from "@/components/onboarding/StepSuggestions";
 import StepDrives from "@/components/onboarding/StepDrives";
 import StepCalendars from "@/components/onboarding/StepCalendars";
+import StepVoice from "@/components/onboarding/StepVoice";
 import StepRecap from "@/components/onboarding/StepRecap";
 
 const DEFAULT_FOLDERS = [
@@ -27,7 +28,7 @@ const DEFAULT_FOLDERS = [
   { name: "School", emoji: "icon:GraduationCap" },
 ];
 
-const TOTAL = 8;
+const TOTAL = 9;
 
 const META = [
   { title: "Welcome!", subtitle: "What should I call you?" },
@@ -50,6 +51,11 @@ const META = [
     title: "Connect your calendars",
     subtitle: "So I never let you miss a thing.",
   },
+  {
+    title: "Voice & dictation",
+    subtitle:
+      "Let me listen when you'd rather talk than type — we'll ask for microphone access once.",
+  },
   { title: "You're all set!", subtitle: "Here's everything we just set up." },
 ];
 
@@ -61,6 +67,8 @@ export default function Onboarding() {
   const [bio, setBio] = useState("");
   const [drives, setDrives] = useState([]);
   const [calendars, setCalendars] = useState([]);
+  const [dictationEnabled, setDictationEnabled] = useState(false);
+  const [voiceLanguage, setVoiceLanguage] = useState("en-US");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -84,6 +92,8 @@ export default function Onboarding() {
         bio: bio || undefined,
         connected_drives: drives,
         connected_calendars: calendars,
+        dictation_enabled: dictationEnabled,
+        capture_voice_language: voiceLanguage,
         onboarding_complete: true,
       });
       if (folders.length) {
@@ -179,6 +189,17 @@ export default function Onboarding() {
           />
         );
       case 7:
+        return (
+          <StepVoice
+            dictationEnabled={dictationEnabled}
+            setDictationEnabled={setDictationEnabled}
+            language={voiceLanguage}
+            setLanguage={setVoiceLanguage}
+            onNext={next}
+            onSkip={skipToHome}
+          />
+        );
+      case 8:
         return (
           <StepRecap
             userName={userName}

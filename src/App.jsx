@@ -23,6 +23,7 @@ import SettingsGeneral from './pages/SettingsGeneral';
 import SettingsPlaceholder from './pages/SettingsPlaceholder';
 import SettingsAI from './pages/SettingsAI';
 import SettingsCapture from './pages/SettingsCapture';
+import SettingsVoice from './pages/SettingsVoice';
 import SettingsThemes from './pages/SettingsThemes';
 import SettingsMemoryAid from './pages/SettingsMemoryAid';
 import SettingsNotifications from './pages/SettingsNotifications';
@@ -72,6 +73,7 @@ const AuthenticatedApp = () => {
         <Route path="/settings/general" element={<SettingsGeneral />} />
         <Route path="/settings/notifications" element={<SettingsNotifications />} />
         <Route path="/settings/capture" element={<SettingsCapture />} />
+        <Route path="/settings/voice" element={<SettingsVoice />} />
         <Route path="/settings/ai" element={<SettingsAI />} />
         <Route path="/settings/themes" element={<SettingsThemes />} />
         <Route path="/settings/memory-aid" element={<SettingsMemoryAid />} />
