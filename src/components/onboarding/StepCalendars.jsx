@@ -1,5 +1,7 @@
 import { Calendar, CalendarDays } from "lucide-react";
 import OnboardingActions from "./OnboardingActions";
+import ConnectButton from "@/components/integrations/ConnectButton";
+import { CALENDAR_CONNECTOR_ID } from "@/lib/connectorIds";
 
 const PROVIDERS = [
   { id: "google_calendar", label: "Google Calendar", icon: Calendar },
@@ -46,6 +48,12 @@ export default function StepCalendars({ selected, setSelected, onNext, onSkip })
           );
         })}
       </div>
+      {selected.includes("google_calendar") && (
+        <div className="mt-3 flex items-center justify-between gap-3 p-3 rounded-xl border border-border/40 bg-card">
+          <span className="text-xs text-muted-foreground">Connect Google Calendar now</span>
+          <ConnectButton connectorId={CALENDAR_CONNECTOR_ID} />
+        </div>
+      )}
       <p className="text-xs text-muted-foreground mt-3 leading-relaxed">
         Connect your calendars so I can surface reminders and never let things slip.
       </p>

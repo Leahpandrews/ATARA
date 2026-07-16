@@ -1,5 +1,7 @@
 import { Cloud, HardDrive, Database } from "lucide-react";
 import OnboardingActions from "./OnboardingActions";
+import ConnectButton from "@/components/integrations/ConnectButton";
+import { DRIVE_CONNECTOR_ID } from "@/lib/connectorIds";
 
 const PROVIDERS = [
   { id: "google_drive", label: "Google Drive", icon: HardDrive },
@@ -47,6 +49,12 @@ export default function StepDrives({ selected, setSelected, onNext, onSkip }) {
           );
         })}
       </div>
+      {selected.includes("google_drive") && (
+        <div className="mt-3 flex items-center justify-between gap-3 p-3 rounded-xl border border-border/40 bg-card">
+          <span className="text-xs text-muted-foreground">Connect Google Drive now</span>
+          <ConnectButton connectorId={DRIVE_CONNECTOR_ID} />
+        </div>
+      )}
       <p className="text-xs text-muted-foreground mt-3 leading-relaxed">
         We'll securely connect the drives you pick the moment your setup is complete.
       </p>

@@ -25,7 +25,6 @@ export default function IntegrationCard({
               </span>
             )}
           </div>
-          <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{description}</p>
         </div>
         <div className="shrink-0">
           {connected ? (
