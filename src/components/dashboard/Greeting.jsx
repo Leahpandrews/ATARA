@@ -25,9 +25,9 @@ export default function Greeting() {
     <div className="px-5 pt-2">
       <p className="text-sm text-muted-foreground font-medium">{greeting}{display} {emoji}</p>
       <h1 className="text-2xl font-bold text-foreground mt-1.5 leading-tight">
-        What's taking up space in your brain today?
+        What's taking up space in your mind today?
       </h1>
-      <p className="text-sm text-muted-foreground mt-2">Get it out. Get Clarity. Get things done.</p>
+      <p className="text-sm text-muted-foreground mt-2">Capture thoughts. Get things done. Quiet the noise.</p>
     </div>
   );
 }

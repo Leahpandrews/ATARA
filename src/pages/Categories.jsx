@@ -1,13 +1,25 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import BackButton from "@/components/BackButton";
 import { ArrowLeft, Plus } from "lucide-react";
 import { useCategories, useBrainDumps } from "@/hooks/useBrainData";
+import { base44 } from "@/api/base44Client";
 import { categoryPalette } from "@/components/dashboard/brainMeta";
 import FolderGraphic from "@/components/FolderGraphic";
 
 export default function Categories() {
   const { data: categories = [] } = useCategories();
   const { data: dumps = [] } = useBrainDumps();
+
+  const [aiName, setAiName] = useState("AI");
+  const [userName, setUserName] = useState("you");
+
+  useEffect(() => {
+    base44.auth.me().then((me) => {
+      setAiName(me?.ai_name || "AI");
+      setUserName(me?.preferred_name || me?.full_name || (me?.email ? me.email.split("@")[0] : "you"));
+    }).catch(() => {});
+  }, []);
 
   const counts = (dumps || []).reduce((acc, d) => {
     if (d.category) acc[d.category] = (acc[d.category] || 0) + 1;
@@ -23,9 +35,9 @@ export default function Categories() {
       </div>
 
       <div className="px-5">
-        <h1 className="text-2xl font-bold text-foreground mb-1">Your Brain is organized!</h1>
+        <h1 className="text-2xl font-bold text-foreground mb-1">From scattered to settled</h1>
         <p className="text-sm text-muted-foreground mb-6">
-          Here's where your thoughts live. Organized by AI, customized by you
+          A place for every thought. Organized by '{aiName}', customized by {userName}
         </p>
 
         {categories.length === 0 ? (

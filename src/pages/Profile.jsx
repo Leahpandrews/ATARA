@@ -7,7 +7,7 @@ import { base44 } from "@/api/base44Client";
 import { useBrainDumps } from "@/hooks/useBrainData";
 
 const achievements = [
-  { title: "First Brain Dump", desc: "Captured your first thought", icon: Award, bg: "bg-mustard-100", color: "text-mustard-600" },
+  { title: "First Thought Captured", desc: "Captured your first thought", icon: Award, bg: "bg-mustard-100", color: "text-mustard-600" },
   { title: "Week Warrior", desc: "7-day streak achieved", icon: TrendingUp, bg: "bg-coral-100", color: "text-coral-600" },
   { title: "Idea Machine", desc: "50+ ideas captured", icon: MosaicImg, bg: "bg-navy-100", color: "text-navy-600" },
 ];

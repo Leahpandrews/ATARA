@@ -208,7 +208,7 @@ export default function WeeklyReview() {
           {/* Suggestions */}
           {review.suggestions?.length > 0 && (
             <div>
-              <h3 className="text-sm font-bold text-foreground mb-2 px-1">What to Do Next</h3>
+              <h3 className="text-sm font-bold text-foreground mb-2 px-1">Suggestions for next week</h3>
               <div className="space-y-2">
                 {review.suggestions.map((suggestion, i) => (
                   <motion.div
@@ -224,6 +224,14 @@ export default function WeeklyReview() {
                     <p className="text-sm text-foreground leading-relaxed">{suggestion}</p>
                   </motion.div>
                 ))}
+                <div className="p-4 rounded-2xl bg-primary/5 border border-primary/15 mt-2">
+                  <p className="text-sm text-foreground leading-relaxed">
+                    Would you like me to add a list, reminder or thought around any of these suggestions?
+                  </p>
+                  <Link to="/capture" className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary">
+                    Capture a thought →
+                  </Link>
+                </div>
               </div>
             </div>
           )}

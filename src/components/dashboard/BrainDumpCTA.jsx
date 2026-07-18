@@ -12,8 +12,8 @@ export default function BrainDumpCTA() {
   return (
     <div className="mx-5 rounded-3xl overflow-hidden bg-primary border border-primary/20">
       <div className="px-5 pt-5 pb-3 text-center">
-        <h3 className="font-bold text-primary-foreground text-lg">Ready to unload your thoughts?</h3>
-        <p className="text-xs text-primary-foreground/80 mt-1">Dump whatever's in your head</p>
+        <h3 className="font-bold text-primary-foreground text-lg">Ready to capture your thoughts?</h3>
+        <p className="text-xs text-primary-foreground/80 mt-1">what can I capture for you?</p>
       </div>
       <div className="px-4 pb-5 pt-2">
         <div className="grid grid-cols-4 gap-2">

@@ -128,7 +128,7 @@ export default function Register() {
     <AuthLayout
       logo
       title="Create your account"
-      subtitle="Sign up to get started"
+      subtitle="Collect your thoughts, Calm begins here"
       footer={
         <>
           Already have an account?{" "}

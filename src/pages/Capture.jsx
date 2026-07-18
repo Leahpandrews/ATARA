@@ -52,6 +52,7 @@ export default function Capture() {
   const [photoUrl, setPhotoUrl] = useState("");
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [aiName, setAiName] = useState("your AI assistant");
   const [captureSettings, setCaptureSettings] = useState({
     default_mode: "type",
     skip_review: false,
@@ -88,6 +89,7 @@ export default function Capture() {
           draft_autosave: me.capture_draft_autosave ?? true,
           reminder_enabled: me.reminder_enabled ?? false,
         };
+        setAiName(me.ai_name || "your AI assistant");
         setCaptureSettings(s);
         if (s.default_mode) setMode(s.default_mode);
         if (s.draft_autosave) {
@@ -430,7 +432,7 @@ Respond with JSON containing:
     <div className="min-h-screen flex flex-col">
       <div className="flex items-center justify-between px-5 h-14">
         <BackButton />
-        <h2 className="font-semibold text-foreground">Unload Here</h2>
+        <h2 className="font-semibold text-foreground">Capture thoughts, Carry less</h2>
         <button>
           <MoreHorizontal className="w-6 h-6 text-foreground" />
         </button>
@@ -438,7 +440,7 @@ Respond with JSON containing:
 
       <div className="flex-1 px-5">
         <h1 className="text-2xl font-bold text-foreground mb-1">What's on your mind?</h1>
-        <p className="text-sm text-muted-foreground mb-5">Just get your thoughts out...your AI assistant will handle the rest!</p>
+        <p className="text-sm text-muted-foreground mb-5">Just get your thoughts out...{aiName} will handle the rest!</p>
 
         {mode === "photo" ? (
           <div>
