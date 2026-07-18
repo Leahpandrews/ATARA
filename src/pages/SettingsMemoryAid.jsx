@@ -73,12 +73,12 @@ export default function SettingsMemoryAid() {
 
   return (
     <div className="min-h-screen pb-6">
-      <SettingsSubHeader title="Memory Aid" />
+      <SettingsSubHeader title="Breadcrumbs" />
       <div className="px-5 space-y-6">
         {/* Opt-in toggle */}
-        <SettingCard title="Memory Aid" description="Let your assistant help you retrace your steps when you forget what you were doing.">
+        <SettingCard title="Breadcrumbs" description="Let your assistant help you retrace your steps when you forget what you were doing.">
           <SettingToggleRow
-            title="Enable Memory Aid"
+            title="Enable Breadcrumbs"
             description="Drop quick breadcrumbs throughout your day. When you can't remember what you were about to do, your assistant looks at recent breadcrumbs and thoughts to help you recall."
             checked={enabled}
             onChange={handleToggle}

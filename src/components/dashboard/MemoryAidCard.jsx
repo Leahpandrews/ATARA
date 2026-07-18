@@ -59,10 +59,12 @@ export default function MemoryAidCard() {
             <MosaicImg className="w-5 h-5" />
           </div>
           <div className="flex-1">
-            <p className="text-sm font-bold text-foreground">Memory Aid</p>
-            <p className="text-xs text-muted-foreground">
-              {todayCount > 0 ? `${todayCount} breadcrumb${todayCount === 1 ? "" : "s"} today` : "Drop breadcrumbs as you go"}
-            </p>
+            <p className="text-sm font-bold text-foreground">Breadcrumbs</p>
+            {todayCount > 0 && (
+              <p className="text-xs text-muted-foreground">
+                {todayCount} breadcrumb{todayCount === 1 ? "" : "s"} today
+              </p>
+            )}
           </div>
         </div>
 

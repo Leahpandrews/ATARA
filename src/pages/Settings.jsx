@@ -46,7 +46,7 @@ export default function Settings() {
       { label: "Voice & Dictation", icon: Mic, to: "/settings/voice" },
       { label: "AI Preferences", icon: Sparkles, to: "/settings/ai" },
       { label: "Themes", icon: Palette, value: themeLabel, to: "/settings/themes" },
-      { label: "Memory Aid", icon: MosaicImg, to: "/settings/memory-aid" },
+      { label: "Breadcrumbs", icon: MosaicImg, to: "/settings/memory-aid" },
     ],
   },
   {
