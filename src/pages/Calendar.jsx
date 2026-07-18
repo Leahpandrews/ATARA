@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import BackButton from "@/components/BackButton";
+import AddToCalendarSheet from "@/components/calendar/AddToCalendarSheet";
 import { ArrowLeft, ChevronLeft, ChevronRight, Clock, CalendarPlus } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import {
@@ -25,6 +26,7 @@ export default function Calendar() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedDay, setSelectedDay] = useState(new Date());
+  const [calendarEvent, setCalendarEvent] = useState(null);
 
   useEffect(() => {
     (async () => {
@@ -160,9 +162,10 @@ export default function Calendar() {
           ) : (
             <div className="space-y-2">
               {selectedEvents.map((ev) => (
-                <div
+                <button
                   key={ev.id}
-                  className="flex items-center gap-3 p-3 rounded-2xl bg-card border border-border/40"
+                  onClick={() => setCalendarEvent(ev)}
+                  className="w-full flex items-center gap-3 p-3 rounded-2xl bg-card border border-border/40 hover:bg-muted/30 transition-colors text-left"
                 >
                   <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
                     <Clock className="w-5 h-5 text-primary" />
@@ -173,7 +176,8 @@ export default function Calendar() {
                     </p>
                     <p className="text-xs text-muted-foreground">{fmtTime(ev)}</p>
                   </div>
-                </div>
+                  <CalendarPlus className="w-4 h-4 text-muted-foreground shrink-0" />
+                </button>
               ))}
             </div>
           )}
@@ -186,9 +190,10 @@ export default function Calendar() {
             </p>
             <div className="space-y-2">
               {upcoming.map((ev) => (
-                <div
+                <button
                   key={ev.id}
-                  className="flex items-center gap-3 p-3 rounded-2xl bg-muted/30"
+                  onClick={() => setCalendarEvent(ev)}
+                  className="w-full flex items-center gap-3 p-3 rounded-2xl bg-muted/30 hover:bg-muted/50 transition-colors text-left"
                 >
                   <div className="flex flex-col items-center justify-center w-12 shrink-0">
                     <span className="text-[10px] font-bold text-primary">
@@ -204,17 +209,22 @@ export default function Calendar() {
                     </p>
                     <p className="text-xs text-muted-foreground">{fmtTime(ev)}</p>
                   </div>
-                </div>
+                  <CalendarPlus className="w-4 h-4 text-muted-foreground shrink-0" />
+                </button>
               ))}
             </div>
           </div>
         )}
 
         <p className="text-xs text-muted-foreground/70 mt-6 flex items-center gap-1.5">
-          <CalendarPlus className="w-3.5 h-3.5 shrink-0" /> Actionable "Do"
-          thoughts are added here automatically.
+          <CalendarPlus className="w-3.5 h-3.5 shrink-0" /> Tap any event to add
+          it to Google, Outlook, or your preferred calendar.
         </p>
       </div>
+
+      {calendarEvent && (
+        <AddToCalendarSheet event={calendarEvent} onClose={() => setCalendarEvent(null)} />
+      )}
     </div>
   );
 }
