@@ -38,8 +38,8 @@ export default function ShareSheet({ thought, onClose }) {
               <Mail className="w-5 h-5 text-primary" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-sm text-foreground">Email</p>
-              <p className="text-xs text-muted-foreground">Open in your mail app</p>
+              <p className="font-semibold text-sm text-foreground">Send as Email</p>
+              <p className="text-xs text-muted-foreground">Opens your mail app — you review & send</p>
             </div>
           </a>
 
