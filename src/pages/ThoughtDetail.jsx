@@ -7,6 +7,7 @@ import { useCategories } from "@/hooks/useBrainData";
 import { getBrainMeta } from "@/components/dashboard/brainMeta";
 import AssistantEdit from "@/components/thoughts/AssistantEdit";
 import ShareSheet from "@/components/thoughts/ShareSheet";
+import Attachments from "@/components/thoughts/Attachments";
 import DictateButton from "@/components/DictateButton";
 
 export default function ThoughtDetail() {
@@ -234,12 +235,15 @@ export default function ThoughtDetail() {
             </div>
           </div>
         ) : (
-          <div className="max-h-[45vh] overflow-y-auto p-4 rounded-3xl bg-card border border-border/30 mb-4">
-            {thought.photo_url && (
-              <img src={thought.photo_url} alt={thought.title} className="w-full max-h-60 object-cover rounded-2xl mb-3" />
-            )}
-            <p className="whitespace-pre-wrap text-foreground text-base leading-relaxed">{thought.content || "No content."}</p>
-          </div>
+          <>
+            <div className="max-h-[45vh] overflow-y-auto p-4 rounded-3xl bg-card border border-border/30 mb-4">
+              {thought.photo_url && (
+                <img src={thought.photo_url} alt={thought.title} className="w-full max-h-60 object-cover rounded-2xl mb-3" />
+              )}
+              <p className="whitespace-pre-wrap text-foreground text-base leading-relaxed">{thought.content || "No content."}</p>
+            </div>
+            <Attachments brainDumpId={thought.id} />
+          </>
         )}
 
         {editMode ? (

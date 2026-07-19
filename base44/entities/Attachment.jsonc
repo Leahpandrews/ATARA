@@ -1,0 +1,54 @@
+{
+  "type": "object",
+  "properties": {
+    "brain_dump_id": {
+      "type": "string",
+      "description": "ID of the thought this file or link is attached to"
+    },
+    "name": {
+      "type": "string",
+      "description": "Display name for the file or link"
+    },
+    "kind": {
+      "type": "string",
+      "description": "Whether this is an uploaded file or an external link",
+      "enum": [
+        "file",
+        "link"
+      ],
+      "default": "file"
+    },
+    "file_url": {
+      "type": "string",
+      "description": "Uploaded file URL (for kind=file)"
+    },
+    "link_url": {
+      "type": "string",
+      "description": "External cloud-storage URL (for kind=link)"
+    },
+    "source": {
+      "type": "string",
+      "description": "Where the attachment came from \u2014 upload now, connectors later",
+      "enum": [
+        "upload",
+        "google_drive",
+        "dropbox",
+        "onedrive",
+        "outlook",
+        "gmail",
+        "other"
+      ],
+      "default": "upload"
+    },
+    "content_type": {
+      "type": "string",
+      "description": "MIME type for uploaded files"
+    }
+  },
+  "required": [
+    "brain_dump_id",
+    "name",
+    "kind"
+  ],
+  "name": "Attachment"
+}
