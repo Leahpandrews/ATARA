@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Ovo&family=Quattrocento:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700&family=Inter:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -37,9 +37,9 @@
 
     --radius: 1.25rem;
 
-    --font-heading: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-    --font-body: 'Inter', 'Montserrat', system-ui, sans-serif;
-    --font-subtitle: 'Ovo', 'Quattrocento', Georgia, serif;
+    --font-heading: 'Newsreader', Georgia, 'Times New Roman', serif;
+    --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-subtitle: 'Newsreader', Georgia, 'Times New Roman', serif;
   }
 
   .dark {
@@ -80,12 +80,16 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-body;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    letter-spacing: 0.08em;
+  h1, h2, h3 {
+    letter-spacing: 0.06em;
     font-family: var(--font-heading);
+  }
+
+  h4, h5, h6 {
+    font-family: var(--font-body);
   }
 }
 
