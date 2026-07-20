@@ -64,6 +64,7 @@ export default function Capture() {
     draft_autosave: true,
   });
   const fileInputRef = useRef(null);
+  const textAreaRef = useRef(null);
 
   useEffect(() => {
     (async () => {
@@ -482,6 +483,7 @@ Respond with JSON containing:
             )}
             <div className="relative mt-4">
               <textarea
+                ref={textAreaRef}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder="Add a note about this photo (optional)..."
@@ -493,6 +495,7 @@ Respond with JSON containing:
         ) : (
           <div className="relative">
             <textarea
+              ref={textAreaRef}
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Whatever's taking up space in your brain right now... an idea, a reminder, a funny thing your kid said, a project you want to start..."
@@ -509,7 +512,12 @@ Respond with JSON containing:
           {modes.map((m) =>
           <button
             key={m.id}
-            onClick={() => setMode(m.id)}
+            onClick={() => {
+              setMode(m.id);
+              if (m.id === "type") {
+                setTimeout(() => textAreaRef.current?.focus(), 0);
+              }
+            }}
             className={`w-12 h-12 rounded-full flex items-center justify-center transition-colors ${mode === m.id ? "bg-primary/10" : "bg-muted/50"}`}>
             
               <m.icon className={`w-5 h-5 ${mode === m.id ? "text-primary" : "text-muted-foreground"}`} />
