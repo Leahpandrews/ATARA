@@ -1,7 +1,18 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, CheckCircle, Sparkles, Tag, ArrowRight } from "lucide-react";
+import { Check, CheckCircle, Sparkles, Tag, ArrowRight, Calendar } from "lucide-react";
 import DictateButton from "@/components/DictateButton";
+
+const fmtEventDate = (iso) => {
+  if (!iso) return "";
+  try {
+    const d = new Date(iso);
+    if (isNaN(d)) return "";
+    const hasTime = !/T00:00:00/.test(iso);
+    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric" }) +
+      (hasTime ? " · " + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "");
+  } catch { return ""; }
+};
 
 const brainConfig = {
   THINK: { color: "text-[#8A939F]", bg: "bg-[#8A939F]/20", label: "Think Brain" },
@@ -57,6 +68,21 @@ export default function ReviewStep({ result, categories = [], saving, onConfirm,
                 )}
               </div>
               <h3 className="text-lg font-bold text-foreground leading-snug">{result.title}</h3>
+
+              {result.is_calendar_event && result.scheduled_event && (
+                <div className="mt-3 pt-3 border-t border-border/30 flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                    <Calendar className="w-4 h-4 text-primary" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-primary">Adding to your calendar</p>
+                    <p className="text-xs text-muted-foreground truncate">
+                      {fmtEventDate(result.scheduled_event.start)}
+                      {result.scheduled_event.all_day ? " · All day" : ""}
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
 
             <p className="text-base font-semibold text-foreground mb-4">Does that look right?</p>
