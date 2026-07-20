@@ -1,14 +1,19 @@
+import { useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Pencil } from "lucide-react";
 import moment from "moment";
-import { useBrainDumps } from "@/hooks/useBrainData";
+import { useBrainDumps, useCategories } from "@/hooks/useBrainData";
 import { getBrainMeta } from "@/components/dashboard/brainMeta";
+import CreateCategoryModal from "@/components/categories/CreateCategoryModal";
 
 export default function CategoryView() {
   const { name } = useParams();
   const navigate = useNavigate();
   const { data: dumps = [], isLoading } = useBrainDumps();
+  const { data: categories = [] } = useCategories();
+  const [showEdit, setShowEdit] = useState(false);
   const items = (dumps || []).filter((d) => d.category === name);
+  const category = (categories || []).find((c) => c.name === name);
 
   return (
     <div className="min-h-screen pb-6">
@@ -17,7 +22,17 @@ export default function CategoryView() {
           <ArrowLeft className="w-6 h-6 text-foreground" />
         </button>
         <h2 className="font-semibold text-foreground">{name}</h2>
-        <div className="w-10" />
+        {category ? (
+          <button
+            onClick={() => setShowEdit(true)}
+            className="w-10 h-10 flex items-center justify-center"
+            aria-label="Edit category"
+          >
+            <Pencil className="w-5 h-5 text-foreground" />
+          </button>
+        ) : (
+          <div className="w-10" />
+        )}
       </div>
 
       <div className="px-5">
@@ -65,6 +80,16 @@ export default function CategoryView() {
           </div>
         )}
       </div>
+
+      {showEdit && category && (
+        <CreateCategoryModal
+          category={category}
+          onClose={(deleted) => {
+            setShowEdit(false);
+            if (deleted) navigate("/categories");
+          }}
+        />
+      )}
     </div>
   );
 }
