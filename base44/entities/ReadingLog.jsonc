@@ -1,0 +1,21 @@
+{
+  "name": "ReadingLog",
+  "type": "object",
+  "properties": {
+    "book_id": {
+      "type": "string",
+      "description": "Optional ID of the Book this reading session belongs to"
+    },
+    "minutes": {
+      "type": "number",
+      "description": "Number of minutes read in this session"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Optional note about the reading session"
+    }
+  },
+  "required": [
+    "minutes"
+  ]
+}

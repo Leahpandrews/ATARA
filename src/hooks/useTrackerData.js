@@ -44,3 +44,25 @@ export function useBooks() {
     staleTime: 30 * 1000,
   });
 }
+
+export function useReadingLogs() {
+  return useQuery({
+    queryKey: ["readingLogs"],
+    queryFn: async () => {
+      const all = await base44.entities.ReadingLog.list("-created_date", 200);
+      return all || [];
+    },
+    staleTime: 30 * 1000,
+  });
+}
+
+export function useFitnessEntries() {
+  return useQuery({
+    queryKey: ["fitnessEntries"],
+    queryFn: async () => {
+      const all = await base44.entities.FitnessEntry.list("-created_date", 200);
+      return all || [];
+    },
+    staleTime: 30 * 1000,
+  });
+}

@@ -1,0 +1,32 @@
+{
+  "name": "FitnessEntry",
+  "type": "object",
+  "properties": {
+    "activity": {
+      "type": "string",
+      "description": "Type of workout \u2014 e.g. Run, Walk, Gym, Yoga, Cycling"
+    },
+    "duration_minutes": {
+      "type": "number",
+      "description": "Duration of the workout in minutes"
+    },
+    "intensity": {
+      "type": "string",
+      "description": "Perceived effort of the workout",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "default": "medium"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Optional note about the workout"
+    }
+  },
+  "required": [
+    "activity",
+    "duration_minutes"
+  ]
+}

@@ -7,12 +7,15 @@ import SymptomTracker from "@/components/trackers/SymptomTracker";
 import HabitTracker from "@/components/trackers/HabitTracker";
 import QuickLog from "@/components/trackers/QuickLog";
 import BookTracker from "@/components/trackers/BookTracker";
+import ReadingTimeLog from "@/components/trackers/ReadingTimeLog";
+import FitnessTracker from "@/components/trackers/FitnessTracker";
 
 const tabs = [
   { id: "mood", label: "Mood" },
   { id: "symptoms", label: "Symptoms" },
   { id: "habits", label: "Habits" },
-  { id: "books", label: "Books" },
+  { id: "reading", label: "Reading" },
+  { id: "fitness", label: "Fitness" },
 ];
 
 export default function Trackers() {
@@ -44,7 +47,15 @@ export default function Trackers() {
         {tab === "mood" && <MoodTracker />}
         {tab === "symptoms" && <SymptomTracker />}
         {tab === "habits" && <HabitTracker />}
-        {tab === "books" && <BookTracker />}
+        {tab === "reading" && (
+          <div className="space-y-5">
+            <ReadingTimeLog />
+            <div className="pt-2 border-t border-border/30">
+              <BookTracker />
+            </div>
+          </div>
+        )}
+        {tab === "fitness" && <FitnessTracker />}
       </div>
     </div>
   );
