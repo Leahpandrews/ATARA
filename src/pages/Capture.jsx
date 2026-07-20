@@ -7,6 +7,7 @@ import { base44 } from "@/api/base44Client";
 import { motion, AnimatePresence } from "framer-motion";
 import DictateButton from "@/components/DictateButton";
 import ReviewStep from "@/components/capture/ReviewStep";
+import CalendarConfirm from "@/components/capture/CalendarConfirm";
 
 const compressImage = (file, maxWidth = 1280, quality = 0.7) => {
   return new Promise((resolve) => {
@@ -52,6 +53,8 @@ export default function Capture() {
   const [photoUrl, setPhotoUrl] = useState("");
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [savedCalendarEvent, setSavedCalendarEvent] = useState(null);
+  const [savedBrainDumpId, setSavedBrainDumpId] = useState(null);
   const [aiName, setAiName] = useState("your AI assistant");
   const [captureSettings, setCaptureSettings] = useState({
     default_mode: "type",
@@ -153,7 +156,10 @@ Respond with JSON containing:
 - tags: an array of ${tagCount} short tag${tagCount === 1 ? "" : "s"}${tagCount === 0 ? " (empty array)" : ""}
 - actions: an array of 1-2 suggested next actions
 - category: ${defaultCat ? `use "${defaultCat}" as the category` : `pick the single best-fitting category name from the user's categories below (an empty string if none fit). User's categories: ${categories.length ? categories.join(", ") : "(none yet)"}`}
-- scheduled_event: if brain_type is "DO", propose a sensible schedule based on the thought (a near-future date and time, typically a 1-hour block, or all-day if no specific time makes sense). Provide start and end as ISO 8601 strings in local time (e.g. "2026-07-03T09:00:00"). Set all_day to true only if no specific time makes sense. If brain_type is not "DO", set this to null.`,
+- is_calendar_event: true if this thought refers to something that happens on a specific date/time (appointments, first day of school, meetings, events, deadlines, trips, birthdays), regardless of brain_type. false if it's purely a note/idea with no time element.
+- is_task: true if this thought involves something the user needs to DO (buy supplies, call someone, prepare, finish). false if it's purely informational or an event they just attend.
+- scheduled_event: if is_calendar_event is true, propose the schedule using the date the user mentioned (a 1-hour block if a time makes sense, all-day if no specific time is given). Provide start and end as ISO 8601 strings in local time (e.g. "2026-07-03T09:00:00"). Set all_day to true only if no specific time is given. If is_calendar_event is false, set to null.
+- related_tasks: 1-3 short prep/follow-up task titles that naturally accompany this event or thought (e.g. "buy school supplies" for first day of school, "book flight" for a trip). Empty array if none apply.`,
         file_urls: photoUrl ? [photoUrl] : undefined,
         response_json_schema: {
           type: "object",
@@ -165,6 +171,9 @@ Respond with JSON containing:
             tags: { type: "array", items: { type: "string" } },
             actions: { type: "array", items: { type: "string" } },
             category: { type: "string" },
+            is_calendar_event: { type: "boolean" },
+            is_task: { type: "boolean" },
+            related_tasks: { type: "array", items: { type: "string" } },
             scheduled_event: {
               type: "object",
               properties: {
@@ -174,7 +183,7 @@ Respond with JSON containing:
               }
             }
           },
-          required: ["brain_type", "title", "content", "summary", "tags", "actions", "category", "scheduled_event"]
+          required: ["brain_type", "title", "content", "summary", "tags", "actions", "category", "is_calendar_event", "is_task", "related_tasks", "scheduled_event"]
         }
       });
       organized = typeof llmRes === "string" ? JSON.parse(llmRes) : llmRes;
@@ -187,6 +196,9 @@ Respond with JSON containing:
         tags: ["captured"],
         actions: ["Review later"],
         category: "",
+        is_calendar_event: false,
+        is_task: false,
+        related_tasks: [],
         scheduled_event: null
       };
     }
@@ -214,8 +226,9 @@ Respond with JSON containing:
         ai_summary: r.summary,
         photo_url: photoUrl || ""
       });
+      if (brainDump?.id) setSavedBrainDumpId(brainDump.id);
 
-      if (r.brain_type === "DO" && captureSettings.reminder_enabled && brainDump?.id) {
+      if (r.is_task && captureSettings.reminder_enabled && brainDump?.id) {
         try {
           const remindAt = r.scheduled_event?.start || new Date(Date.now() + 60 * 60 * 1000).toISOString();
           await base44.entities.Reminder.create({
@@ -230,22 +243,28 @@ Respond with JSON containing:
       // save failure is non-fatal
     }
 
-    if (r.brain_type === "DO" && r.scheduled_event && captureSettings.auto_calendar !== false) {
+    let createdCalEvent = null;
+    if (r.is_calendar_event && r.scheduled_event && captureSettings.auto_calendar !== false) {
       try {
-        await base44.entities.CalendarEvent.create({
+        createdCalEvent = await base44.entities.CalendarEvent.create({
           title: r.title,
           description: r.summary,
           start_datetime: r.scheduled_event.start,
           end_datetime: r.scheduled_event.end,
           all_day: !!r.scheduled_event.all_day,
-          brain_type: "DO"
+          brain_type: r.brain_type
         });
+        setSavedCalendarEvent(createdCalEvent);
       } catch (e) {
         // calendar save failure is non-fatal
       }
     }
     setSaving(false);
-    setStatus("done");
+    if (r.is_calendar_event && createdCalEvent) {
+      setStatus("calendar_confirm");
+    } else {
+      setStatus("done");
+    }
   };
 
   const reset = () => {
@@ -253,6 +272,8 @@ Respond with JSON containing:
     setText("");
     setPhotoUrl("");
     setResult(null);
+    setSavedCalendarEvent(null);
+    setSavedBrainDumpId(null);
     setStatus("idle");
   };
 
@@ -421,6 +442,20 @@ Respond with JSON containing:
         </div>
       </div>);
 
+  }
+
+  if (status === "calendar_confirm" && result) {
+    return (
+      <CalendarConfirm
+        result={result}
+        calendarEvent={savedCalendarEvent}
+        brainDumpId={savedBrainDumpId}
+        onDone={(updated) => {
+          setResult(updated);
+          setStatus("done");
+        }}
+      />
+    );
   }
 
   const modes = [
