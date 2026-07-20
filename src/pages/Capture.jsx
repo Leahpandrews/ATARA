@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import BackButton from "@/components/BackButton";
-import { ArrowLeft, Type, Mic, Camera, MoreHorizontal, Sparkles, CheckCircle, Tag, X, Image as ImageIcon, Check, Plus } from "lucide-react";
+import { ArrowLeft, Type, Mic, Camera, MoreHorizontal, Sparkles, CheckCircle, Tag, X, Image as ImageIcon, Check, Plus, HelpCircle } from "lucide-react";
 import { MosaicImg } from "@/components/brand/BrandLogos";
 import { base44 } from "@/api/base44Client";
 import { motion, AnimatePresence } from "framer-motion";
@@ -56,6 +56,7 @@ export default function Capture() {
   const [savedCalendarEvent, setSavedCalendarEvent] = useState(null);
   const [savedBrainDumpId, setSavedBrainDumpId] = useState(null);
   const [addedActions, setAddedActions] = useState(new Set());
+  const [clarifyAnswer, setClarifyAnswer] = useState("");
   const [aiName, setAiName] = useState("your AI assistant");
   const [captureSettings, setCaptureSettings] = useState({
     default_mode: "type",
@@ -130,8 +131,9 @@ export default function Capture() {
     }
   };
 
-  const handleOrganize = async () => {
-    if (!text.trim() && !photoUrl) return;
+  const handleOrganize = async (overrideText) => {
+    const inputText = overrideText != null ? overrideText : text;
+    if (!inputText.trim() && !photoUrl) return;
     setStatus("processing");
 
     const tagCount = captureSettings.tag_count ?? 3;
@@ -147,7 +149,7 @@ export default function Capture() {
       const llmRes = await base44.integrations.Core.InvokeLLM({
         prompt: `You are an AI assistant for a "Second Brain" app. Analyze this thought and determine which brain it belongs to.
 ${photoUrl ? "The user attached a photo. Look at it carefully and treat what's in the photo as the thought." : ""}
-${text.trim() ? `Additional notes from the user: "${text}"` : ""}
+${inputText.trim() ? `Additional notes from the user: "${inputText}"` : ""}
 
 Respond with JSON containing:
 - brain_type: ${brainInstruction}
@@ -159,7 +161,9 @@ Respond with JSON containing:
 - category: ${defaultCat ? `use "${defaultCat}" as the category` : `pick the single best-fitting category name from the user's categories below (an empty string if none fit). User's categories: ${categories.length ? categories.join(", ") : "(none yet)"}`}
 - is_calendar_event: true if this thought refers to something that happens on a specific date/time — appointments, first day of school, meetings, FLIGHTS, TRIPS, TRAVEL, deadlines, concerts, birthdays, etc. ANY time the user mentions a date or a scheduled occurrence, this is true, regardless of brain_type. A flight "for aug 6" is a calendar event (it departs on a date). Only false if there is genuinely no date/time element at all.
 - is_task: true if this thought involves something the user needs to DO as preparation or action (book a flight, buy supplies, call someone, prepare, finish). A flight itself is an event; booking it is a task. Both flags can be true at once.
-- scheduled_event: if is_calendar_event is true, propose the schedule using the date the user mentioned. TODAY IS 2026-07-20. If the user mentions a date without a year, assume the NEXT upcoming occurrence of that date (e.g. "august 6" today means 2026-08-06, since that is still ahead of us). Never use a past year. Provide start and end as ISO 8601 strings in local time (e.g. "2026-08-06T09:00:00"). Use a 1-hour block if a time makes sense, all-day if no specific time is given. Set all_day to true only if no specific time is given. If is_calendar_event is false, set to null.
+- needs_clarification: true ONLY if a date/time is genuinely ambiguous or missing AND you cannot confidently pick a date (e.g. the user mentioned a flight but gave no date at all, or a date like "next month" without enough detail to pin down a day). Set to false (the default) whenever a reasonable date can be inferred.
+- clarification_question: a short, friendly question for the user, only when needs_clarification is true (e.g. "When is your Indiana flight?"). Empty string otherwise.
+- scheduled_event: if is_calendar_event is true AND needs_clarification is false, propose the schedule using the date the user mentioned. TODAY IS ${new Date().toISOString().slice(0, 10)}. If the user mentions a date without a year, use the CURRENT year if that month/day is still upcoming, otherwise use NEXT year (e.g. today, "august 6" -> 2026-08-06 since August is still ahead, but "january 6" -> 2027-01-06 since January already passed). NEVER use a past year. Provide start and end as ISO 8601 strings in local time (e.g. "2026-08-06T09:00:00"). Use a 1-hour block if a time makes sense, all-day if no specific time is given. Set all_day to true only if no specific time is given. If is_calendar_event is false or needs_clarification is true, set to null.
 - related_tasks: 1-3 short prep/follow-up task titles that naturally accompany this event or thought (e.g. "buy school supplies" for first day of school, "book flight" for a trip). Empty array if none apply.`,
         file_urls: photoUrl ? [photoUrl] : undefined,
         response_json_schema: {
@@ -174,6 +178,8 @@ Respond with JSON containing:
             category: { type: "string" },
             is_calendar_event: { type: "boolean" },
             is_task: { type: "boolean" },
+            needs_clarification: { type: "boolean" },
+            clarification_question: { type: "string" },
             related_tasks: { type: "array", items: { type: "string" } },
             scheduled_event: {
               type: "object",
@@ -184,7 +190,7 @@ Respond with JSON containing:
               }
             }
           },
-          required: ["brain_type", "title", "content", "summary", "tags", "actions", "category", "is_calendar_event", "is_task", "related_tasks", "scheduled_event"]
+          required: ["brain_type", "title", "content", "summary", "tags", "actions", "category", "is_calendar_event", "is_task", "needs_clarification", "clarification_question", "related_tasks", "scheduled_event"]
         }
       });
       organized = typeof llmRes === "string" ? JSON.parse(llmRes) : llmRes;
@@ -199,27 +205,31 @@ Respond with JSON containing:
         category: "",
         is_calendar_event: false,
         is_task: false,
+        needs_clarification: false,
+        clarification_question: "",
         related_tasks: [],
         scheduled_event: null
       };
     }
 
     setResult(organized);
-    if (captureSettings.skip_review) {
-      await confirmAndSave(organized);
+    if (organized.needs_clarification && organized.clarification_question) {
+      setStatus("clarify");
+    } else if (captureSettings.skip_review) {
+      await confirmAndSave(organized, inputText);
     } else {
       setStatus("review");
     }
   };
 
-  const confirmAndSave = async (finalResult) => {
+  const confirmAndSave = async (finalResult, contentFallback) => {
     const r = finalResult || result;
     if (!r) return;
     setSaving(true);
     try {
       const brainDump = await base44.entities.BrainDump.create({
         title: r.title,
-        content: r.content || text,
+        content: r.content || contentFallback || text,
         brain_type: r.brain_type,
         category: r.category || "",
         tags: (r.tags || []).join(", "),
@@ -276,6 +286,7 @@ Respond with JSON containing:
     setSavedCalendarEvent(null);
     setSavedBrainDumpId(null);
     setAddedActions(new Set());
+    setClarifyAnswer("");
     setStatus("idle");
   };
 
@@ -290,6 +301,14 @@ Respond with JSON containing:
         status: "pending",
       });
     } catch (e) {}
+  };
+
+  const handleClarifySubmit = async () => {
+    const q = result?.clarification_question || "";
+    const combined = `${text}\n\n(In response to "${q}": ${clarifyAnswer.trim()})`.trim();
+    setText(combined);
+    setClarifyAnswer("");
+    await handleOrganize(combined);
   };
 
   if (status === "processing") {
@@ -371,6 +390,48 @@ Respond with JSON containing:
             onConfirm={() => confirmAndSave(result)}
             onSaveChanges={(r) => confirmAndSave(r)}
           />
+        </div>
+      </div>
+    );
+  }
+
+  if (status === "clarify" && result) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <div className="flex items-center justify-between px-5 h-14">
+          <BackButton />
+          <h2 className="font-semibold text-foreground">Quick Question</h2>
+          <div className="w-6" />
+        </div>
+        <div className="flex-1 px-5">
+          <div className="p-6 rounded-3xl bg-card border border-border/30 shadow-sm">
+            <div className="flex justify-center mb-4">
+              <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center">
+                <HelpCircle className="w-7 h-7 text-primary" />
+              </div>
+            </div>
+            <h3 className="text-lg font-bold text-foreground text-center mb-2">
+              {result.clarification_question}
+            </h3>
+            <p className="text-sm text-muted-foreground text-center mb-5">
+              Your assistant needs a little more detail to schedule this correctly.
+            </p>
+            <textarea
+              value={clarifyAnswer}
+              onChange={(e) => setClarifyAnswer(e.target.value)}
+              placeholder="Add the missing detail..."
+              className="w-full h-24 bg-muted/30 rounded-2xl p-4 text-foreground text-base placeholder:text-muted-foreground/50 resize-none outline-none"
+              autoFocus
+            />
+            <button
+              onClick={handleClarifySubmit}
+              disabled={!clarifyAnswer.trim()}
+              className="w-full h-14 rounded-full bg-primary text-primary-foreground font-semibold flex items-center justify-center gap-2 disabled:opacity-40 shadow-lg shadow-primary/20 mt-4"
+            >
+              <Sparkles className="w-5 h-5" />
+              Continue
+            </button>
+          </div>
         </div>
       </div>
     );
