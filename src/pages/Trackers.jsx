@@ -22,7 +22,7 @@ export default function Trackers() {
   const [tab, setTab] = useState("mood");
 
   return (
-    <div className="min-h-screen pb-6">
+    <div className="min-h-screen pb-28">
       <div className="flex items-center gap-3 px-5 h-14 mb-2">
         <BackButton />
         <h1 className="text-lg font-bold text-foreground">Trackers</h1>
