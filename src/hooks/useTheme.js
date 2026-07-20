@@ -36,13 +36,13 @@ export function useTheme() {
     (async () => {
       let mode = "light";
       let colorId = "sage";
-      let fontId = "system";
+      let fontId = "atara";
 
       try {
         const me = await base44.auth.me();
         mode = me.theme_mode || "light";
         colorId = me.theme_color || "sage";
-        fontId = me.theme_font || "system";
+        fontId = me.theme_font || "atara";
       } catch (e) {}
 
       const scheme = getColorScheme(colorId);

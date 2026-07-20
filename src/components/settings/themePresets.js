@@ -59,11 +59,11 @@ export const colorSchemes = [
 
 export const fontOptions = [
   {
-    id: "system",
-    name: "System",
-    description: "Clean default",
-    heading: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-    body: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    id: "atara",
+    name: "ATARA",
+    description: "Calm serif headings",
+    heading: "'Newsreader', Georgia, 'Times New Roman', serif",
+    body: "'Inter', system-ui, -apple-system, sans-serif",
     sample: "The quick brown fox",
   },
   {

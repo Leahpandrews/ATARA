@@ -18,7 +18,7 @@ export default function SettingsThemes() {
   const [saved, setSaved] = useState(false);
   const [mode, setMode] = useState("light");
   const [colorId, setColorId] = useState("sage");
-  const [fontId, setFontId] = useState("system");
+  const [fontId, setFontId] = useState("atara");
 
   useEffect(() => {
     (async () => {
