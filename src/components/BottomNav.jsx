@@ -15,7 +15,7 @@ export default function BottomNav() {
           <Search className="w-5 h-5" />
         </Link>
         <Link to="/capture" className="flex items-center justify-center -mt-8">
-          <div className="w-14 h-14 bg-primary rounded-full flex items-center justify-center shadow-lg shadow-primary/30 border-4 border-background">
+          <div className="w-14 h-14 bg-brand-green rounded-full flex items-center justify-center shadow-lg shadow-brand-green/30 border-4 border-background">
             <Plus className="w-6 h-6 text-primary-foreground" />
           </div>
         </Link>
