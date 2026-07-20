@@ -1,7 +1,7 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
 import BackButton from "@/components/BackButton";
-import { ArrowLeft, Settings, CheckCircle, Flame, Award, TrendingUp, Bell, ChevronRight } from "lucide-react";
+import { ArrowLeft, Settings, CheckCircle, Flame, Award, TrendingUp, Bell, ChevronRight, Camera, Loader2 } from "lucide-react";
 import { MosaicImg } from "@/components/brand/BrandLogos";
 import { base44 } from "@/api/base44Client";
 import { useBrainDumps } from "@/hooks/useBrainData";
@@ -14,6 +14,8 @@ const achievements = [
 
 export default function Profile() {
   const [profile, setProfile] = useState(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const fileRef = useRef(null);
 
   const { data: dumps = [] } = useBrainDumps();
 
@@ -25,6 +27,19 @@ export default function Profile() {
       } catch (e) {}
     })();
   }, []);
+
+  const handleAvatarPick = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingAvatar(true);
+    try {
+      const up = await base44.integrations.Core.UploadFile({ file });
+      await base44.auth.updateMe({ avatar_url: up.file_url });
+      setProfile((p) => (p ? { ...p, avatar_url: up.file_url } : p));
+    } catch (e) {}
+    setUploadingAvatar(false);
+    if (fileRef.current) fileRef.current.value = "";
+  };
 
   const stats = useMemo(() => {
     const total = dumps.length;
@@ -75,8 +90,23 @@ export default function Profile() {
 
       <div className="px-5">
         <div className="flex flex-col items-center text-center mb-8">
-          <div className="w-20 h-20 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center mb-4">
-            <span className="text-2xl font-bold text-primary">{initial}</span>
+          <div className="relative mb-4">
+            <div className="w-20 h-20 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center overflow-hidden">
+              {profile?.avatar_url ? (
+                <img src={profile.avatar_url} alt={displayName} className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-2xl font-bold text-primary">{initial}</span>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg border-2 border-background"
+              aria-label="Change profile photo"
+            >
+              {uploadingAvatar ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}
+            </button>
+            <input ref={fileRef} type="file" accept="image/*" onChange={handleAvatarPick} className="hidden" />
           </div>
           <h1 className="text-xl font-bold text-foreground capitalize">{displayName}</h1>
           <p className="text-sm text-muted-foreground mt-1">{joinText}</p>
