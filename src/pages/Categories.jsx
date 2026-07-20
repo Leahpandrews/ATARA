@@ -6,6 +6,7 @@ import { useCategories, useBrainDumps } from "@/hooks/useBrainData";
 import { base44 } from "@/api/base44Client";
 import { categoryPalette } from "@/components/dashboard/brainMeta";
 import FolderGraphic from "@/components/FolderGraphic";
+import CreateCategoryModal from "@/components/categories/CreateCategoryModal";
 
 export default function Categories() {
   const { data: categories = [] } = useCategories();
@@ -13,6 +14,7 @@ export default function Categories() {
 
   const [aiName, setAiName] = useState("AI");
   const [userName, setUserName] = useState("you");
+  const [showCreate, setShowCreate] = useState(false);
 
   useEffect(() => {
     base44.auth.me().then((me) => {
@@ -60,7 +62,11 @@ export default function Categories() {
                 </div>
               </Link>
             ))}
-            <div className="aspect-square p-4 rounded-3xl bg-muted/20 border border-dashed border-border/50 flex flex-col justify-between cursor-pointer hover:bg-muted/40 transition-colors">
+            <button
+              type="button"
+              onClick={() => setShowCreate(true)}
+              className="aspect-square p-4 rounded-3xl bg-muted/20 border border-dashed border-border/50 flex flex-col justify-between cursor-pointer hover:bg-muted/40 transition-colors text-left"
+            >
               <div className="w-10 h-10 rounded-xl bg-muted/40 flex items-center justify-center">
                 <Plus className="w-5 h-5 text-muted-foreground" />
               </div>
@@ -68,10 +74,12 @@ export default function Categories() {
                 <p className="font-semibold text-sm text-muted-foreground">Add</p>
                 <p className="text-xs text-muted-foreground/60">New category</p>
               </div>
-            </div>
+            </button>
           </div>
         )}
       </div>
+
+      {showCreate && <CreateCategoryModal onClose={() => setShowCreate(false)} />}
     </div>
   );
 }
