@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import BackButton from "@/components/BackButton";
-import { ArrowLeft, Type, Mic, Camera, MoreHorizontal, Sparkles, CheckCircle, Tag, X, Image as ImageIcon } from "lucide-react";
+import { ArrowLeft, Type, Mic, Camera, MoreHorizontal, Sparkles, CheckCircle, Tag, X, Image as ImageIcon, Check, Plus } from "lucide-react";
 import { MosaicImg } from "@/components/brand/BrandLogos";
 import { base44 } from "@/api/base44Client";
 import { motion, AnimatePresence } from "framer-motion";
@@ -55,6 +55,7 @@ export default function Capture() {
   const [saving, setSaving] = useState(false);
   const [savedCalendarEvent, setSavedCalendarEvent] = useState(null);
   const [savedBrainDumpId, setSavedBrainDumpId] = useState(null);
+  const [addedActions, setAddedActions] = useState(new Set());
   const [aiName, setAiName] = useState("your AI assistant");
   const [captureSettings, setCaptureSettings] = useState({
     default_mode: "type",
@@ -274,7 +275,21 @@ Respond with JSON containing:
     setResult(null);
     setSavedCalendarEvent(null);
     setSavedBrainDumpId(null);
+    setAddedActions(new Set());
     setStatus("idle");
+  };
+
+  const addActionReminder = async (action) => {
+    if (addedActions.has(action) || !savedBrainDumpId) return;
+    setAddedActions((prev) => new Set([...prev, action]));
+    try {
+      await base44.entities.Reminder.create({
+        brain_dump_id: savedBrainDumpId,
+        title: action,
+        remind_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        status: "pending",
+      });
+    } catch (e) {}
   };
 
   if (status === "processing") {
@@ -412,21 +427,41 @@ Respond with JSON containing:
                 </div>
               }
 
-              {result.actions?.length > 0 &&
-              <div className="space-y-2 pt-4 border-t border-border/30">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5" /> Suggested Actions
-                  </p>
-                  {result.actions.map((action, i) =>
-                <div key={i} className="flex items-center gap-3 p-3 rounded-2xl bg-muted/30">
-                      <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                        <Tag className="w-4 h-4 text-primary" />
-                      </div>
-                      <span className="text-sm text-foreground">{action}</span>
-                    </div>
-                )}
-                </div>
-              }
+              {(() => {
+                const isCal = result.is_calendar_event;
+                const actions = (result.actions || []).filter((a) => {
+                  if (!isCal) return true;
+                  return !/calendar|schedule/i.test(a);
+                });
+                if (!actions.length) return null;
+                return (
+                  <div className="space-y-2 pt-4 border-t border-border/30">
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5" /> Suggested Actions
+                    </p>
+                    {actions.map((action, i) => {
+                      const added = addedActions.has(action);
+                      return (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => addActionReminder(action)}
+                          disabled={added}
+                          className="w-full flex items-center gap-3 p-3 rounded-2xl bg-muted/30 hover:bg-muted/50 transition-colors text-left disabled:opacity-60"
+                        >
+                          <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${added ? "bg-brand-green/20" : "bg-primary/10"}`}>
+                            {added ? <Check className="w-4 h-4 text-brand-green" /> : <Plus className="w-4 h-4 text-primary" />}
+                          </div>
+                          <span className="text-sm text-foreground flex-1">{action}</span>
+                          <span className="text-xs font-medium text-muted-foreground shrink-0">
+                            {added ? "Added" : "Add"}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
             </motion.div>
           </AnimatePresence>
         </div>
