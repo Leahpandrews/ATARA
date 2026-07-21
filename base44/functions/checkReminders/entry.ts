@@ -51,9 +51,11 @@ Deno.serve(async (req) => {
   </div>
 </body></html>`;
 
+        const aiName = owner.ai_name || '';
         await base44.asServiceRole.integrations.Core.SendEmail({
           to: owner.email,
-          subject: `⏰ ${reminder.title}`,
+          from_name: aiName ? `Your ATARA Assistant, ${aiName}` : 'Your ATARA Assistant',
+          subject: `Your ATARA reminder: ${reminder.title}`,
           body: html,
         });
 
