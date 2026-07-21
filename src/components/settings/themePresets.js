@@ -3,9 +3,9 @@ export const colorSchemes = [
     id: "sage",
     name: "ATARA",
     description: "Warm earthy brand",
-    swatch: "hsl(20, 52%, 54%)",
-    light: { primary: "20 52% 54%", accent: "44 56% 45%", ring: "20 52% 54%" },
-    dark: { primary: "20 55% 58%", accent: "44 56% 52%", ring: "20 55% 58%" },
+    swatch: "hsl(19, 52%, 56%)",
+    light: { primary: "19 52% 56%", accent: "44 56% 45%", ring: "19 52% 56%" },
+    dark: { primary: "19 52% 58%", accent: "44 56% 52%", ring: "19 52% 58%" },
   },
   {
     id: "ocean",
