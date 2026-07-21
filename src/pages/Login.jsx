@@ -58,6 +58,13 @@ export default function Login() {
             (to add events), and Gmail (to nudge reminders) — only when you choose to connect
             them, and only to act on your own content.
           </p>
+          <p className="text-xs">
+            ATARA is an AI-powered organization and productivity app that helps users capture
+            thoughts, tasks, reminders, ideas, and personal information in one place. ATARA
+            uses artificial intelligence to organize user-submitted content, assist with
+            retrieval, and connect with services such as Google Calendar, Gmail, and Google
+            Drive when users choose to authorize those integrations.
+          </p>
         </div>
       }
       footer={
