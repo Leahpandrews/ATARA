@@ -72,7 +72,7 @@ export default function Search() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search your brain..."
+            placeholder="Search your thoughts..."
             className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground"
             autoFocus
           />
