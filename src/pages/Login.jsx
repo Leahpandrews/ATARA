@@ -42,7 +42,7 @@ export default function Login() {
     <AuthLayout
       logo
       title="ATARA"
-      subtitle="From scattered to settled."
+      subtitle="Taking your mind from scattered to settled."
       intro={
         <div className="space-y-3 text-left">
           <p className="text-foreground/80">
