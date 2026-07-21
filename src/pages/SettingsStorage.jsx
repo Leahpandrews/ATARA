@@ -229,7 +229,7 @@ export default function SettingsStorage() {
         >
           <SettingToggleRow
             title="Save new photos to Google Drive"
-            description="Keeps photos on your Drive (your 15 GB) so they stay with you long-term. New thoughts keep working even if you don't connect."
+            description="Keeps photos in your own Google Drive (using your Google account's storage) so they stay with you long-term. New thoughts keep working even if you don't connect."
             checked={driveOptedIn}
             onChange={handleDriveToggle}
           />
