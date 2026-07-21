@@ -10,7 +10,7 @@ const actions = [
 
 export default function BrainDumpCTA() {
   return (
-    <div className="mx-5 rounded-3xl overflow-hidden bg-brand-green border border-brand-green/20">
+    <div className="mx-5 rounded-3xl overflow-hidden bg-primary border border-primary/20">
       <div className="px-5 pt-5 pb-3 text-center">
         <h3 className="font-bold text-primary-foreground text-lg">Ready to capture your thoughts?</h3>
         <p className="text-xs text-primary-foreground/80 mt-1">what can I capture for you?</p>
