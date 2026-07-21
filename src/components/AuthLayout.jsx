@@ -1,6 +1,6 @@
 import React from "react";
 import { Icon } from 'lucide-react';
-import { CircleLogo } from "@/components/brand/BrandLogos";
+import { CircleLogoBlack } from "@/components/brand/BrandLogos";
 
 export default function AuthLayout({ icon: Icon, title, subtitle, footer, intro, children, logo = false }) {
   return (
@@ -8,7 +8,7 @@ export default function AuthLayout({ icon: Icon, title, subtitle, footer, intro,
       <div className="w-full max-w-md">
         <div className="text-center mb-10">
           {logo ? (
-            <CircleLogo className="w-32 h-32 mx-auto mb-4" />
+            <CircleLogoBlack className="w-40 h-40 mx-auto mb-4" />
           ) : (
             <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary mb-4">
               <Icon className="w-7 h-7 text-primary-foreground" aria-hidden="true" />
