@@ -9,9 +9,7 @@ export default function OnboardingShell({ step, total, title, subtitle, children
             <div className="w-9 h-9 rounded-2xl bg-primary/10 flex items-center justify-center">
               <LogoA className="w-6 h-6" />
             </div>
-            <span className="font-bold text-foreground">
-              Brain<span className="text-primary">Dump</span>
-            </span>
+            <span className="font-bold text-foreground tracking-[0.06em]">ATARA</span>
           </div>
           <span className="text-xs text-muted-foreground font-medium">
             {step + 1} / {total}
