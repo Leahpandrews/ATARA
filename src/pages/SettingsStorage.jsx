@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import { Loader2, HardDrive, Trash2, Shield, AlertCircle, CheckCircle } from "lucide-react";
+import { Loader2, HardDrive, Trash2, Shield, AlertCircle, CheckCircle, Cloud } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { DRIVE_CONNECTOR_ID } from "@/lib/connectorIds";
 import SettingsSubHeader from "@/components/settings/SettingsSubHeader";
 import SettingCard from "@/components/settings/SettingCard";
 import SettingToggleRow from "@/components/settings/SettingToggleRow";
@@ -15,6 +16,9 @@ export default function SettingsStorage() {
   const [counts, setCounts] = useState({ attachments: 0, photos: 0 });
   const [cleaning, setCleaning] = useState(false);
   const [lastCleaned, setLastCleaned] = useState(false);
+  const [driveOptedIn, setDriveOptedIn] = useState(false);
+  const [driveConnected, setDriveConnected] = useState(false);
+  const [connecting, setConnecting] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -28,6 +32,13 @@ export default function SettingsStorage() {
         ]);
         const photoCount = (dumps || []).filter((d) => !!d.photo_url).length;
         setCounts({ attachments: (atts || []).length, photos: photoCount });
+        setDriveOptedIn(!!me.drive_photo_storage);
+        try {
+          const cs = await base44.functions.invoke("connectionsStatus", {});
+          setDriveConnected(!!cs?.data?.drive?.connected || !!cs?.drive?.connected);
+        } catch (e) {
+          setDriveConnected(false);
+        }
       } catch (e) {}
       setLoading(false);
     })();
@@ -68,6 +79,48 @@ export default function SettingsStorage() {
       setLastCleaned(true);
     } catch (e) {}
     setCleaning(false);
+  };
+
+  const handleDriveToggle = async (val) => {
+    setDriveOptedIn(val);
+    try {
+      await base44.auth.updateMe({ drive_photo_storage: val });
+    } catch (e) {
+      setDriveOptedIn(!val);
+    }
+  };
+
+  const refreshDriveStatus = async () => {
+    try {
+      const cs = await base44.functions.invoke("connectionsStatus", {});
+      setDriveConnected(!!cs?.data?.drive?.connected || !!cs?.drive?.connected);
+    } catch (e) {
+      setDriveConnected(false);
+    }
+  };
+
+  const handleDriveConnect = async () => {
+    setConnecting(true);
+    try {
+      const url = await base44.connectors.connectAppUser(DRIVE_CONNECTOR_ID);
+      const popup = window.open(url, "_blank");
+      const timer = setInterval(() => {
+        if (!popup || popup.closed) {
+          clearInterval(timer);
+          refreshDriveStatus();
+          setConnecting(false);
+        }
+      }, 500);
+    } catch (e) {
+      setConnecting(false);
+    }
+  };
+
+  const handleDriveDisconnect = async () => {
+    try {
+      await base44.connectors.disconnectAppUser(DRIVE_CONNECTOR_ID);
+      setDriveConnected(false);
+    } catch (e) {}
   };
 
   const total = counts.attachments + counts.photos;
@@ -166,6 +219,51 @@ export default function SettingsStorage() {
                   </button>
                 ))}
               </div>
+            </div>
+          )}
+        </SettingCard>
+
+        <SettingCard
+          title="Google Drive"
+          description="Store new photo captures in your own Google Drive instead of ATARA's storage."
+        >
+          <SettingToggleRow
+            title="Save new photos to Google Drive"
+            description="Keeps photos on your Drive (your 15 GB) so they stay with you long-term. New thoughts keep working even if you don't connect."
+            checked={driveOptedIn}
+            onChange={handleDriveToggle}
+          />
+          {driveOptedIn && (
+            <div className="pt-1">
+              {driveConnected ? (
+                <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-brand-green/10 border border-brand-green/20">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle className="w-5 h-5 text-brand-green" />
+                    <span className="text-sm font-semibold text-foreground">Drive connected</span>
+                  </div>
+                  <button
+                    onClick={handleDriveDisconnect}
+                    className="text-xs font-medium text-muted-foreground hover:text-destructive"
+                  >
+                    Disconnect
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-muted/30">
+                  <div className="flex items-center gap-2">
+                    <Cloud className="w-5 h-5 text-primary" />
+                    <span className="text-sm text-muted-foreground">Not connected yet</span>
+                  </div>
+                  <button
+                    onClick={handleDriveConnect}
+                    disabled={connecting}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-50"
+                  >
+                    {connecting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Cloud className="w-4 h-4" />}
+                    Connect Drive
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </SettingCard>

@@ -37,6 +37,13 @@ const compressImage = (file, maxWidth = 1280, quality = 0.7) => {
   });
 };
 
+const fileToDataURL = (file) =>
+  new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => resolve(e.target.result);
+    reader.readAsDataURL(file);
+  });
+
 const brainConfig = {
   THINK: { color: "text-[#8A939F]", bg: "bg-[#8A939F]/20", label: "Think Brain" },
   DO: { color: "text-[#747343]", bg: "bg-[#747343]/20", label: "Do Brain" },
@@ -59,6 +66,7 @@ export default function Capture() {
   const [clarifyAnswer, setClarifyAnswer] = useState("");
   const [aiName, setAiName] = useState("your AI assistant");
   const [captureSettings, setCaptureSettings] = useState({
+    drive_photo_storage: false,
     default_mode: "type",
     skip_review: false,
     default_brain: "auto",
@@ -82,6 +90,7 @@ export default function Capture() {
       try {
         const me = await base44.auth.me();
         const s = {
+          drive_photo_storage: me.drive_photo_storage ?? false,
           default_mode: me.capture_default_mode || "type",
           auto_organize: me.capture_auto_organize ?? false,
           skip_review: me.capture_skip_review ?? false,
@@ -120,6 +129,22 @@ export default function Capture() {
       let fileToUpload = file;
       if (captureSettings.photo_quality !== "full") {
         fileToUpload = await compressImage(file);
+      }
+      if (captureSettings.drive_photo_storage) {
+        try {
+          const dataUrl = await fileToDataURL(fileToUpload);
+          const res = await base44.functions.invoke("savePhotoToDrive", {
+            fileName: fileToUpload.name || "atara-capture.jpg",
+            dataUrl,
+          });
+          const url = res?.photo_url || res?.data?.photo_url;
+          if (url) {
+            setPhotoUrl(url);
+            return;
+          }
+        } catch (e) {
+          // fall back to ATARA storage
+        }
       }
       const up = await base44.integrations.Core.UploadFile({ file: fileToUpload });
       setPhotoUrl(up.file_url);
