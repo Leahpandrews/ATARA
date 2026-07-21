@@ -32,10 +32,18 @@ import SettingsNotifications from './pages/SettingsNotifications';
 import WeeklyReview from './pages/WeeklyReview';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
+import Landing from './pages/Landing';
 // Add page imports here
 
 const AuthenticatedApp = () => {
-  const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
+  const { isAuthenticated, isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
+  const path = window.location.pathname.toLowerCase();
+
+  // Public pages render immediately, independent of auth-loading state, so crawlers
+  // and Google's OAuth verification see the full content in the initial server HTML.
+  if (path === '/' || path === '') return <Landing />;
+  if (path === '/privacy') return <Privacy />;
+  if (path === '/terms') return <Terms />;
 
   if (isLoadingPublicSettings || isLoadingAuth) {
     return (
@@ -44,10 +52,6 @@ const AuthenticatedApp = () => {
       </div>
     );
   }
-
-  const path = window.location.pathname.toLowerCase();
-  if (path === '/privacy') return <Privacy />;
-  if (path === '/terms') return <Terms />;
 
   if (authError) {
     if (authError.type === 'user_not_registered') {
@@ -63,7 +67,6 @@ const AuthenticatedApp = () => {
 
   return (
     <Routes>
-      <Route path="/" element={<Login />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/onboarding" element={<Onboarding />} />
