@@ -42,13 +42,16 @@ export default function Login() {
     <AuthLayout
       logo
       title="ATARA"
-      subtitle="From scattered to settled — your second brain."
+      subtitle="From scattered to settled."
       intro={
         <div className="space-y-3 text-left">
           <p className="text-foreground/80">
-            ATARA helps you capture thoughts by text, voice, or photo, then uses AI to sort
-            them into folders, reminders, and your calendar — so you can carry less and
-            find everything instantly.
+            An all-in-one space to capture your thoughts by text, voice, link, or photo.
+            ATARA uses AI to organize thoughts into clear, useful categories — so you can
+            carry less, and find what you need when you need it.
+          </p>
+          <p className="text-xs italic">
+            Inspired by ataraxia: a state of clarity, calm, and tranquility of the mind.
           </p>
           <p className="text-xs">
             ATARA may request access to your Google Drive (to store photos), Google Calendar
