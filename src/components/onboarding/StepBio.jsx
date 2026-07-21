@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Mic, MicOff } from "lucide-react";
 import OnboardingActions from "./OnboardingActions";
 
-const MAX_WORDS = 300;
+const MAX_WORDS = 1000;
 
 export default function StepBio({ value, onChange, onNext, onSkip }) {
   const [listening, setListening] = useState(false);
