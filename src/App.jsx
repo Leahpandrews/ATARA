@@ -30,6 +30,8 @@ import SettingsMemoryAid from './pages/SettingsMemoryAid';
 import SettingsStorage from './pages/SettingsStorage';
 import SettingsNotifications from './pages/SettingsNotifications';
 import WeeklyReview from './pages/WeeklyReview';
+import Privacy from './pages/Privacy';
+import Terms from './pages/Terms';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -42,6 +44,10 @@ const AuthenticatedApp = () => {
       </div>
     );
   }
+
+  const path = window.location.pathname.toLowerCase();
+  if (path === '/privacy') return <Privacy />;
+  if (path === '/terms') return <Terms />;
 
   if (authError) {
     if (authError.type === 'user_not_registered') {
