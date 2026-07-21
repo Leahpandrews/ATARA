@@ -31,6 +31,7 @@ Deno.serve(async (req) => {
     });
 
     const firstName = (user.full_name || user.email || 'there').split(' ')[0];
+    const aiName = user.ai_name || '';
 
     const esc = (s) =>
       String(s || '')
@@ -85,7 +86,8 @@ Deno.serve(async (req) => {
 
     await base44.integrations.Core.SendEmail({
       to: user.email,
-      subject: `Your Daily Brain Digest — ${todayStr}`,
+      from_name: aiName ? `Your ATARA Assistant, ${aiName}` : 'Your ATARA Assistant',
+      subject: `Your ATARA daily digest — ${todayStr}`,
       body: html,
     });
 
