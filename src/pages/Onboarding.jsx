@@ -109,7 +109,7 @@ export default function Onboarding() {
       // non-blocking
     } finally {
       setSaving(false);
-      window.location.href = "/";
+      window.location.href = "/home";
     }
   };
 
@@ -120,7 +120,7 @@ export default function Onboarding() {
         onboarding_complete: false,
       })
       .catch(() => {});
-    window.location.href = "/";
+    window.location.href = "/home";
   };
 
   const renderStep = () => {

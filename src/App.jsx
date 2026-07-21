@@ -54,7 +54,7 @@ const AuthenticatedApp = () => {
       return <UserNotRegisteredError />;
     } else if (authError.type === 'auth_required') {
       const path = window.location.pathname.toLowerCase();
-      if (path !== '/login' && path !== '/register') {
+      if (path !== '/login' && path !== '/register' && path !== '/') {
         navigateToLogin();
         return null;
       }
@@ -63,13 +63,14 @@ const AuthenticatedApp = () => {
 
   return (
     <Routes>
+      <Route path="/" element={<Login />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/onboarding" element={<Onboarding />} />
       <Route path="/thought/:id" element={<ThoughtDetail />} />
       <Route path="/weekly-review" element={<WeeklyReview />} />
       <Route element={<Layout />}>
-        <Route path="/" element={<Home />} />
+        <Route path="/home" element={<Home />} />
         <Route path="/capture" element={<Capture />} />
         <Route path="/categories" element={<Categories />} />
         <Route path="/profile" element={<Profile />} />

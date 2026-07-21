@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
@@ -7,12 +7,18 @@ import { Label } from "@/components/ui/label";
 import { Mail, Lock, Loader2 } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
 import GoogleIcon from "@/components/GoogleIcon";
+import { useAuth } from "@/lib/AuthContext";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const { isAuthenticated } = useAuth();
+
+  useEffect(() => {
+    if (isAuthenticated) window.location.href = "/home";
+  }, [isAuthenticated]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -20,7 +26,7 @@ export default function Login() {
     setLoading(true);
     try {
       await base44.auth.loginViaEmailPassword(email, password);
-      window.location.href = "/";
+      window.location.href = "/home";
     } catch (err) {
       setError(err.message || "Invalid email or password");
     } finally {
@@ -29,20 +35,42 @@ export default function Login() {
   };
 
   const handleGoogle = () => {
-    base44.auth.loginWithProvider("google", "/");
+    base44.auth.loginWithProvider("google", "/home");
   };
 
   return (
     <AuthLayout
       logo
-      title="Ready to organize your thoughts?"
-      subtitle="Log in to your account"
+      title="ATARA"
+      subtitle="From scattered to settled — your second brain."
+      intro={
+        <div className="space-y-3 text-left">
+          <p className="text-foreground/80">
+            ATARA helps you capture thoughts by text, voice, or photo, then uses AI to sort
+            them into folders, reminders, and your calendar — so you can carry less and
+            find everything instantly.
+          </p>
+          <p className="text-xs">
+            ATARA may request access to your Google Drive (to store photos), Google Calendar
+            (to add events), and Gmail (to nudge reminders) — only when you choose to connect
+            them, and only to act on your own content.
+          </p>
+        </div>
+      }
       footer={
         <>
-          Don't have an account?{" "}
-          <Link to="/register" className="text-primary font-medium hover:underline">
-            Create one
-          </Link>
+          <div className="mb-2">
+            Don't have an account?{" "}
+            <Link to="/register" className="text-primary font-medium hover:underline">
+              Create one
+            </Link>
+          </div>
+          <div className="text-xs">
+            By continuing you agree to our{" "}
+            <Link to="/terms" className="text-primary hover:underline">Terms</Link>{" "}
+            and{" "}
+            <Link to="/privacy" className="text-primary hover:underline">Privacy Policy</Link>.
+          </div>
         </>
       }
     >

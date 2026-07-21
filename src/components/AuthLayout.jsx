@@ -2,7 +2,7 @@ import React from "react";
 import { Icon } from 'lucide-react';
 import { CircleLogo } from "@/components/brand/BrandLogos";
 
-export default function AuthLayout({ icon: Icon, title, subtitle, footer, children, logo = false }) {
+export default function AuthLayout({ icon: Icon, title, subtitle, footer, intro, children, logo = false }) {
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
       <div className="w-full max-w-md">
@@ -16,12 +16,13 @@ export default function AuthLayout({ icon: Icon, title, subtitle, footer, childr
           )}
           <h1 className="text-3xl font-bold tracking-tight text-foreground">{title}</h1>
           {subtitle && <p className="text-muted-foreground mt-2">{subtitle}</p>}
+          {intro && <div className="mt-4 text-sm text-muted-foreground">{intro}</div>}
         </div>
         <div className="bg-card rounded-2xl shadow-sm border border-border p-8">
           {children}
         </div>
         {footer && (
-          <p className="text-center text-sm text-muted-foreground mt-6">{footer}</p>
+          <div className="text-center text-sm text-muted-foreground mt-6">{footer}</div>
         )}
       </div>
     </div>
