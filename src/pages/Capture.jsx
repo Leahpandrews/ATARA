@@ -157,7 +157,7 @@ export default function Capture() {
   };
 
   const handleOrganize = async (overrideText) => {
-    const inputText = overrideText != null ? overrideText : text;
+    const inputText = typeof overrideText === "string" ? overrideText : text;
     if (!inputText.trim() && !photoUrl) return;
     setStatus("processing");
 
