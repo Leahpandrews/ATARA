@@ -1,10 +1,20 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
 
 Deno.serve(async (req) => {
+  let base44;
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
-    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    base44 = createClientFromRequest(req);
+  } catch {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  let user;
+  try {
+    user = await base44.auth.me();
+  } catch {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+  try {
 
     // Fetch recent brain dumps and filter to past 7 days
     const dumps = await base44.entities.BrainDump.list('-created_date', 200);
@@ -63,12 +73,26 @@ Respond with JSON:
       },
     });
 
-    const review = typeof llmRes === 'string' ? JSON.parse(llmRes) : llmRes;
+    let review;
+    if (typeof llmRes === 'string') {
+      try {
+        review = JSON.parse(llmRes);
+      } catch {
+        review = null;
+      }
+    } else {
+      review = llmRes;
+    }
 
     return Response.json({
       hasData: true,
       review: {
-        ...review,
+        ...(review || {}),
+        headline:
+          review?.headline || `Here's how your week settled, ${firstName}.`,
+        patterns: review?.patterns || [],
+        connect_insight: review?.connect_insight || '',
+        suggestions: review?.suggestions || [],
         stats: {
           total: weekDumps.length,
           ...counts,

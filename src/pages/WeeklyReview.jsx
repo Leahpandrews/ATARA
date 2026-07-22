@@ -27,6 +27,11 @@ export default function WeeklyReview() {
       if (result.error) throw new Error(result.error);
       setData(result);
     } catch (e) {
+      const msg = (e.message || "").toLowerCase();
+      if (msg.includes("unauthorized") || msg.includes("401")) {
+        window.location.href = "/login";
+        return;
+      }
       setError(e.message || "Something went wrong");
     }
     setLoading(false);

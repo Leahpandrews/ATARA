@@ -71,7 +71,6 @@ const AuthenticatedApp = () => {
       <Route path="/register" element={<Register />} />
       <Route path="/onboarding" element={<Onboarding />} />
       <Route path="/thought/:id" element={<ThoughtDetail />} />
-      <Route path="/weekly-review" element={<WeeklyReview />} />
       <Route element={<Layout />}>
         <Route path="/home" element={<Home />} />
         <Route path="/capture" element={<Capture />} />
@@ -81,6 +80,7 @@ const AuthenticatedApp = () => {
         <Route path="/calendar" element={<Calendar />} />
         <Route path="/category/:name" element={<CategoryView />} />
         <Route path="/trackers" element={<Trackers />} />
+        <Route path="/weekly-review" element={<WeeklyReview />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/settings/general" element={<SettingsGeneral />} />
         <Route path="/settings/notifications" element={<SettingsNotifications />} />
