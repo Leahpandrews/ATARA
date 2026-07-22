@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
       <div style="font-size:14px;opacity:0.9;margin-top:4px;">${esc(todayStr)}</div>
     </div>
     <div style="padding:24px 28px;">
-      <h2 style="font-size:16px;color:#1e2a4a;margin:0 0 8px;">🧠 Breadcrumbs — Remember</h2>
+      <h2 style="font-size:16px;color:#1e2a4a;margin:0 0 8px;">🧠 Remember</h2>
       <table style="width:100%;border-collapse:collapse;font-size:14px;color:#333;">${rememberRows}</table>
       <h2 style="font-size:16px;color:#1e2a4a;margin:22px 0 8px;">✅ On Your Plate — Do</h2>
       <table style="width:100%;border-collapse:collapse;font-size:14px;color:#333;">${eventRows}</table>

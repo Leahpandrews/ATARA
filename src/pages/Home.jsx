@@ -1,7 +1,6 @@
 import Header from "@/components/Header";
 import Greeting from "@/components/dashboard/Greeting";
 import BrainDumpCTA from "@/components/dashboard/BrainDumpCTA";
-import MemoryAidCard from "@/components/dashboard/MemoryAidCard";
 import ActiveRemindersCard from "@/components/dashboard/ActiveRemindersCard";
 import WeeklyReviewCard from "@/components/dashboard/WeeklyReviewCard";
 import FourBrains from "@/components/dashboard/FourBrains";
@@ -18,7 +17,6 @@ export default function Home() {
         <BrainDumpCTA />
         <ActiveRemindersCard />
         <WeeklyReviewCard />
-        <MemoryAidCard />
         <FourBrains />
         <RecentDumps />
         <TodayFocus />

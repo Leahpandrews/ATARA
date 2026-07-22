@@ -30,7 +30,6 @@ import SettingsCapture from './pages/SettingsCapture';
 import SettingsVoice from './pages/SettingsVoice';
 import SettingsIntegrations from './pages/SettingsIntegrations';
 import SettingsThemes from './pages/SettingsThemes';
-import SettingsMemoryAid from './pages/SettingsMemoryAid';
 import SettingsStorage from './pages/SettingsStorage';
 import SettingsNotifications from './pages/SettingsNotifications';
 import WeeklyReview from './pages/WeeklyReview';
@@ -95,7 +94,6 @@ const AuthenticatedApp = () => {
         <Route path="/settings/integrations" element={<SettingsIntegrations />} />
         <Route path="/settings/ai" element={<SettingsAI />} />
         <Route path="/settings/themes" element={<SettingsThemes />} />
-        <Route path="/settings/memory-aid" element={<SettingsMemoryAid />} />
         <Route path="/settings/storage" element={<SettingsStorage />} />
         <Route path="/settings/backup" element={<ComingSoon title="Backup & Restore" />} />
         <Route path="/settings/import" element={<ComingSoon title="Import" />} />

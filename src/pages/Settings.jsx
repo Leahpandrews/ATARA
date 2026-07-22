@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { colorSchemes } from "@/components/settings/themePresets";
-import { MosaicImg } from "@/components/brand/BrandLogos";
 
 export default function Settings() {
   const [themeLabel, setThemeLabel] = useState("Light");
@@ -47,7 +46,6 @@ export default function Settings() {
       { label: "Voice & Dictation", icon: Mic, to: "/settings/voice" },
       { label: "AI Preferences", icon: Sparkles, to: "/settings/ai" },
       { label: "Themes", icon: Palette, value: themeLabel, to: "/settings/themes" },
-      { label: "Breadcrumbs", icon: MosaicImg, to: "/settings/memory-aid" },
     ],
   },
   {
