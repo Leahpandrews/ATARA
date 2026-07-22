@@ -68,8 +68,8 @@ export default function Settings() {
   {
     title: "Other",
     items: [
-      { label: "Help & Support", icon: HelpCircle, to: "/settings/help" },
-      { label: "About ATARA", icon: Info, to: "/settings/about" },
+      { label: "Help & Support", icon: HelpCircle, to: "/help" },
+      { label: "About ATARA", icon: Info, to: "/about" },
     ],
   },
 ];

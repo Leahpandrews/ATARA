@@ -21,6 +21,8 @@ import Trackers from './pages/Trackers';
 import Settings from './pages/Settings';
 import SettingsGeneral from './pages/SettingsGeneral';
 import ComingSoon from './pages/ComingSoon';
+import About from './pages/About';
+import Help from './pages/Help';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import RouteMeta from '@/components/RouteMeta';
 import SettingsAI from './pages/SettingsAI';
@@ -46,6 +48,8 @@ const AuthenticatedApp = () => {
   if (path === '/' || path === '') return <Landing />;
   if (path === '/privacy') return <Privacy />;
   if (path === '/terms') return <Terms />;
+  if (path === '/about') return <About />;
+  if (path === '/help') return <Help />;
 
   if (isLoadingPublicSettings || isLoadingAuth) {
     return (
@@ -97,8 +101,6 @@ const AuthenticatedApp = () => {
         <Route path="/settings/backup" element={<ComingSoon title="Backup & Restore" />} />
         <Route path="/settings/import" element={<ComingSoon title="Import" />} />
         <Route path="/settings/export" element={<ComingSoon title="Export" />} />
-        <Route path="/settings/help" element={<ComingSoon title="Help & Support" />} />
-        <Route path="/settings/about" element={<ComingSoon title="About ATARA" logo />} />
         {/* Add your page Route elements here */}
       </Route>
       </Route>

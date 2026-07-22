@@ -54,6 +54,14 @@ export default function Landing() {
             <a href="https://ataraapp.com/terms" className="text-primary hover:underline">
               Terms of Service
             </a>
+            <span className="mx-2 text-muted-foreground">·</span>
+            <a href="https://ataraapp.com/about" className="text-primary hover:underline">
+              About
+            </a>
+            <span className="mx-2 text-muted-foreground">·</span>
+            <a href="https://ataraapp.com/help" className="text-primary hover:underline">
+              Help
+            </a>
           </div>
         </div>
       </main>

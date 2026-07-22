@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom';
 // Only the marketing/legal pages should be indexed. Everything else
 // (app pages, login, register, onboarding, 404) gets noindex,nofollow so
 // internal routes don't appear in search results.
-const INDEXABLE = new Set(['/', '/privacy', '/terms']);
+const INDEXABLE = new Set(['/', '/privacy', '/terms', '/about', '/help']);
 
 export default function RouteMeta() {
   const location = useLocation();
