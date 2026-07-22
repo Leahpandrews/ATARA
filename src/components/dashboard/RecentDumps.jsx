@@ -22,7 +22,7 @@ export default function RecentDumps() {
         <div className="mx-5 p-6 rounded-3xl border border-dashed border-border/50 text-center">
           <p className="text-sm text-muted-foreground">No thoughts captured yet.</p>
           <Link to="/capture" className="text-sm text-primary font-medium mt-1 inline-block">
-            Dump your first thought →
+            What's on your mind? →
           </Link>
         </div>
       ) : (
