@@ -45,9 +45,8 @@ export default function Login() {
       subtitle="Taking your mind from scattered to settled."
       intro={
         <div className="space-y-3 text-left">
-          <p className="text-lg font-semibold text-foreground">
-            Welcome back! Login to continue capturing thoughts.
-          </p>
+          <p className="text-lg font-semibold text-foreground text-center">Welcome back!</p>
+          <p className="text-lg font-semibold text-foreground text-center">Login to continue capturing thoughts.</p>
           <p className="text-foreground/80">
             An all-in-one space to capture your thoughts by text, voice, link, or photo.
             ATARA uses AI to organize thoughts into clear, useful categories — so you can
