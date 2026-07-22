@@ -127,8 +127,8 @@ export default function Register() {
   return (
     <AuthLayout
       logo
-      title="Create your account"
-      subtitle="Collect your thoughts, Calm begins here"
+      title="ATARA"
+      subtitle="An AI-powered organization and productivity app"
       intro={
         <div className="space-y-3 text-left">
           <p className="text-foreground/80">
@@ -155,13 +155,22 @@ export default function Register() {
       }
       footer={
         <>
-          Already have an account?{" "}
-          <Link to="/login" className="text-primary font-medium hover:underline">
-            Log in
-          </Link>
+          <Button asChild variant="outline" className="w-full h-12 font-medium">
+            <Link to="/login">Already have an account? Log in</Link>
+          </Button>
+          <div className="text-xs mt-4">
+            <Link to="/privacy" className="text-primary hover:underline">Privacy Policy</Link>
+            <span className="mx-2 text-muted-foreground">·</span>
+            <Link to="/terms" className="text-primary hover:underline">Terms of Service</Link>
+            <span className="mx-2 text-muted-foreground">·</span>
+            <Link to="/about" className="text-primary hover:underline">About</Link>
+            <span className="mx-2 text-muted-foreground">·</span>
+            <Link to="/help" className="text-primary hover:underline">Help</Link>
+          </div>
         </>
       }
     >
+      <h2 className="text-xl font-bold text-foreground mb-6">Create an account</h2>
       <Button
         variant="outline"
         className="w-full h-12 text-sm font-medium mb-6"
