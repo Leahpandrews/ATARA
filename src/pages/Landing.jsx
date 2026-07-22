@@ -1,16 +1,8 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "@/lib/AuthContext";
 import { CircleLogo } from "@/components/brand/BrandLogos";
 import { Button } from "@/components/ui/button";
 
 export default function Landing() {
-  const { isAuthenticated } = useAuth();
-
-  useEffect(() => {
-    if (isAuthenticated) window.location.href = "/home";
-  }, [isAuthenticated]);
-
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <main className="flex-1 flex items-center justify-center px-5 py-12">
