@@ -10,23 +10,7 @@ import StepDrives from "@/components/onboarding/StepDrives";
 import StepCalendars from "@/components/onboarding/StepCalendars";
 import StepVoice from "@/components/onboarding/StepVoice";
 import StepRecap from "@/components/onboarding/StepRecap";
-
-const DEFAULT_FOLDERS = [
-  { name: "Work", emoji: "icon:Briefcase" },
-  { name: "Business", emoji: "icon:Folder" },
-  { name: "Kids", emoji: "🧸" },
-  { name: "Family", emoji: "icon:Heart" },
-  { name: "Travel", emoji: "icon:Plane" },
-  { name: "Recipes", emoji: "🍳" },
-  { name: "Shopping", emoji: "🛒" },
-  { name: "Fitness", emoji: "icon:Dumbbell" },
-  { name: "Health", emoji: "❤️" },
-  { name: "Books", emoji: "icon:BookOpen" },
-  { name: "Finances", emoji: "icon:DollarSign" },
-  { name: "Dreams", emoji: "icon:Sparkles" },
-  { name: "Home", emoji: "icon:Home" },
-  { name: "School", emoji: "icon:GraduationCap" },
-];
+import { DEFAULT_CATEGORIES as DEFAULT_FOLDERS } from "@/lib/defaultCategories";
 
 const TOTAL = 9;
 

@@ -1,20 +1,26 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import BackButton from "@/components/BackButton";
 import { ArrowLeft, Plus } from "lucide-react";
 import { useCategories, useBrainDumps } from "@/hooks/useBrainData";
+import { useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
+import { DEFAULT_CATEGORIES } from "@/lib/defaultCategories";
 import { categoryPalette } from "@/components/dashboard/brainMeta";
 import FolderGraphic from "@/components/FolderGraphic";
 import CreateCategoryModal from "@/components/categories/CreateCategoryModal";
 
 export default function Categories() {
-  const { data: categories = [] } = useCategories();
+  const { data: categories = [], isSuccess } = useCategories();
   const { data: dumps = [] } = useBrainDumps();
 
   const [aiName, setAiName] = useState("AI");
   const [userName, setUserName] = useState("you");
   const [showCreate, setShowCreate] = useState(false);
+  const [seeding, setSeeding] = useState(false);
+
+  const queryClient = useQueryClient();
+  const seeded = useRef(false);
 
   useEffect(() => {
     base44.auth.me().then((me) => {
@@ -22,6 +28,24 @@ export default function Categories() {
       setUserName(me?.preferred_name || me?.full_name || (me?.email ? me.email.split("@")[0] : "you"));
     }).catch(() => {});
   }, []);
+
+  // Seed the embedded starter categories the first time a user opens this page
+  // with none yet, so the app always starts with a set list to work from.
+  useEffect(() => {
+    if (!isSuccess || seeded.current) return;
+    if (categories.length === 0) {
+      seeded.current = true;
+      setSeeding(true);
+      base44.entities.ThoughtCategory.bulkCreate(
+        DEFAULT_CATEGORIES.map((c) => ({ name: c.name, emoji: c.emoji || "", count: 0 }))
+      )
+        .then(() => queryClient.invalidateQueries({ queryKey: ["thoughtCategories"] }))
+        .catch(() => { seeded.current = false; })
+        .finally(() => setSeeding(false));
+    } else {
+      seeded.current = true;
+    }
+  }, [isSuccess, categories.length, queryClient]);
 
   const counts = (dumps || []).reduce((acc, d) => {
     if (d.category) acc[d.category] = (acc[d.category] || 0) + 1;
@@ -42,7 +66,11 @@ export default function Categories() {
           A place for every thought. Organized by '{aiName}', customized by {userName}
         </p>
 
-        {categories.length === 0 ? (
+        {seeding ? (
+          <div className="p-6 rounded-3xl border border-dashed border-border/50 text-center">
+            <p className="text-sm text-muted-foreground">Setting up your starter categories…</p>
+          </div>
+        ) : categories.length === 0 ? (
           <div className="p-6 rounded-3xl border border-dashed border-border/50 text-center">
             <p className="text-sm text-muted-foreground">No categories yet.</p>
             <p className="text-xs text-muted-foreground/70 mt-1">Add some to organize your thoughts.</p>
