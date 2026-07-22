@@ -36,7 +36,6 @@ import SettingsNotifications from './pages/SettingsNotifications';
 import WeeklyReview from './pages/WeeklyReview';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
-import Landing from './pages/Landing';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -45,7 +44,6 @@ const AuthenticatedApp = () => {
 
   // Public pages render immediately, independent of auth-loading state, so crawlers
   // and Google's OAuth verification see the full content in the initial server HTML.
-  if (path === '/' || path === '') return <Landing />;
   if (path === '/privacy') return <Privacy />;
   if (path === '/terms') return <Terms />;
   if (path === '/about') return <About />;
@@ -73,6 +71,7 @@ const AuthenticatedApp = () => {
 
   return (
     <Routes>
+      <Route path="/" element={<Register />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
