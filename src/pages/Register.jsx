@@ -129,6 +129,30 @@ export default function Register() {
       logo
       title="Create your account"
       subtitle="Collect your thoughts, Calm begins here"
+      intro={
+        <div className="space-y-3 text-left">
+          <p className="text-foreground/80">
+            An all-in-one space to capture your thoughts by text, voice, link, or photo.
+            ATARA uses AI to organize thoughts into clear, useful categories — so you can
+            carry less, and find what you need when you need it.
+          </p>
+          <p className="text-xs italic">
+            Inspired by ataraxia: a state of clarity, calm, and tranquility of the mind.
+          </p>
+          <p className="text-xs">
+            ATARA may request access to your Google Drive (to store photos), Google Calendar
+            (to add events), and Gmail (to nudge reminders) — only when you choose to connect
+            them, and only to act on your own content.
+          </p>
+          <p className="text-xs">
+            ATARA is an AI-powered organization and productivity app that helps users capture
+            thoughts, tasks, reminders, ideas, and personal information in one place. ATARA
+            uses artificial intelligence to organize user-submitted content, assist with
+            retrieval, and connect with services such as Google Calendar, Gmail, and Google
+            Drive when users choose to authorize those integrations.
+          </p>
+        </div>
+      }
       footer={
         <>
           Already have an account?{" "}

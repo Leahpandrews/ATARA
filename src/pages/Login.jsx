@@ -45,6 +45,9 @@ export default function Login() {
       subtitle="Taking your mind from scattered to settled."
       intro={
         <div className="space-y-3 text-left">
+          <p className="text-lg font-semibold text-foreground">
+            Welcome back! Login to continue capturing thoughts.
+          </p>
           <p className="text-foreground/80">
             An all-in-one space to capture your thoughts by text, voice, link, or photo.
             ATARA uses AI to organize thoughts into clear, useful categories — so you can
@@ -52,18 +55,6 @@ export default function Login() {
           </p>
           <p className="text-xs italic">
             Inspired by ataraxia: a state of clarity, calm, and tranquility of the mind.
-          </p>
-          <p className="text-xs">
-            ATARA may request access to your Google Drive (to store photos), Google Calendar
-            (to add events), and Gmail (to nudge reminders) — only when you choose to connect
-            them, and only to act on your own content.
-          </p>
-          <p className="text-xs">
-            ATARA is an AI-powered organization and productivity app that helps users capture
-            thoughts, tasks, reminders, ideas, and personal information in one place. ATARA
-            uses artificial intelligence to organize user-submitted content, assist with
-            retrieval, and connect with services such as Google Calendar, Gmail, and Google
-            Drive when users choose to authorize those integrations.
           </p>
         </div>
       }
@@ -75,6 +66,11 @@ export default function Login() {
               Create one
             </Link>
           </div>
+          <p className="text-xs mb-2">
+            ATARA may request access to your Google Drive (to store photos), Google Calendar
+            (to add events), and Gmail (to nudge reminders) — only when you choose to connect
+            them, and only to act on your own content.
+          </p>
           <div className="text-xs">
             By continuing you agree to our{" "}
             <Link to="/terms" className="text-primary hover:underline">Terms</Link>{" "}
