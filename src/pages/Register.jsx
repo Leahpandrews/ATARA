@@ -155,7 +155,7 @@ export default function Register() {
       }
       footer={
         <>
-          <Button asChild variant="outline" className="w-full h-12 font-medium">
+          <Button asChild className="w-full h-12 font-medium">
             <Link to="/login">Already have an account? Log in</Link>
           </Button>
           <div className="text-xs mt-4">
@@ -170,7 +170,7 @@ export default function Register() {
         </>
       }
     >
-      <h2 className="text-xl font-bold text-foreground mb-6">Create an account</h2>
+      <h2 className="text-xl font-bold text-foreground mb-6 text-center">Create an account</h2>
       <Button
         variant="outline"
         className="w-full h-12 text-sm font-medium mb-6"
