@@ -1,7 +1,7 @@
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Navigate, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
@@ -20,7 +20,9 @@ import CategoryView from './pages/CategoryView';
 import Trackers from './pages/Trackers';
 import Settings from './pages/Settings';
 import SettingsGeneral from './pages/SettingsGeneral';
-import SettingsPlaceholder from './pages/SettingsPlaceholder';
+import ComingSoon from './pages/ComingSoon';
+import ProtectedRoute from '@/components/ProtectedRoute';
+import RouteMeta from '@/components/RouteMeta';
 import SettingsAI from './pages/SettingsAI';
 import SettingsCapture from './pages/SettingsCapture';
 import SettingsVoice from './pages/SettingsVoice';
@@ -69,6 +71,7 @@ const AuthenticatedApp = () => {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
       <Route path="/onboarding" element={<Onboarding />} />
       <Route path="/thought/:id" element={<ThoughtDetail />} />
       <Route element={<Layout />}>
@@ -91,12 +94,13 @@ const AuthenticatedApp = () => {
         <Route path="/settings/themes" element={<SettingsThemes />} />
         <Route path="/settings/memory-aid" element={<SettingsMemoryAid />} />
         <Route path="/settings/storage" element={<SettingsStorage />} />
-        <Route path="/settings/backup" element={<SettingsPlaceholder title="Backup & Restore" />} />
-        <Route path="/settings/import" element={<SettingsPlaceholder title="Import" />} />
-        <Route path="/settings/export" element={<SettingsPlaceholder title="Export" />} />
-        <Route path="/settings/help" element={<SettingsPlaceholder title="Help & Support" />} />
-        <Route path="/settings/about" element={<SettingsPlaceholder title="About ATARA" logo />} />
+        <Route path="/settings/backup" element={<ComingSoon title="Backup & Restore" />} />
+        <Route path="/settings/import" element={<ComingSoon title="Import" />} />
+        <Route path="/settings/export" element={<ComingSoon title="Export" />} />
+        <Route path="/settings/help" element={<ComingSoon title="Help & Support" />} />
+        <Route path="/settings/about" element={<ComingSoon title="About ATARA" logo />} />
         {/* Add your page Route elements here */}
+      </Route>
       </Route>
       <Route path="*" element={<PageNotFound />} />
     </Routes>
@@ -108,6 +112,7 @@ function App() {
     <AuthProvider>
       <QueryClientProvider client={queryClientInstance}>
         <Router>
+          <RouteMeta />
           <AuthenticatedApp />
         </Router>
         <Toaster />

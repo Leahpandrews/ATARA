@@ -2,7 +2,7 @@ import { Construction } from "lucide-react";
 import { CircleLogo } from "@/components/brand/BrandLogos";
 import SettingsSubHeader from "@/components/settings/SettingsSubHeader";
 
-export default function SettingsPlaceholder({ title, logo = false }) {
+export default function ComingSoon({ title, logo = false }) {
   return (
     <div className="min-h-screen pb-6">
       <SettingsSubHeader title={title} />
