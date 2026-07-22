@@ -5,6 +5,9 @@ import { createAxiosClient } from '@base44/sdk/dist/utils/axios-client';
 
 const AuthContext = createContext();
 
+// Guards against a reload loop when self-healing a stale token.
+let retriedAfterTokenClear = false;
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -49,7 +52,21 @@ export const AuthProvider = ({ children }) => {
         setIsLoadingPublicSettings(false);
       } catch (appError) {
         console.error('App state check failed:', appError);
-        
+
+        // A leftover/foreign access token in localStorage (e.g. from the Base44 builder
+        // or another Base44 app) can make the public-settings call reject a visitor as
+        // "not registered" and lock them out of a public app's login/register flow.
+        // Self-heal: drop the stale token once and reload as a guest.
+        if (appError.status === 403 && appParams.token && !retriedAfterTokenClear) {
+          retriedAfterTokenClear = true;
+          try {
+            window.localStorage.removeItem('base44_access_token');
+            window.localStorage.removeItem('token');
+          } catch (e) {}
+          window.location.reload();
+          return;
+        }
+
         // Handle app-level errors
         if (appError.status === 403 && appError.data?.extra_data?.reason) {
           const reason = appError.data.extra_data.reason;
