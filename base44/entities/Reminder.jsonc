@@ -1,4 +1,5 @@
 {
+  "name": "Reminder",
   "type": "object",
   "properties": {
     "brain_dump_id": {
@@ -34,5 +35,16 @@
     "title",
     "remind_at"
   ],
-  "name": "Reminder"
+  "rls": {
+    "create": true,
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
 }

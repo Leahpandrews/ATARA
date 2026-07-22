@@ -1,4 +1,5 @@
 {
+  "name": "BrainDump",
   "type": "object",
   "properties": {
     "title": {
@@ -30,5 +31,16 @@
     }
   },
   "required": [],
-  "name": "BrainDump"
+  "rls": {
+    "create": true,
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
 }

@@ -1,4 +1,5 @@
 {
+  "name": "HabitEntry",
   "type": "object",
   "properties": {
     "name": {
@@ -15,5 +16,16 @@
   "required": [
     "name"
   ],
-  "name": "HabitEntry"
+  "rls": {
+    "create": true,
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
 }
