@@ -10,12 +10,12 @@ export default function TrackersCard() {
   ];
   return (
     <div className="space-y-3">
-      <SectionHeader title="Trackers" actionLabel="Open" actionTo="/trackers" />
+      <SectionHeader title="Trackers" actionLabel="Open" actionTo="/track" />
       <div className="grid grid-cols-3 gap-3 px-5">
         {items.map((item) => (
           <Link
             key={item.label}
-            to="/trackers"
+            to="/track"
             className="p-4 rounded-3xl bg-card border border-border/30 shadow-sm flex flex-col items-center gap-2 hover:shadow-md transition-shadow"
           >
             <div className={`w-10 h-10 rounded-xl ${item.bg} flex items-center justify-center`}>

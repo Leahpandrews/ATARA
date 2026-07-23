@@ -17,7 +17,7 @@ import Onboarding from './pages/Onboarding';
 import Calendar from './pages/Calendar';
 import ThoughtDetail from './pages/ThoughtDetail';
 import CategoryView from './pages/CategoryView';
-import Trackers from './pages/Trackers';
+import Track from './pages/Track';
 import Settings from './pages/Settings';
 import SettingsGeneral from './pages/SettingsGeneral';
 import ComingSoon from './pages/ComingSoon';
@@ -85,7 +85,8 @@ const AuthenticatedApp = () => {
         <Route path="/search" element={<Search />} />
         <Route path="/calendar" element={<Calendar />} />
         <Route path="/category/:name" element={<CategoryView />} />
-        <Route path="/trackers" element={<Trackers />} />
+        <Route path="/trackers" element={<Navigate to="/track" replace />} />
+        <Route path="/track" element={<Track />} />
         <Route path="/weekly-review" element={<WeeklyReview />} />
         <Route path="/today-focus" element={<TodayFocusReview />} />
         <Route path="/settings" element={<Settings />} />
