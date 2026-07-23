@@ -5,8 +5,6 @@ import { useReadingLogs, useBooks } from "@/hooks/useTrackerData";
 import moment from "moment";
 import { Plus, Clock, Trash2 } from "lucide-react";
 
-const QUICK_MINUTES = [10, 15, 20, 30];
-
 export default function ReadingTimeLog() {
   const queryClient = useQueryClient();
   const { data: logs = [] } = useReadingLogs();
@@ -75,23 +73,10 @@ export default function ReadingTimeLog() {
 
       <div className="rounded-2xl bg-muted/30 p-3 space-y-2">
         <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Log reading time</p>
-        <div className="flex flex-wrap gap-2">
-          {QUICK_MINUTES.map((m) => (
-            <button
-              key={m}
-              onClick={() => setMinutes(String(m))}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
-                minutes === String(m) ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground border border-border/30"
-              }`}
-            >
-              {m} min
-            </button>
-          ))}
-        </div>
         <input
           value={minutes}
           onChange={(e) => setMinutes(e.target.value.replace(/[^0-9]/g, ""))}
-          placeholder="Custom minutes..."
+          placeholder="Minutes (e.g. 30)"
           inputMode="numeric"
           className="w-full h-11 rounded-2xl bg-card border border-border/30 px-4 text-sm outline-none"
         />
