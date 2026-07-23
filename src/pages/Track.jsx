@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import BackButton from "@/components/BackButton";
-import { Sparkles } from "lucide-react";
+import { Sparkles, Plus } from "lucide-react";
 import { useBrainDumps } from "@/hooks/useBrainData";
+import { useTrackers } from "@/hooks/useTrackerData";
 import { getBrainMeta } from "@/components/dashboard/brainMeta";
 import moment from "moment";
 import QuickLog from "@/components/trackers/QuickLog";
@@ -12,6 +13,8 @@ import HabitTracker from "@/components/trackers/HabitTracker";
 import BookTracker from "@/components/trackers/BookTracker";
 import ReadingTimeLog from "@/components/trackers/ReadingTimeLog";
 import FitnessTracker from "@/components/trackers/FitnessTracker";
+import CustomTrackerCard from "@/components/trackers/CustomTrackerCard";
+import CreateTrackerSheet from "@/components/trackers/CreateTrackerSheet";
 
 const tabs = [
   { id: "mood", label: "Mood" },
@@ -23,7 +26,9 @@ const tabs = [
 
 export default function Track() {
   const [tab, setTab] = useState("mood");
+  const [showCreateTracker, setShowCreateTracker] = useState(false);
   const { data: dumps = [], isLoading } = useBrainDumps();
+  const { data: trackers = [] } = useTrackers();
   const trackDumps = (dumps || []).filter((d) => d.brain_type === "TRACK");
   const meta = getBrainMeta("TRACK");
   const Icon = meta.icon;
@@ -87,6 +92,28 @@ export default function Track() {
           )}
         </div>
 
+        {/* Custom trackers */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <h3 className="text-sm font-bold text-foreground">Your trackers</h3>
+            <button onClick={() => setShowCreateTracker(true)} className="text-xs font-medium text-primary flex items-center gap-1">
+              <Plus className="w-3.5 h-3.5" /> Set up a tracker
+            </button>
+          </div>
+          {trackers.length === 0 ? (
+            <div className="p-5 rounded-3xl border border-dashed border-border/50 text-center">
+              <p className="text-sm text-muted-foreground">No custom trackers yet.</p>
+              <p className="text-xs text-muted-foreground/70 mt-0.5">Set one up to track anything over time — water, sleep, meds, anything.</p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {trackers.map((t) => (
+                <CustomTrackerCard key={t.id} tracker={t} />
+              ))}
+            </div>
+          )}
+        </div>
+
         {/* Structured trackers */}
         <div className="space-y-3">
           <div className="flex items-center gap-2 px-1">
@@ -120,6 +147,8 @@ export default function Track() {
           {tab === "fitness" && <FitnessTracker />}
         </div>
       </div>
+
+      {showCreateTracker && <CreateTrackerSheet onClose={() => setShowCreateTracker(false)} />}
     </div>
   );
 }

@@ -1,0 +1,63 @@
+{
+  "name": "Tracker",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Name of the custom tracker"
+    },
+    "emoji": {
+      "type": "string",
+      "default": "\ud83d\udcca",
+      "description": "Emoji icon for the tracker"
+    },
+    "color": {
+      "type": "string",
+      "description": "Accent color (hex) for the tracker"
+    },
+    "fields": {
+      "type": "array",
+      "description": "Structured fields the user defines for this tracker. A free-fill note is always included on every entry in addition to these.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "number",
+              "scale"
+            ],
+            "default": "text"
+          },
+          "required": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "name",
+          "type"
+        ]
+      }
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "rls": {
+    "create": true,
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

@@ -9,14 +9,18 @@ import { DEFAULT_CATEGORIES } from "@/lib/defaultCategories";
 import { categoryPalette } from "@/components/dashboard/brainMeta";
 import FolderGraphic from "@/components/FolderGraphic";
 import CreateCategoryModal from "@/components/categories/CreateCategoryModal";
+import { useTrackers } from "@/hooks/useTrackerData";
+import CreateTrackerSheet from "@/components/trackers/CreateTrackerSheet";
 
 export default function Categories() {
   const { data: categories = [], isSuccess } = useCategories();
   const { data: dumps = [] } = useBrainDumps();
+  const { data: trackers = [] } = useTrackers();
 
   const [aiName, setAiName] = useState("AI");
   const [userName, setUserName] = useState("you");
   const [showCreate, setShowCreate] = useState(false);
+  const [showCreateTracker, setShowCreateTracker] = useState(false);
   const [seeding, setSeeding] = useState(false);
 
   const queryClient = useQueryClient();
@@ -106,6 +110,26 @@ export default function Categories() {
           </div>
         )}
       </div>
+
+      <div className="px-5 mt-8">
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-sm font-bold text-foreground">Trackers</h2>
+          <button onClick={() => setShowCreateTracker(true)} className="text-xs font-medium text-primary">+ Set up a tracker</button>
+        </div>
+        {trackers.length === 0 ? (
+          <p className="text-xs text-muted-foreground">Set up a tracker to log anything over time — it shows up here and in the Track place.</p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {trackers.map((t) => (
+              <span key={t.id} className="px-3 py-2 rounded-2xl bg-card border border-border/30 text-sm font-medium text-foreground flex items-center gap-1.5">
+                <span>{t.emoji || "📊"}</span>{t.name}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {showCreateTracker && <CreateTrackerSheet onClose={() => setShowCreateTracker(false)} />}
 
       {showCreate && <CreateCategoryModal onClose={() => setShowCreate(false)} />}
     </div>

@@ -66,3 +66,25 @@ export function useFitnessEntries() {
     staleTime: 30 * 1000,
   });
 }
+
+export function useTrackers() {
+  return useQuery({
+    queryKey: ["trackers"],
+    queryFn: async () => {
+      const all = await base44.entities.Tracker.list("-created_date", 100);
+      return all || [];
+    },
+    staleTime: 30 * 1000,
+  });
+}
+
+export function useTrackerEntries() {
+  return useQuery({
+    queryKey: ["trackerEntries"],
+    queryFn: async () => {
+      const all = await base44.entities.TrackerEntry.list("-created_date", 500);
+      return all || [];
+    },
+    staleTime: 30 * 1000,
+  });
+}

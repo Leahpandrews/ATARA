@@ -1,0 +1,34 @@
+{
+  "name": "TrackerEntry",
+  "type": "object",
+  "properties": {
+    "tracker_id": {
+      "type": "string",
+      "description": "ID of the Tracker this entry belongs to"
+    },
+    "data": {
+      "type": "object",
+      "description": "Field values keyed by field name",
+      "additionalProperties": true
+    },
+    "notes": {
+      "type": "string",
+      "description": "Free-fill note for this entry"
+    }
+  },
+  "required": [
+    "tracker_id"
+  ],
+  "rls": {
+    "create": true,
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}
