@@ -10,7 +10,7 @@ export default function TrackersCard() {
   ];
   return (
     <div className="space-y-3">
-      <SectionHeader title="Trackers" actionLabel="Open" />
+      <SectionHeader title="Trackers" actionLabel="Open" actionTo="/trackers" />
       <div className="grid grid-cols-3 gap-3 px-5">
         {items.map((item) => (
           <Link

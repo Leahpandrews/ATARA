@@ -9,7 +9,7 @@ export default function TodayFocus() {
 
   return (
     <div className="space-y-3">
-      <SectionHeader title="Today's Focus" actionLabel="Edit" />
+      <SectionHeader title="Today's Focus" actionLabel="Edit" actionTo="/search" />
       {isLoading ? (
         <div className="mx-5 p-5 rounded-3xl bg-card border border-border/30 h-20 animate-pulse" />
       ) : focus.length === 0 ? (
