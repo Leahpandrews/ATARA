@@ -33,6 +33,7 @@ import SettingsThemes from './pages/SettingsThemes';
 import SettingsStorage from './pages/SettingsStorage';
 import SettingsNotifications from './pages/SettingsNotifications';
 import WeeklyReview from './pages/WeeklyReview';
+import TodayFocusReview from './pages/TodayFocusReview';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
 // Add page imports here
@@ -86,6 +87,7 @@ const AuthenticatedApp = () => {
         <Route path="/category/:name" element={<CategoryView />} />
         <Route path="/trackers" element={<Trackers />} />
         <Route path="/weekly-review" element={<WeeklyReview />} />
+        <Route path="/today-focus" element={<TodayFocusReview />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/settings/general" element={<SettingsGeneral />} />
         <Route path="/settings/notifications" element={<SettingsNotifications />} />
