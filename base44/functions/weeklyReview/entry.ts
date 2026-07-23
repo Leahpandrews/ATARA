@@ -28,7 +28,7 @@ Deno.serve(async (req) => {
     }
 
     // Count by brain type
-    const counts = { THINK: 0, DO: 0, REMEMBER: 0, CONNECT: 0 };
+    const counts = { THINK: 0, DO: 0, REMEMBER: 0, TRACK: 0 };
     weekDumps.forEach((d) => {
       if (counts[d.brain_type] !== undefined) counts[d.brain_type]++;
     });
@@ -52,7 +52,7 @@ User's name: ${firstName}
 Their captures from the past 7 days (${weekDumps.length} total):
 ${JSON.stringify(condensed)}
 
-Brain type counts: THINK=${counts.THINK} (ideas/creative), DO=${counts.DO} (tasks/actions), REMEMBER=${counts.REMEMBER} (memories/milestones), CONNECT=${counts.CONNECT} (patterns/insights).
+Brain type counts: THINK=${counts.THINK} (ideas/creative), DO=${counts.DO} (tasks/actions), REMEMBER=${counts.REMEMBER} (memories/milestones), TRACK=${counts.TRACK} (things monitored over time — mood, habits, fitness, symptoms).
 
 Analyze their week and generate a review. Be specific — reference actual topics and content from their captures. Be warm but honest. Don't be generic or repetitive.
 

@@ -8,8 +8,8 @@ import { useSemanticSearch } from "@/hooks/useSemanticSearch";
 import { getBrainMeta } from "@/components/dashboard/brainMeta";
 import DictateButton from "@/components/DictateButton";
 
-const tabs = ["All", "Think", "Do", "Remember", "Connect"];
-const tabToBrain = { Think: "THINK", Do: "DO", Remember: "REMEMBER", Connect: "CONNECT" };
+const tabs = ["All", "Think", "Do", "Remember", "Track"];
+const tabToBrain = { Think: "THINK", Do: "DO", Remember: "REMEMBER", Track: "TRACK" };
 
 export default function Search() {
   const [query, setQuery] = useState("");

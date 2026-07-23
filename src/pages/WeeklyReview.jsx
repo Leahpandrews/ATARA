@@ -2,16 +2,16 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import BackButton from "@/components/BackButton";
 import { motion } from "framer-motion";
-import { ArrowLeft, Sparkles, RefreshCw, Lightbulb, CheckCircle, Heart, Link2, TrendingUp } from "lucide-react";
+import { ArrowLeft, Sparkles, RefreshCw, Lightbulb, CheckCircle, Heart, Link2, Activity, TrendingUp } from "lucide-react";
 import { weeklyReview } from "@/functions/weeklyReview";
 
 const brainMeta = {
   THINK: { icon: Lightbulb, label: "Think", color: "text-[#8A939F]", bg: "bg-[#8A939F]/20" },
   DO: { icon: CheckCircle, label: "Do", color: "text-[#747343]", bg: "bg-[#747343]/20" },
   REMEMBER: { icon: Heart, label: "Remember", color: "text-[#D7895A]", bg: "bg-[#D7895A]/20" },
-  CONNECT: { icon: Link2, label: "Connect", color: "text-[#E4B762]", bg: "bg-[#E4B762]/20" },
+  TRACK: { icon: Activity, label: "Track", color: "text-[#E4B762]", bg: "bg-[#E4B762]/20" },
 };
-const brainOrder = ["THINK", "DO", "REMEMBER", "CONNECT"];
+const brainOrder = ["THINK", "DO", "REMEMBER", "TRACK"];
 
 export default function WeeklyReview() {
   const [loading, setLoading] = useState(true);

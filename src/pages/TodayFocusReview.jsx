@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import BackButton from "@/components/BackButton";
 import { motion } from "framer-motion";
-import { CheckCircle, Heart, CalendarDays, Sparkles } from "lucide-react";
+import { CheckCircle, Heart, CalendarDays, Sparkles, Link2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 
 const isToday = (iso) => {
@@ -59,6 +59,8 @@ export default function TodayFocusReview() {
   const [dumps, setDumps] = useState([]);
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [insight, setInsight] = useState("");
+  const [insightLoading, setInsightLoading] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -76,6 +78,44 @@ export default function TodayFocusReview() {
       }
     })();
   }, []);
+
+  useEffect(() => {
+    if (loading) return;
+    const todos = dumps.filter((d) => d.brain_type === "DO");
+    const remember = dumps.filter((d) => d.brain_type === "REMEMBER");
+    if (todos.length + remember.length + events.length === 0) return;
+    let active = true;
+    setInsightLoading(true);
+    (async () => {
+      try {
+        const items = [
+          ...todos.map((x) => ({ kind: "todo", title: x.title, summary: x.ai_summary || "" })),
+          ...remember.map((x) => ({ kind: "remember", title: x.title, summary: x.ai_summary || "" })),
+          ...events.map((x) => ({ kind: "event", title: x.title, when: x.start_datetime })),
+        ];
+        const res = await base44.integrations.Core.InvokeLLM({
+          prompt: `You are the "Connect" insight engine in a second-brain app. Look at the user's items for today and find one connecting pattern, theme, or tension across them — a genuine "aha" tying things together (2-3 sentences). Be specific and warm, referencing actual items. If there's genuinely nothing to connect, say so briefly.
+Today's items: ${JSON.stringify(items)}
+Respond with JSON: { insight: string }`,
+          response_json_schema: {
+            type: "object",
+            properties: { insight: { type: "string" } },
+            required: ["insight"],
+          },
+        });
+        if (!active) return;
+        const parsed = typeof res === "string" ? JSON.parse(res) : res;
+        setInsight(parsed?.insight || "");
+      } catch {
+        if (active) setInsight("");
+      } finally {
+        if (active) setInsightLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [loading, dumps, events]);
 
   const todos = dumps.filter((d) => d.brain_type === "DO");
   const remember = dumps.filter((d) => d.brain_type === "REMEMBER");
@@ -115,6 +155,27 @@ export default function TodayFocusReview() {
               {todos.length} to-do · {remember.length} to remember · {events.length} calendar event{events.length === 1 ? "" : "s"}
             </p>
           </motion.div>
+
+          {(insightLoading || insight) && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="p-5 rounded-3xl bg-gradient-to-br from-[#E4B762]/20 to-primary/5 border border-[#E4B762]/20"
+            >
+              <div className="flex items-center gap-2 mb-2">
+                <Link2 className="w-4 h-4 text-[#E4B762]" />
+                <span className="text-xs font-semibold text-[#E4B762] uppercase tracking-wide">Connect Insight</span>
+              </div>
+              {insightLoading ? (
+                <div className="space-y-2">
+                  <div className="h-3 w-full rounded bg-[#E4B762]/20 animate-pulse" />
+                  <div className="h-3 w-2/3 rounded bg-[#E4B762]/20 animate-pulse" />
+                </div>
+              ) : (
+                <p className="text-sm text-foreground leading-relaxed">{insight}</p>
+              )}
+            </motion.div>
+          )}
 
           <Section
             title="To-do items"

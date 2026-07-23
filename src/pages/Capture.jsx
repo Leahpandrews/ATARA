@@ -48,7 +48,7 @@ const brainConfig = {
   THINK: { color: "text-[#8A939F]", bg: "bg-[#8A939F]/20", label: "Think Brain" },
   DO: { color: "text-[#747343]", bg: "bg-[#747343]/20", label: "Do Brain" },
   REMEMBER: { color: "text-[#D7895A]", bg: "bg-[#D7895A]/20", label: "Remember Brain" },
-  CONNECT: { color: "text-[#E4B762]", bg: "bg-[#E4B762]/20", label: "Connect Brain" }
+  TRACK: { color: "text-[#E4B762]", bg: "bg-[#E4B762]/20", label: "Track Brain" }
 };
 
 export default function Capture() {
@@ -167,7 +167,7 @@ export default function Capture() {
     const brainInstruction =
       defaultBrain !== "auto"
         ? `must be "${defaultBrain}"`
-        : `one of "THINK" (ideas/creative), "DO" (tasks/reminders), "REMEMBER" (memories/milestones), or "CONNECT" (patterns/insights)`;
+        : `one of "THINK" (ideas/creative), "DO" (tasks/reminders), "REMEMBER" (memories/milestones), or "TRACK" (things you're monitoring over time — mood, habits, workouts, symptoms, sleep, water intake)`;
 
     let organized;
     try {
@@ -194,7 +194,7 @@ Respond with JSON containing:
         response_json_schema: {
           type: "object",
           properties: {
-            brain_type: { type: "string", enum: ["THINK", "DO", "REMEMBER", "CONNECT"] },
+            brain_type: { type: "string", enum: ["THINK", "DO", "REMEMBER", "TRACK"] },
             title: { type: "string" },
             content: { type: "string" },
             summary: { type: "string" },

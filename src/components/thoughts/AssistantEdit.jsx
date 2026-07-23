@@ -26,7 +26,7 @@ User's instruction: "${instruction}"
 
 Return JSON with: title (string), content (string), tags (array of short strings), category (string, must be one of: ${
           catList.length ? catList.join(", ") : "(none)"
-        }; use empty string if none fit), brain_type (one of THINK, DO, REMEMBER, CONNECT).`,
+        }; use empty string if none fit), brain_type (one of THINK, DO, REMEMBER, TRACK).`,
         response_json_schema: {
           type: "object",
           properties: {
@@ -34,7 +34,7 @@ Return JSON with: title (string), content (string), tags (array of short strings
             content: { type: "string" },
             tags: { type: "array", items: { type: "string" } },
             category: { type: "string" },
-            brain_type: { type: "string", enum: ["THINK", "DO", "REMEMBER", "CONNECT"] },
+            brain_type: { type: "string", enum: ["THINK", "DO", "REMEMBER", "TRACK"] },
           },
           required: ["title", "content", "tags", "category", "brain_type"],
         },

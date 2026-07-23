@@ -18,9 +18,9 @@ const brainConfig = {
   THINK: { color: "text-[#8A939F]", bg: "bg-[#8A939F]/20", label: "Think Brain" },
   DO: { color: "text-[#747343]", bg: "bg-[#747343]/20", label: "Do Brain" },
   REMEMBER: { color: "text-[#D7895A]", bg: "bg-[#D7895A]/20", label: "Remember Brain" },
-  CONNECT: { color: "text-[#E4B762]", bg: "bg-[#E4B762]/20", label: "Connect Brain" },
+  TRACK: { color: "text-[#E4B762]", bg: "bg-[#E4B762]/20", label: "Track Brain" },
 };
-const BRAINS = ["THINK", "DO", "REMEMBER", "CONNECT"];
+const BRAINS = ["THINK", "DO", "REMEMBER", "TRACK"];
 
 export default function ReviewStep({ result, categories = [], saving, onConfirm, onSaveChanges }) {
   const [editing, setEditing] = useState(false);
