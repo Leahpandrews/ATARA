@@ -160,14 +160,14 @@ export default function Register() {
           <Button asChild variant="outline" className="w-full h-12 font-medium border-primary text-primary bg-primary/5 hover:bg-primary/10">
             <Link to="/login">Already have an account? Log in</Link>
           </Button>
-          <div className="text-xs mt-4">
-            <Link to="/privacy" className="text-primary hover:underline">Privacy Policy</Link>
-            <span className="mx-2 text-muted-foreground">·</span>
-            <Link to="/terms" className="text-primary hover:underline">Terms of Service</Link>
-            <span className="mx-2 text-muted-foreground">·</span>
-            <Link to="/about" className="text-primary hover:underline">About</Link>
-            <span className="mx-2 text-muted-foreground">·</span>
-            <Link to="/help" className="text-primary hover:underline">Help</Link>
+          <div className="text-xs mt-8 text-muted-foreground flex flex-wrap justify-center gap-x-3 gap-y-1">
+            <Link to="/privacy" className="hover:underline">Privacy Policy</Link>
+            <span>·</span>
+            <Link to="/terms" className="hover:underline">Terms of Service</Link>
+            <span>·</span>
+            <Link to="/about" className="hover:underline">About</Link>
+            <span>·</span>
+            <Link to="/help" className="hover:underline">Help</Link>
           </div>
         </>
       }
