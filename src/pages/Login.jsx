@@ -62,7 +62,7 @@ export default function Login() {
           <Button asChild className="w-full h-12 font-medium">
             <Link to="/register">Don't have an account? Create one</Link>
           </Button>
-          <div className="text-xs">
+          <div className="text-xs mt-6">
             By continuing you agree to our{" "}
             <Link to="/terms" className="text-primary hover:underline">Terms</Link>{" "}
             and{" "}
