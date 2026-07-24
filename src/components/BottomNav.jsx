@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Home, Search, LayoutGrid, User } from "lucide-react";
+import { Home, CalendarDays, LayoutGrid, User } from "lucide-react";
 
 export default function BottomNav() {
   const location = useLocation();
@@ -11,8 +11,8 @@ export default function BottomNav() {
         <Link to="/home" aria-label="Home" className={`flex items-center justify-center w-11 h-11 rounded-xl ${isActive("/home") ? "text-primary" : "text-muted-foreground"}`}>
           <Home className="w-5 h-5" />
         </Link>
-        <Link to="/search" aria-label="Search" className={`flex items-center justify-center w-11 h-11 rounded-xl ${isActive("/search") ? "text-primary" : "text-muted-foreground"}`}>
-          <Search className="w-5 h-5" />
+        <Link to="/calendar" aria-label="Calendar" className={`flex items-center justify-center w-11 h-11 rounded-xl ${isActive("/calendar") ? "text-primary" : "text-muted-foreground"}`}>
+          <CalendarDays className="w-5 h-5" />
         </Link>
         <Link to="/categories" aria-label="Categories" className={`flex items-center justify-center w-11 h-11 rounded-xl ${isActive("/categories") ? "text-primary" : "text-muted-foreground"}`}>
           <LayoutGrid className="w-5 h-5" />
