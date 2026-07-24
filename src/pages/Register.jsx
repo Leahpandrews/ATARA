@@ -128,28 +128,30 @@ export default function Register() {
     <AuthLayout
       logo
       title="ATARA"
-      subtitle="An AI-powered organization and productivity app"
+      subtitle="A calmer place for everything on your mind."
       intro={
-        <div className="space-y-3 text-left">
+        <div className="space-y-4 text-left">
           <p className="text-foreground/80">
-            An all-in-one space to capture your thoughts by text, voice, link, or photo.
-            ATARA uses AI to organize thoughts into clear, useful categories — so you can
-            carry less, and find what you need when you need it.
+            Your mind was not meant to hold every task, idea, reminder, and loose end. Capture
+            it naturally, and ATARA helps organize it, connect it, and bring it back when it
+            matters.
           </p>
+          <ul className="space-y-2.5 text-sm text-foreground/80">
+            <li className="flex gap-2">
+              <span className="text-primary mt-0.5">·</span>
+              <span><span className="font-semibold text-foreground">Capture first.</span> Save thoughts without deciding where they belong.</span>
+            </li>
+            <li className="flex gap-2">
+              <span className="text-primary mt-0.5">·</span>
+              <span><span className="font-semibold text-foreground">Let AI connect the pieces.</span> Turn scattered information into something useful.</span>
+            </li>
+            <li className="flex gap-2">
+              <span className="text-primary mt-0.5">·</span>
+              <span><span className="font-semibold text-foreground">Find it when it matters.</span> Surface the right reminder, idea, or next step at the right time.</span>
+            </li>
+          </ul>
           <p className="text-xs italic">
             Inspired by ataraxia: a state of clarity, calm, and tranquility of the mind.
-          </p>
-          <p className="text-xs">
-            ATARA may request access to your Google Drive (to store photos), Google Calendar
-            (to add events), and Gmail (to nudge reminders) — only when you choose to connect
-            them, and only to act on your own content.
-          </p>
-          <p className="text-xs">
-            ATARA is an AI-powered organization and productivity app that helps users capture
-            thoughts, tasks, reminders, ideas, and personal information in one place. ATARA
-            uses artificial intelligence to organize user-submitted content, assist with
-            retrieval, and connect with services such as Google Calendar, Gmail, and Google
-            Drive when users choose to authorize those integrations.
           </p>
         </div>
       }
