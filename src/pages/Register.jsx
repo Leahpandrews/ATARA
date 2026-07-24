@@ -259,6 +259,10 @@ export default function Register() {
         <GoogleIcon className="w-5 h-5 mr-2" />
         Continue with Google
       </Button>
+
+      <p className="text-xs text-muted-foreground text-center mt-3 leading-relaxed">
+        Google sign-in creates your account. Additional Google services are connected separately and only with your permission.
+      </p>
     </AuthLayout>
   );
 }

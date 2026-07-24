@@ -36,6 +36,17 @@ export default function Help() {
             </p>
           </section>
           <section>
+            <h2 className="text-lg font-bold mb-2">Connecting Google Services</h2>
+            <p>
+              Signing in with Google only creates your ATARA account. Connecting Drive, Calendar,
+              or Gmail is a separate step — each shows a permission screen explaining what ATARA
+              will access and why before you approve it. You can disconnect any service anytime
+              from Connected Accounts in Settings. See our{" "}
+              <Link to="/privacy" className="text-primary underline">Privacy Policy</Link> for full
+              details.
+            </p>
+          </section>
+          <section>
             <h2 className="text-lg font-bold mb-2">More</h2>
             <p>
               See our <Link to="/privacy" className="text-primary underline">Privacy Policy</Link> and{" "}

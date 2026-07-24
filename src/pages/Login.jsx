@@ -62,11 +62,6 @@ export default function Login() {
           <Button asChild className="w-full h-12 font-medium">
             <Link to="/register">Don't have an account? Create one</Link>
           </Button>
-          <p className="text-xs mb-2">
-            ATARA may request access to your Google Drive (to store photos), Google Calendar
-            (to add events), and Gmail (to nudge reminders) — only when you choose to connect
-            them, and only to act on your own content.
-          </p>
           <div className="text-xs">
             By continuing you agree to our{" "}
             <Link to="/terms" className="text-primary hover:underline">Terms</Link>{" "}
@@ -150,6 +145,10 @@ export default function Login() {
         <GoogleIcon className="w-5 h-5 mr-2" />
         Continue with Google
       </Button>
+
+      <p className="text-xs text-muted-foreground text-center mt-3 leading-relaxed">
+        Google sign-in creates your account. Additional Google services are connected separately and only with your permission.
+      </p>
     </AuthLayout>
   );
 }

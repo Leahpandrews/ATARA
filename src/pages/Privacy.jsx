@@ -63,6 +63,33 @@ export default function Privacy() {
           </section>
 
           <section>
+            <h2 className="text-lg font-bold mb-2">Connecting Google Services</h2>
+            <p className="mb-3">
+              Connecting a Google service is a separate action from signing in with Google, and
+              each service is connected individually. When you connect one, ATARA shows what it
+              will access and why before asking for your permission, and requests only the access
+              needed for the feature you enable.
+            </p>
+            <div className="space-y-3">
+              <div>
+                <p className="font-semibold text-foreground">Google Drive</p>
+                <p>ATARA reads files you choose to attach and uploads your captured photos to a folder in your Drive. It does not browse or share the rest of your Drive.</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Disconnect anytime from Connected Accounts in Settings, or in your Google account security settings.</p>
+              </div>
+              <div>
+                <p className="font-semibold text-foreground">Google Calendar</p>
+                <p>ATARA reads your upcoming and recent events and can create events for thoughts you schedule, so reminders and plans stay connected.</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Disconnect anytime from Connected Accounts in Settings, or in your Google account security settings.</p>
+              </div>
+              <div>
+                <p className="font-semibold text-foreground">Gmail</p>
+                <p>ATARA sends reminder emails to you and reads replies to those reminders so it can follow up. It does not read other messages in your inbox.</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Disconnect anytime from Connected Accounts in Settings, or in your Google account security settings.</p>
+              </div>
+            </div>
+          </section>
+
+          <section>
             <h2 className="text-lg font-bold mb-2">Data Storage and Security</h2>
             <p>
               Your Content is stored on secure cloud infrastructure. We use reasonable technical and
