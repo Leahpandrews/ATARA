@@ -8,7 +8,7 @@ export default function Header() {
       <button className="w-10 h-10 flex items-center justify-center text-foreground">
         <Menu className="w-5 h-5" />
       </button>
-      <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center">
+      <div className="absolute left-1/2 -translate-x-1/2 w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center">
         <LogoA className="w-7 h-7" />
       </div>
       <div className="flex items-center gap-1">
