@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import BackButton from "@/components/BackButton";
-import { ArrowLeft, Type, Mic, Camera, MoreHorizontal, Sparkles, CheckCircle, Tag, X, Image as ImageIcon, Check, Plus, HelpCircle } from "lucide-react";
+import { ArrowLeft, Pencil, Mic, Camera, Paperclip, MoreHorizontal, Sparkles, CheckCircle, Tag, X, Image as ImageIcon, Check, Plus, HelpCircle } from "lucide-react";
 import { MosaicImg } from "@/components/brand/BrandLogos";
 import { base44 } from "@/api/base44Client";
 import { motion, AnimatePresence } from "framer-motion";
@@ -58,6 +58,9 @@ export default function Capture() {
   const [result, setResult] = useState(null);
   const [categories, setCategories] = useState([]);
   const [photoUrl, setPhotoUrl] = useState("");
+  const [fileUrl, setFileUrl] = useState("");
+  const [fileName, setFileName] = useState("");
+  const [fileType, setFileType] = useState("");
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [savedCalendarEvent, setSavedCalendarEvent] = useState(null);
@@ -77,6 +80,7 @@ export default function Capture() {
     draft_autosave: true,
   });
   const fileInputRef = useRef(null);
+  const fileAttachRef = useRef(null);
   const textAreaRef = useRef(null);
 
   useEffect(() => {
@@ -156,9 +160,26 @@ export default function Capture() {
     }
   };
 
+  const handleFilePick = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const up = await base44.integrations.Core.UploadFile({ file });
+      setFileUrl(up.file_url);
+      setFileName(file.name);
+      setFileType(file.type);
+    } catch (err) {
+      // ignore upload errors
+    } finally {
+      setUploading(false);
+      if (fileAttachRef.current) fileAttachRef.current.value = "";
+    }
+  };
+
   const handleOrganize = async (overrideText) => {
     const inputText = typeof overrideText === "string" ? overrideText : text;
-    if (!inputText.trim() && !photoUrl) return;
+    if (!inputText.trim() && !photoUrl && !fileUrl) return;
     setStatus("processing");
 
     const tagCount = captureSettings.tag_count ?? 3;
@@ -190,7 +211,7 @@ Respond with JSON containing:
 - clarification_question: a short, friendly question for the user, only when needs_clarification is true (e.g. "When is your Indiana flight?"). Empty string otherwise.
 - scheduled_event: if is_calendar_event is true AND needs_clarification is false, propose the schedule using the date the user mentioned. TODAY IS ${new Date().toISOString().slice(0, 10)}. If the user mentions a date without a year, use the CURRENT year if that month/day is still upcoming, otherwise use NEXT year (e.g. today, "august 6" -> 2026-08-06 since August is still ahead, but "january 6" -> 2027-01-06 since January already passed). NEVER use a past year. Provide start and end as ISO 8601 strings in local time (e.g. "2026-08-06T09:00:00"). Use a 1-hour block if a time makes sense, all-day if no specific time is given. Set all_day to true only if no specific time is given. If is_calendar_event is false or needs_clarification is true, set to null.
 - related_tasks: 1-3 short prep/follow-up task titles that naturally accompany this event or thought (e.g. "buy school supplies" for first day of school, "book flight" for a trip). Empty array if none apply.`,
-        file_urls: photoUrl ? [photoUrl] : undefined,
+        file_urls: photoUrl || fileUrl ? [photoUrl, fileUrl].filter(Boolean) : undefined,
         response_json_schema: {
           type: "object",
           properties: {
@@ -275,6 +296,19 @@ Respond with JSON containing:
           });
         } catch (e) {}
       }
+
+      if (fileUrl && brainDump?.id) {
+        try {
+          await base44.entities.Attachment.create({
+            brain_dump_id: brainDump.id,
+            name: fileName || "Attached file",
+            kind: "file",
+            file_url: fileUrl,
+            source: "upload",
+            content_type: fileType,
+          });
+        } catch (e) {}
+      }
     } catch (e) {
       // save failure is non-fatal
     }
@@ -307,6 +341,9 @@ Respond with JSON containing:
     localStorage.removeItem("capture_draft");
     setText("");
     setPhotoUrl("");
+    setFileUrl("");
+    setFileName("");
+    setFileType("");
     setResult(null);
     setSavedCalendarEvent(null);
     setSavedBrainDumpId(null);
@@ -580,9 +617,11 @@ Respond with JSON containing:
   }
 
   const modes = [
-  { id: "type", icon: Type, label: "Type" },
-  { id: "voice", icon: Mic, label: "Voice" },
-  { id: "photo", icon: Camera, label: "Photo" }];
+    { id: "type", icon: Pencil, label: "Text", bg: "bg-green-100", color: "text-green-600" },
+    { id: "voice", icon: Mic, label: "Voice", bg: "bg-purple-100", color: "text-purple-600" },
+    { id: "photo", icon: Camera, label: "Photo", bg: "bg-orange-100", color: "text-orange-600" },
+    { id: "file", icon: Paperclip, label: "File", bg: "bg-blue-100", color: "text-blue-600" },
+  ];
 
 
   return (
@@ -599,16 +638,33 @@ Respond with JSON containing:
         <h1 className="text-2xl font-bold text-foreground mb-1">What's on your mind?</h1>
         <p className="text-sm text-muted-foreground mb-5">Just get your thoughts out...{aiName} will handle the rest!</p>
 
+        <div className="p-4 rounded-3xl bg-card border border-border/30 shadow-sm mb-5">
+          <div className="grid grid-cols-4 gap-2">
+            {modes.map((m) => (
+              <button
+                key={m.id}
+                onClick={() => {
+                  setMode(m.id);
+                  if (m.id === "photo") fileInputRef.current?.click();
+                  if (m.id === "file") fileAttachRef.current?.click();
+                  if (m.id === "type") setTimeout(() => textAreaRef.current?.focus(), 0);
+                }}
+                className="flex flex-col items-center gap-2"
+              >
+                <div className={`w-14 h-14 rounded-full ${m.bg} flex items-center justify-center ${mode === m.id ? "ring-2 ring-primary ring-offset-2 ring-offset-card" : ""}`}>
+                  <m.icon className={`w-6 h-6 ${m.color}`} />
+                </div>
+                <span className={`text-xs font-medium ${mode === m.id ? "text-foreground" : "text-muted-foreground"}`}>{m.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <input ref={fileInputRef} type="file" accept="image/*" capture="environment" onChange={handlePhotoPick} className="hidden" />
+        <input ref={fileAttachRef} type="file" onChange={handleFilePick} className="hidden" />
+
         {mode === "photo" ? (
           <div>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              capture="environment"
-              onChange={handlePhotoPick}
-              className="hidden"
-            />
             {photoUrl ? (
               <div className="relative rounded-3xl overflow-hidden border border-border/30">
                 <img src={photoUrl} alt="capture" className="w-full max-h-64 object-cover" />
@@ -628,8 +684,8 @@ Respond with JSON containing:
                   <div className="w-8 h-8 border-4 border-muted border-t-primary rounded-full animate-spin" />
                 ) : (
                   <>
-                    <div className="w-14 h-14 rounded-2xl bg-muted/50 flex items-center justify-center">
-                      <ImageIcon className="w-7 h-7" />
+                    <div className="w-14 h-14 rounded-2xl bg-orange-100 flex items-center justify-center">
+                      <ImageIcon className="w-7 h-7 text-orange-600" />
                     </div>
                     <p className="text-sm font-medium">Tap to add a photo</p>
                     <p className="text-xs text-muted-foreground/70">Your assistant will describe & organize it</p>
@@ -648,6 +704,53 @@ Respond with JSON containing:
               <DictateButton value={text} onChange={setText} lang={captureSettings.voice_language} className="absolute bottom-0 right-0 w-8 h-8 bg-card border border-border/40 shadow-sm" />
             </div>
           </div>
+        ) : mode === "file" ? (
+          <div>
+            {fileUrl ? (
+              <div className="flex items-center gap-3 p-4 rounded-3xl bg-card border border-border/30">
+                <div className="w-12 h-12 rounded-2xl bg-blue-100 flex items-center justify-center shrink-0">
+                  <Paperclip className="w-6 h-6 text-blue-600" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-foreground truncate">{fileName || "Attached file"}</p>
+                  <p className="text-xs text-muted-foreground truncate">{fileType || "file"}</p>
+                </div>
+                <button
+                  onClick={() => { setFileUrl(""); setFileName(""); setFileType(""); }}
+                  className="w-9 h-9 rounded-full bg-muted flex items-center justify-center shrink-0"
+                >
+                  <X className="w-4 h-4 text-foreground" />
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => fileAttachRef.current?.click()}
+                className="w-full h-48 rounded-3xl border-2 border-dashed border-border/50 flex flex-col items-center justify-center gap-3 text-muted-foreground hover:bg-muted/30 transition-colors"
+              >
+                {uploading ? (
+                  <div className="w-8 h-8 border-4 border-muted border-t-primary rounded-full animate-spin" />
+                ) : (
+                  <>
+                    <div className="w-14 h-14 rounded-2xl bg-blue-100 flex items-center justify-center">
+                      <Paperclip className="w-7 h-7 text-blue-600" />
+                    </div>
+                    <p className="text-sm font-medium">Tap to attach a file</p>
+                    <p className="text-xs text-muted-foreground/70">PDF, doc, image, or anything — your assistant will read it</p>
+                  </>
+                )}
+              </button>
+            )}
+            <div className="relative mt-4">
+              <textarea
+                ref={textAreaRef}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder="Add a note about this file (optional)..."
+                className="w-full h-20 bg-transparent text-foreground text-base placeholder:text-muted-foreground/50 resize-none outline-none leading-relaxed pr-10"
+              />
+              <DictateButton value={text} onChange={setText} lang={captureSettings.voice_language} className="absolute bottom-0 right-0 w-8 h-8 bg-card border border-border/40 shadow-sm" />
+            </div>
+          </div>
         ) : (
           <div className="relative">
             <textarea
@@ -661,34 +764,18 @@ Respond with JSON containing:
             <DictateButton value={text} onChange={setText} lang={captureSettings.voice_language} className="absolute bottom-1 right-0 w-9 h-9 bg-card border border-border/40 shadow-sm" />
           </div>
         )}
-      </div>
-
-      <div className="px-5 pb-6">
-        <div className="flex items-center justify-around py-4 border-t border-border/30 mb-4">
-          {modes.map((m) =>
-          <button
-            key={m.id}
-            onClick={() => {
-              setMode(m.id);
-              if (m.id === "type") {
-                setTimeout(() => textAreaRef.current?.focus(), 0);
-              }
-            }}
-            className={`w-12 h-12 rounded-full flex items-center justify-center transition-colors ${mode === m.id ? "bg-primary/10" : "bg-muted/50"}`}>
-            
-              <m.icon className={`w-5 h-5 ${mode === m.id ? "text-primary" : "text-muted-foreground"}`} />
-            </button>
-          )}
         </div>
+
+        <div className="px-5 pb-6">
         <button
           onClick={handleOrganize}
-          disabled={!text.trim() && !photoUrl}
-          className="w-full h-14 rounded-full bg-primary text-primary-foreground font-semibold flex items-center justify-center gap-2 disabled:opacity-40 shadow-lg shadow-primary/20">
-          
+          disabled={!text.trim() && !photoUrl && !fileUrl}
+          className="w-full h-14 rounded-full bg-primary text-primary-foreground font-semibold flex items-center justify-center gap-2 disabled:opacity-40 shadow-lg shadow-primary/20"
+        >
           <Sparkles className="w-5 h-5" />
           Organize My Thoughts
         </button>
-      </div>
-    </div>);
+        </div>
+        </div>);
 
 }
