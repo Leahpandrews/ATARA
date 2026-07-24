@@ -157,7 +157,7 @@ export default function Register() {
       }
       footer={
         <>
-          <Button asChild className="w-full h-12 font-medium">
+          <Button asChild variant="outline" className="w-full h-12 font-medium border-primary text-primary bg-primary/5 hover:bg-primary/10">
             <Link to="/login">Already have an account? Log in</Link>
           </Button>
           <div className="text-xs mt-4">
