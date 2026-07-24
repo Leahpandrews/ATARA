@@ -172,7 +172,8 @@ export default function Register() {
         </>
       }
     >
-      <h2 className="text-xl font-bold text-foreground mb-6 text-center">Create an account</h2>
+      <h2 className="text-xl font-bold text-foreground text-center">Create your ATARA account</h2>
+      <p className="text-sm text-muted-foreground text-center mb-6">start clearing the noise</p>
 
       {error && (
         <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
