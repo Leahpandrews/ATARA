@@ -617,10 +617,10 @@ Respond with JSON containing:
   }
 
   const modes = [
-    { id: "type", icon: Pencil, label: "Text", bg: "bg-green-100", color: "text-green-600" },
-    { id: "voice", icon: Mic, label: "Voice", bg: "bg-purple-100", color: "text-purple-600" },
-    { id: "photo", icon: Camera, label: "Photo", bg: "bg-orange-100", color: "text-orange-600" },
-    { id: "file", icon: Paperclip, label: "File", bg: "bg-blue-100", color: "text-blue-600" },
+    { id: "type", icon: Pencil, label: "Text", bg: "bg-[#D7895A]/20", color: "text-[#D7895A]" },
+    { id: "voice", icon: Mic, label: "Voice", bg: "bg-[#8A939F]/20", color: "text-[#8A939F]" },
+    { id: "photo", icon: Camera, label: "Photo", bg: "bg-[#747343]/20", color: "text-[#747343]" },
+    { id: "file", icon: Paperclip, label: "File", bg: "bg-[#E4B762]/20", color: "text-[#E4B762]" },
   ];
 
 
@@ -684,8 +684,8 @@ Respond with JSON containing:
                   <div className="w-8 h-8 border-4 border-muted border-t-primary rounded-full animate-spin" />
                 ) : (
                   <>
-                    <div className="w-14 h-14 rounded-2xl bg-orange-100 flex items-center justify-center">
-                      <ImageIcon className="w-7 h-7 text-orange-600" />
+                    <div className="w-14 h-14 rounded-2xl bg-[#747343]/20 flex items-center justify-center">
+                      <ImageIcon className="w-7 h-7 text-[#747343]" />
                     </div>
                     <p className="text-sm font-medium">Tap to add a photo</p>
                     <p className="text-xs text-muted-foreground/70">Your assistant will describe & organize it</p>
@@ -708,8 +708,8 @@ Respond with JSON containing:
           <div>
             {fileUrl ? (
               <div className="flex items-center gap-3 p-4 rounded-3xl bg-card border border-border/30">
-                <div className="w-12 h-12 rounded-2xl bg-blue-100 flex items-center justify-center shrink-0">
-                  <Paperclip className="w-6 h-6 text-blue-600" />
+                <div className="w-12 h-12 rounded-2xl bg-[#E4B762]/20 flex items-center justify-center shrink-0">
+                  <Paperclip className="w-6 h-6 text-[#E4B762]" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-foreground truncate">{fileName || "Attached file"}</p>
@@ -731,8 +731,8 @@ Respond with JSON containing:
                   <div className="w-8 h-8 border-4 border-muted border-t-primary rounded-full animate-spin" />
                 ) : (
                   <>
-                    <div className="w-14 h-14 rounded-2xl bg-blue-100 flex items-center justify-center">
-                      <Paperclip className="w-7 h-7 text-blue-600" />
+                    <div className="w-14 h-14 rounded-2xl bg-[#E4B762]/20 flex items-center justify-center">
+                      <Paperclip className="w-7 h-7 text-[#E4B762]" />
                     </div>
                     <p className="text-sm font-medium">Tap to attach a file</p>
                     <p className="text-xs text-muted-foreground/70">PDF, doc, image, or anything — your assistant will read it</p>
