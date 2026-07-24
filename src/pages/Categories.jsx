@@ -11,6 +11,7 @@ import FolderGraphic from "@/components/FolderGraphic";
 import CreateCategoryModal from "@/components/categories/CreateCategoryModal";
 import { useTrackers } from "@/hooks/useTrackerData";
 import CreateTrackerSheet from "@/components/trackers/CreateTrackerSheet";
+import { STANDARD_TRACKERS } from "@/lib/standardTrackers";
 
 export default function Categories() {
   const { data: categories = [], isSuccess } = useCategories();
@@ -116,12 +117,21 @@ export default function Categories() {
           <h2 className="text-sm font-bold text-foreground">Trackers</h2>
           <button onClick={() => setShowCreateTracker(true)} className="text-xs font-medium text-primary">+ Set up a tracker</button>
         </div>
-        {trackers.length === 0 ? (
-          <p className="text-xs text-muted-foreground">Set up a tracker to log anything over time — it shows up here and in the Track place.</p>
-        ) : (
-          <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2">
+          {STANDARD_TRACKERS.map((t) => (
+            <Link
+              key={t.id}
+              to={`/track?tab=${t.id}`}
+              className="px-3 py-2 rounded-2xl bg-card border border-border/30 text-sm font-medium text-foreground flex items-center gap-1.5 hover:bg-muted/40 transition-colors"
+            >
+              <span>{t.emoji}</span>{t.label}
+            </Link>
+          ))}
+        </div>
+        {trackers.length > 0 && (
+          <div className="flex flex-wrap gap-2 mt-2">
             {trackers.map((t) => (
-              <span key={t.id} className="px-3 py-2 rounded-2xl bg-card border border-border/30 text-sm font-medium text-foreground flex items-center gap-1.5">
+              <span key={t.id} className="px-3 py-2 rounded-2xl bg-muted/30 border border-border/30 text-sm font-medium text-foreground flex items-center gap-1.5">
                 <span>{t.emoji || "📊"}</span>{t.name}
               </span>
             ))}

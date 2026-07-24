@@ -8,7 +8,12 @@ export default function BackButton({ className = "w-6 h-6 text-foreground" }) {
     else navigate("/");
   };
   return (
-    <button onClick={handleBack} aria-label="Back" type="button">
+    <button
+      onClick={handleBack}
+      aria-label="Back"
+      type="button"
+      className="w-10 h-10 -ml-2 flex items-center justify-center shrink-0"
+    >
       <ArrowLeft className={className} />
     </button>
   );

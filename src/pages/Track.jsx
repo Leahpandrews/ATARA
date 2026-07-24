@@ -15,17 +15,15 @@ import ReadingTimeLog from "@/components/trackers/ReadingTimeLog";
 import FitnessTracker from "@/components/trackers/FitnessTracker";
 import CustomTrackerCard from "@/components/trackers/CustomTrackerCard";
 import CreateTrackerSheet from "@/components/trackers/CreateTrackerSheet";
+import { STANDARD_TRACKERS } from "@/lib/standardTrackers";
 
-const tabs = [
-  { id: "mood", label: "Mood" },
-  { id: "symptoms", label: "Symptoms" },
-  { id: "habits", label: "Habits" },
-  { id: "reading", label: "Reading" },
-  { id: "fitness", label: "Fitness" },
-];
+const tabs = STANDARD_TRACKERS;
 
 export default function Track() {
-  const [tab, setTab] = useState("mood");
+  const [tab, setTab] = useState(() => {
+    const t = new URLSearchParams(window.location.search).get("tab");
+    return STANDARD_TRACKERS.some((s) => s.id === t) ? t : "mood";
+  });
   const [showCreateTracker, setShowCreateTracker] = useState(false);
   const { data: dumps = [], isLoading } = useBrainDumps();
   const { data: trackers = [] } = useTrackers();
