@@ -69,9 +69,12 @@ const AuthenticatedApp = () => {
     }
   }
 
+  if (path === '/') {
+    return isAuthenticated ? <Navigate to="/home" replace /> : <Navigate to="/register" replace />;
+  }
+
   return (
     <Routes>
-      <Route path="/" element={<Register />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
