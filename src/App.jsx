@@ -25,6 +25,7 @@ import ComingSoon from './pages/ComingSoon';
 import About from './pages/About';
 import Help from './pages/Help';
 import ProtectedRoute from '@/components/ProtectedRoute';
+import BrandLoading from '@/components/BrandLoading';
 import RouteMeta from '@/components/RouteMeta';
 import SettingsAI from './pages/SettingsAI';
 import SettingsCapture from './pages/SettingsCapture';
@@ -51,11 +52,7 @@ const AuthenticatedApp = () => {
   if (path === '/help') return <Help />;
 
   if (isLoadingPublicSettings || isLoadingAuth) {
-    return (
-      <div className="fixed inset-0 flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-muted border-t-foreground rounded-full animate-spin" />
-      </div>
-    );
+    return <BrandLoading />;
   }
 
   if (authError) {
