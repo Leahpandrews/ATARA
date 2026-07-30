@@ -18,7 +18,7 @@ const brainOptions = [
   { value: "THINK", label: "Think Brain" },
   { value: "DO", label: "Do Brain" },
   { value: "REMEMBER", label: "Remember Brain" },
-  { value: "CONNECT", label: "Connect Brain" },
+  { value: "TRACK", label: "Track Brain" },
 ];
 
 const languageOptions = [
