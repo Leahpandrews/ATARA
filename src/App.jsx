@@ -18,6 +18,7 @@ import Calendar from './pages/Calendar';
 import ThoughtDetail from './pages/ThoughtDetail';
 import CategoryView from './pages/CategoryView';
 import Track from './pages/Track';
+import BrainView from './pages/BrainView';
 import Settings from './pages/Settings';
 import SettingsGeneral from './pages/SettingsGeneral';
 import ComingSoon from './pages/ComingSoon';
@@ -90,6 +91,7 @@ const AuthenticatedApp = () => {
         <Route path="/category/:name" element={<CategoryView />} />
         <Route path="/trackers" element={<Navigate to="/track" replace />} />
         <Route path="/track" element={<Track />} />
+        <Route path="/brain/:type" element={<BrainView />} />
         <Route path="/weekly-review" element={<WeeklyReview />} />
         <Route path="/today-focus" element={<TodayFocusReview />} />
         <Route path="/settings" element={<Settings />} />

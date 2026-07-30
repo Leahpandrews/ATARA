@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Lightbulb, CheckCircle, Heart, Activity } from "lucide-react";
 import { useBrainDumps } from "@/hooks/useBrainData";
 import { Link } from "react-router-dom";
@@ -11,7 +10,6 @@ const brains = [
 ];
 
 export default function FourBrains() {
-  const [expanded, setExpanded] = useState(null);
   const { data: dumps = [] } = useBrainDumps();
 
   const counts = brains.reduce((acc, b) => {
@@ -27,8 +25,13 @@ export default function FourBrains() {
       </div>
       <div className="grid grid-cols-2 gap-3 px-5">
         {brains.map((brain) => {
-          const card = (
-            <>
+          const to = brain.label === "TRACK" ? "/track" : `/brain/${brain.label.toLowerCase()}`;
+          return (
+            <Link
+              key={brain.label}
+              to={to}
+              className="block p-4 rounded-3xl bg-card border border-border/30 shadow-sm cursor-pointer hover:shadow-md transition-all"
+            >
               <div className="flex items-center justify-between mb-3">
                 <div className={`w-10 h-10 rounded-xl ${brain.bg} flex items-center justify-center`}>
                   <brain.icon className={`w-5 h-5 ${brain.color}`} />
@@ -36,32 +39,8 @@ export default function FourBrains() {
                 <span className="text-xs font-medium text-muted-foreground">{counts[brain.label] ?? 0}</span>
               </div>
               <h3 className="font-bold text-sm text-foreground">{brain.label}</h3>
-              {expanded === brain.label ? (
-                <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{brain.desc}</p>
-              ) : (
-                <p className="text-xs text-muted-foreground mt-1 truncate">{brain.desc}</p>
-              )}
-            </>
-          );
-          if (brain.label === "TRACK") {
-            return (
-              <Link
-                key={brain.label}
-                to="/track"
-                className="block p-4 rounded-3xl bg-card border border-border/30 shadow-sm cursor-pointer hover:shadow-md transition-all"
-              >
-                {card}
-              </Link>
-            );
-          }
-          return (
-            <div
-              key={brain.label}
-              onClick={() => setExpanded(expanded === brain.label ? null : brain.label)}
-              className="p-4 rounded-3xl bg-card border border-border/30 shadow-sm cursor-pointer hover:shadow-md transition-all"
-            >
-              {card}
-            </div>
+              <p className="text-xs text-muted-foreground mt-1 truncate">{brain.desc}</p>
+            </Link>
           );
         })}
       </div>
