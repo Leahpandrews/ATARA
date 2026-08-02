@@ -1,13 +1,9 @@
-import { Cloud, HardDrive, Database } from "lucide-react";
+import { HardDrive } from "lucide-react";
 import OnboardingActions from "./OnboardingActions";
 import ConnectButton from "@/components/integrations/ConnectButton";
 import { DRIVE_CONNECTOR_ID } from "@/lib/connectorIds";
 
-const PROVIDERS = [
-  { id: "google_drive", label: "Google Drive", icon: HardDrive },
-  { id: "onedrive", label: "OneDrive", icon: Cloud },
-  { id: "dropbox", label: "Dropbox", icon: Database },
-];
+const PROVIDERS = [{ id: "google_drive", label: "Google Drive", icon: HardDrive }];
 
 export default function StepDrives({ selected, setSelected, onNext, onSkip }) {
   const toggle = (id) =>

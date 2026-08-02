@@ -1,4 +1,4 @@
-import { User, Bot, Folder, FileText, Cloud, Calendar, PartyPopper } from "lucide-react";
+import { User, Bot, Folder, FileText, Cloud, PartyPopper } from "lucide-react";
 import OnboardingActions from "./OnboardingActions";
 
 export default function StepRecap({
@@ -7,18 +7,11 @@ export default function StepRecap({
   folders,
   bio,
   drives,
-  calendars,
   onFinish,
   saving,
 }) {
   const driveLabels = {
     google_drive: "Google Drive",
-    onedrive: "OneDrive",
-    dropbox: "Dropbox",
-  };
-  const calLabels = {
-    google_calendar: "Google Calendar",
-    outlook: "Outlook Calendar",
   };
 
   const rows = [
@@ -45,13 +38,6 @@ export default function StepRecap({
       label: "Drives",
       value: drives.length
         ? drives.map((d) => driveLabels[d] || d).join(", ")
-        : "None connected",
-    },
-    {
-      icon: Calendar,
-      label: "Calendars",
-      value: calendars.length
-        ? calendars.map((c) => calLabels[c] || c).join(", ")
         : "None connected",
     },
   ];

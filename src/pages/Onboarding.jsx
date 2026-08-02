@@ -7,12 +7,11 @@ import StepFolders from "@/components/onboarding/StepFolders";
 import StepBio from "@/components/onboarding/StepBio";
 import StepSuggestions from "@/components/onboarding/StepSuggestions";
 import StepDrives from "@/components/onboarding/StepDrives";
-import StepCalendars from "@/components/onboarding/StepCalendars";
 import StepVoice from "@/components/onboarding/StepVoice";
 import StepRecap from "@/components/onboarding/StepRecap";
 import { DEFAULT_CATEGORIES as DEFAULT_FOLDERS } from "@/lib/defaultCategories";
 
-const TOTAL = 9;
+const TOTAL = 8;
 
 const META = [
   { title: "Welcome!", subtitle: "What should I call you?" },
@@ -20,7 +19,7 @@ const META = [
   {
     title: "Your categories",
     subtitle:
-      "Set up folders for your thoughts — like Family, Work, or Projects. I'll automatically file each thought into the right brain. Add up to 15.",
+      "Set up folders for your thoughts — like Family, Work, or Projects. I'll automatically file each thought into the right place. Add up to 15.",
   },
   {
     title: "Tell me about you",
@@ -31,10 +30,6 @@ const META = [
     subtitle: "Based on what you shared, here's how I'd set things up.",
   },
   { title: "Connect your drives", subtitle: "Bring your files into one place." },
-  {
-    title: "Connect your calendars",
-    subtitle: "So I never let you miss a thing.",
-  },
   {
     title: "Voice & dictation",
     subtitle:
@@ -165,15 +160,6 @@ export default function Onboarding() {
         );
       case 6:
         return (
-          <StepCalendars
-            selected={calendars}
-            setSelected={setCalendars}
-            onNext={next}
-            onSkip={skipToHome}
-          />
-        );
-      case 7:
-        return (
           <StepVoice
             dictationEnabled={dictationEnabled}
             setDictationEnabled={setDictationEnabled}
@@ -183,7 +169,7 @@ export default function Onboarding() {
             onSkip={skipToHome}
           />
         );
-      case 8:
+      case 7:
         return (
           <StepRecap
             userName={userName}
@@ -191,7 +177,6 @@ export default function Onboarding() {
             folders={folders}
             bio={bio}
             drives={drives}
-            calendars={calendars}
             onFinish={finish}
             saving={saving}
           />
