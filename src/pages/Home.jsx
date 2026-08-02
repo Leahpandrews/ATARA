@@ -4,7 +4,6 @@ import BrainDumpCTA from "@/components/dashboard/BrainDumpCTA";
 import TodayFocus from "@/components/dashboard/TodayFocus";
 import WeeklyReviewCard from "@/components/dashboard/WeeklyReviewCard";
 import FourBrains from "@/components/dashboard/FourBrains";
-import RecentDumps from "@/components/dashboard/RecentDumps";
 
 export default function Home() {
   return (
@@ -16,7 +15,6 @@ export default function Home() {
         <TodayFocus />
         <WeeklyReviewCard />
         <FourBrains />
-        <RecentDumps />
       </div>
     </div>
   );
