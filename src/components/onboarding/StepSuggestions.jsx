@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { Loader2, Sparkles } from "lucide-react";
+import { Loader2, Sparkles, Check } from "lucide-react";
 import OnboardingActions from "./OnboardingActions";
 
 export default function StepSuggestions({ bio, folders, onNext, onSkip }) {
   const [loading, setLoading] = useState(true);
   const [suggestions, setSuggestions] = useState([]);
+  const [selected, setSelected] = useState({});
 
   useEffect(() => {
     let active = true;
@@ -47,15 +48,37 @@ export default function StepSuggestions({ bio, folders, onNext, onSkip }) {
         </div>
       ) : suggestions.length ? (
         <ul className="space-y-3">
-          {suggestions.map((s, i) => (
-            <li
-              key={i}
-              className="flex items-start gap-3 p-4 rounded-2xl bg-card border border-border/40"
-            >
-              <Sparkles className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-              <span className="text-sm text-foreground leading-relaxed">{s}</span>
-            </li>
-          ))}
+          {suggestions.map((s, i) => {
+            const isSelected = !!selected[i];
+            return (
+              <li
+                key={i}
+                onClick={() => setSelected((prev) => ({ ...prev, [i]: !prev[i] }))}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setSelected((prev) => ({ ...prev, [i]: !prev[i] }));
+                  }
+                }}
+                className={`flex items-start gap-3 p-4 rounded-2xl bg-card border transition-colors cursor-pointer select-none ${
+                  isSelected
+                    ? "border-primary bg-primary/5"
+                    : "border-border/40 hover:border-border"
+                }`}
+              >
+                {isSelected ? (
+                  <div className="w-5 h-5 shrink-0 mt-0.5 rounded-full bg-primary flex items-center justify-center">
+                    <Check className="w-3.5 h-3.5 text-primary-foreground" />
+                  </div>
+                ) : (
+                  <Sparkles className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+                )}
+                <span className="text-sm text-foreground leading-relaxed">{s}</span>
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <p className="text-sm text-muted-foreground py-8">
