@@ -119,7 +119,7 @@ export default function StepFolders({ folders, setFolders, onNext, onSkip }) {
         </Button>
       </div>
       <p className="text-xs text-muted-foreground mt-3 leading-relaxed">
-        I'll automatically file each thought into the right brain and category —
+        I'll automatically file each thought into the right place and category —
         no need for you to choose.
       </p>
       <div className="flex-1" />
