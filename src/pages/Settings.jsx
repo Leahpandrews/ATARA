@@ -16,7 +16,6 @@ import {
   Download,
   HelpCircle,
   Info,
-  Plug,
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { colorSchemes } from "@/components/settings/themePresets";
@@ -46,12 +45,6 @@ export default function Settings() {
       { label: "Voice & Dictation", icon: Mic, to: "/settings/voice" },
       { label: "AI Preferences", icon: Sparkles, to: "/settings/ai" },
       { label: "Themes", icon: Palette, value: themeLabel, to: "/settings/themes" },
-    ],
-  },
-  {
-    title: "Integrations",
-    items: [
-      { label: "Connected Accounts", icon: Plug, to: "/settings/integrations" },
     ],
   },
   {
