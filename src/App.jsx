@@ -21,7 +21,7 @@ import Track from './pages/Track';
 import BrainView from './pages/BrainView';
 import Settings from './pages/Settings';
 import SettingsGeneral from './pages/SettingsGeneral';
-import ComingSoon from './pages/ComingSoon';
+import Export from './pages/Export';
 import About from './pages/About';
 import Help from './pages/Help';
 import ProtectedRoute from '@/components/ProtectedRoute';
@@ -100,7 +100,7 @@ const AuthenticatedApp = () => {
         <Route path="/settings/ai" element={<SettingsAI />} />
         <Route path="/settings/themes" element={<SettingsThemes />} />
         <Route path="/settings/storage" element={<SettingsStorage />} />
-        <Route path="/settings/export" element={<ComingSoon title="Export" />} />
+        <Route path="/settings/export" element={<Export />} />
         {/* Add your page Route elements here */}
       </Route>
       </Route>
