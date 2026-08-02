@@ -1,11 +1,10 @@
 import Header from "@/components/Header";
 import Greeting from "@/components/dashboard/Greeting";
 import BrainDumpCTA from "@/components/dashboard/BrainDumpCTA";
-import ActiveRemindersCard from "@/components/dashboard/ActiveRemindersCard";
+import TodayFocus from "@/components/dashboard/TodayFocus";
 import WeeklyReviewCard from "@/components/dashboard/WeeklyReviewCard";
 import FourBrains from "@/components/dashboard/FourBrains";
 import RecentDumps from "@/components/dashboard/RecentDumps";
-import TodayFocus from "@/components/dashboard/TodayFocus";
 
 export default function Home() {
   return (
@@ -14,11 +13,10 @@ export default function Home() {
       <div className="space-y-7 py-4">
         <Greeting />
         <BrainDumpCTA />
-        <ActiveRemindersCard />
+        <TodayFocus />
         <WeeklyReviewCard />
         <FourBrains />
         <RecentDumps />
-        <TodayFocus />
       </div>
     </div>
   );
