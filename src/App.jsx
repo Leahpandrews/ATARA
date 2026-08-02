@@ -1,7 +1,7 @@
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
-import { BrowserRouter as Router, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
@@ -42,7 +42,8 @@ import Terms from './pages/Terms';
 
 const AuthenticatedApp = () => {
   const { isAuthenticated, isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
-  const path = window.location.pathname.toLowerCase();
+  const location = useLocation();
+  const path = location.pathname.toLowerCase();
 
   // Public pages render immediately, independent of auth-loading state, so crawlers
   // and Google's OAuth verification see the full content in the initial server HTML.
@@ -59,7 +60,6 @@ const AuthenticatedApp = () => {
     if (authError.type === 'user_not_registered') {
       return <UserNotRegisteredError />;
     } else if (authError.type === 'auth_required') {
-      const path = window.location.pathname.toLowerCase();
       if (path !== '/login' && path !== '/register' && path !== '/') {
         navigateToLogin();
         return null;
