@@ -252,7 +252,7 @@ export default function SettingsCapture() {
         </SettingCard>
 
         {/* Retention */}
-        <SettingCard title="Retention" description="Keep your brain tidy automatically.">
+        <SettingCard title="Retention" description="Clear past thoughts automatically.">
           <div className="space-y-2">
             <p className="text-sm font-semibold text-foreground">Auto-Archive After</p>
             <p className="text-xs text-muted-foreground">Move old, unreviewed captures to archive.</p>
