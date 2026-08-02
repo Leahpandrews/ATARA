@@ -15,10 +15,10 @@ const modeOptions = [
 
 const brainOptions = [
   { value: "auto", label: "Let AI decide" },
-  { value: "THINK", label: "Think Brain" },
-  { value: "DO", label: "Do Brain" },
-  { value: "REMEMBER", label: "Remember Brain" },
-  { value: "TRACK", label: "Track Brain" },
+  { value: "THINK", label: "Think" },
+  { value: "DO", label: "Do" },
+  { value: "REMEMBER", label: "Remember" },
+  { value: "TRACK", label: "Track" },
 ];
 
 const languageOptions = [
@@ -166,8 +166,8 @@ export default function SettingsCapture() {
         {/* AI Processing */}
         <SettingCard title="AI Processing" description="Control how the AI sorts and tags your thoughts.">
           <div className="space-y-2">
-            <p className="text-sm font-semibold text-foreground">Default Brain</p>
-            <p className="text-xs text-muted-foreground">Force captures to a specific brain, or let AI decide.</p>
+            <p className="text-sm font-semibold text-foreground">Default Place</p>
+            <p className="text-xs text-muted-foreground">Force captures to a specific place, or let AI decide.</p>
             <div className="grid grid-cols-1 gap-1.5 pt-1">
               {brainOptions.map((b) => (
                 <button
