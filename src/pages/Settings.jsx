@@ -10,7 +10,6 @@ import {
   Mic,
   Sparkles,
   Palette,
-  Cloud,
   HardDrive,
   Upload,
   Download,
@@ -51,7 +50,6 @@ export default function Settings() {
     title: "Data & Sync",
     items: [
       { label: "Storage", icon: HardDrive, to: "/settings/storage" },
-      { label: "Backup & Restore", icon: Cloud, to: "/settings/backup" },
       { label: "Import", icon: Upload, to: "/settings/import" },
       { label: "Export", icon: Download, to: "/settings/export" },
     ],

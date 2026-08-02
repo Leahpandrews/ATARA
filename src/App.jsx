@@ -100,7 +100,6 @@ const AuthenticatedApp = () => {
         <Route path="/settings/ai" element={<SettingsAI />} />
         <Route path="/settings/themes" element={<SettingsThemes />} />
         <Route path="/settings/storage" element={<SettingsStorage />} />
-        <Route path="/settings/backup" element={<ComingSoon title="Backup & Restore" />} />
         <Route path="/settings/import" element={<ComingSoon title="Import" />} />
         <Route path="/settings/export" element={<ComingSoon title="Export" />} />
         {/* Add your page Route elements here */}
