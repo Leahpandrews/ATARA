@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
-import { Loader2, Check, Sun, Moon, Monitor, Palette, Type } from "lucide-react";
+import { Loader2, Check, Sun, Moon, Monitor, Palette } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import SettingsSubHeader from "@/components/settings/SettingsSubHeader";
 import SettingCard from "@/components/settings/SettingCard";
-import { colorSchemes, fontOptions } from "@/components/settings/themePresets";
+import { colorSchemes } from "@/components/settings/themePresets";
 
 const modeOptions = [
   { value: "light", label: "Light", icon: Sun },
@@ -18,7 +18,7 @@ export default function SettingsThemes() {
   const [saved, setSaved] = useState(false);
   const [mode, setMode] = useState("light");
   const [colorId, setColorId] = useState("sage");
-  const [fontId, setFontId] = useState("atara");
+  const [fontSize, setFontSize] = useState("normal");
 
   useEffect(() => {
     (async () => {
@@ -26,7 +26,7 @@ export default function SettingsThemes() {
         const me = await base44.auth.me();
         setMode(me.theme_mode || "light");
         setColorId(me.theme_color || "sage");
-        setFontId(me.theme_font || "system");
+        setFontSize(me.theme_font_size || "normal");
       } catch (e) {}
       setLoading(false);
     })();
@@ -36,7 +36,6 @@ export default function SettingsThemes() {
   useEffect(() => {
     const root = document.documentElement;
     const scheme = colorSchemes.find((c) => c.id === colorId) || colorSchemes[0];
-    const font = fontOptions.find((f) => f.id === fontId) || fontOptions[0];
 
     let isDark;
     if (mode === "dark") isDark = true;
@@ -48,9 +47,9 @@ export default function SettingsThemes() {
     root.style.setProperty("--primary", vars.primary);
     root.style.setProperty("--accent", vars.accent);
     root.style.setProperty("--ring", vars.ring);
-    root.style.setProperty("--font-heading", font.heading);
-    root.style.setProperty("--font-body", font.body);
-  }, [mode, colorId, fontId]);
+    const sizes = { small: "15px", normal: "16px", large: "18px" };
+    root.style.fontSize = sizes[fontSize] || "16px";
+  }, [mode, colorId, fontSize]);
 
   const handleSave = async () => {
     setSaving(true);
@@ -59,7 +58,7 @@ export default function SettingsThemes() {
       await base44.auth.updateMe({
         theme_mode: mode,
         theme_color: colorId,
-        theme_font: fontId,
+        theme_font_size: fontSize,
       });
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
@@ -131,47 +130,27 @@ export default function SettingsThemes() {
           </div>
         </SettingCard>
 
-        {/* Font Style */}
-        <SettingCard title="Font Style" description="Change the vibe of your text.">
-          <div className="space-y-2">
-            {fontOptions.map((f) => (
+        {/* Font Size */}
+        <SettingCard title="Font Size" description="Adjust text size for readability.">
+          <div className="grid grid-cols-3 gap-2">
+            {[
+              { value: "small", label: "Small" },
+              { value: "normal", label: "Normal" },
+              { value: "large", label: "Large" },
+            ].map((s) => (
               <button
-                key={f.id}
+                key={s.value}
                 type="button"
-                onClick={() => setFontId(f.id)}
-                className={`w-full flex items-center justify-between p-3 rounded-2xl border transition-all text-left ${
-                  fontId === f.id
-                    ? "border-primary bg-primary/5 ring-1 ring-primary"
-                    : "border-border/40 bg-card hover:bg-muted/30"
+                onClick={() => setFontSize(s.value)}
+                className={`py-3 rounded-2xl text-sm font-medium transition-all ${
+                  fontSize === s.value
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted/50 text-muted-foreground hover:bg-muted"
                 }`}
               >
-                <div>
-                  <p className="text-sm font-semibold text-foreground" style={{ fontFamily: f.heading }}>
-                    {f.name}
-                  </p>
-                  <p className="text-xs text-muted-foreground" style={{ fontFamily: f.body }}>
-                    {f.sample}
-                  </p>
-                </div>
-                {fontId === f.id && <Check className="w-4 h-4 text-primary shrink-0" />}
+                {s.label}
               </button>
             ))}
-          </div>
-        </SettingCard>
-
-        {/* Preview */}
-        <SettingCard title="Preview" description="See how your choices look.">
-          <div className="space-y-3">
-            <div className="p-4 rounded-2xl bg-muted/30">
-              <p className="text-xs text-muted-foreground mb-1">Sample Card</p>
-              <p className="text-base font-bold text-foreground">Your organized thoughts</p>
-              <p className="text-sm text-muted-foreground mt-1">Here's what your brain looks like today.</p>
-            </div>
-            <div className="flex gap-2">
-              <Button size="sm">Primary Button</Button>
-              <Button size="sm" variant="outline">Outline</Button>
-              <Button size="sm" variant="ghost">Ghost</Button>
-            </div>
           </div>
         </SettingCard>
 

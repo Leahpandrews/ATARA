@@ -37,18 +37,23 @@ export function useTheme() {
       let mode = "light";
       let colorId = "sage";
       let fontId = "atara";
+      let fontSize = "normal";
 
       try {
         const me = await base44.auth.me();
         mode = me.theme_mode || "light";
         colorId = me.theme_color || "sage";
         fontId = me.theme_font || "atara";
+        fontSize = me.theme_font_size || "normal";
       } catch (e) {}
 
       const scheme = getColorScheme(colorId);
       const font = getFontOption(fontId);
 
       applyFont(font);
+
+      const sizes = { small: "15px", normal: "16px", large: "18px" };
+      document.documentElement.style.fontSize = sizes[fontSize] || "16px";
 
       const apply = () => {
         const isDark = applyMode(mode);
