@@ -11,7 +11,6 @@ import {
   Sparkles,
   Palette,
   HardDrive,
-  Upload,
   Download,
   HelpCircle,
   Info,
@@ -50,7 +49,6 @@ export default function Settings() {
     title: "Data & Sync",
     items: [
       { label: "Storage", icon: HardDrive, to: "/settings/storage" },
-      { label: "Import", icon: Upload, to: "/settings/import" },
       { label: "Export", icon: Download, to: "/settings/export" },
     ],
   },
