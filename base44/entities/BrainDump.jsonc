@@ -60,12 +60,35 @@
       "description": "Lifecycle state of the capture pipeline for this thought.",
       "enum": [
         "draft",
+        "uploading",
         "processing",
         "needs_review",
         "confirmed",
-        "failed"
+        "failed",
+        "archived"
       ],
       "default": "confirmed"
+    },
+    "original_content": {
+      "type": "string",
+      "description": "Raw typed text or original input, preserved verbatim \u2014 never overwritten by the AI-cleaned version in `content`."
+    },
+    "original_audio_url": {
+      "type": "string",
+      "description": "Original audio recording for voice captures."
+    },
+    "transcript": {
+      "type": "string",
+      "description": "Transcribed text from the original audio recording."
+    },
+    "failure_reason": {
+      "type": "string",
+      "description": "Why processing failed, so recovery is understandable."
+    },
+    "last_saved_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the draft or in-progress capture was last saved."
     }
   },
   "required": [],

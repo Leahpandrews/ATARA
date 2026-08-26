@@ -12,6 +12,7 @@ import {
   Palette,
   HardDrive,
   Download,
+  Inbox,
   HelpCircle,
   Info,
 } from "lucide-react";
@@ -50,6 +51,7 @@ export default function Settings() {
     items: [
       { label: "Storage", icon: HardDrive, to: "/settings/storage" },
       { label: "Export", icon: Download, to: "/settings/export" },
+      { label: "Drafts & Review", icon: Inbox, to: "/drafts" },
     ],
   },
   {

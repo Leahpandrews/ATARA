@@ -148,6 +148,9 @@ export async function runCapturePipeline(base44, input) {
       external_source_id: externalSourceId,
       processing_status: "failed",
       photo_url: photoUrl || "",
+      original_content: text || "",
+      failure_reason: (err && err.message) || "AI interpretation failed",
+      last_saved_at: new Date().toISOString(),
     });
     return { brainDump: failed, organized: null, calendarEvent: null, failed: true };
   }
@@ -165,6 +168,8 @@ export async function runCapturePipeline(base44, input) {
     capture_source: captureSource,
     external_source_id: externalSourceId,
     processing_status: status,
+    original_content: text || "",
+    last_saved_at: new Date().toISOString(),
   });
 
   let calendarEvent = null;

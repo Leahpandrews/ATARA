@@ -22,6 +22,7 @@ import BrainView from './pages/BrainView';
 import Settings from './pages/Settings';
 import SettingsGeneral from './pages/SettingsGeneral';
 import Export from './pages/Export';
+import DraftsReview from './pages/DraftsReview';
 import About from './pages/About';
 import Help from './pages/Help';
 import ProtectedRoute from '@/components/ProtectedRoute';
@@ -101,6 +102,7 @@ const AuthenticatedApp = () => {
         <Route path="/settings/themes" element={<SettingsThemes />} />
         <Route path="/settings/storage" element={<SettingsStorage />} />
         <Route path="/settings/export" element={<Export />} />
+        <Route path="/drafts" element={<DraftsReview />} />
         {/* Add your page Route elements here */}
       </Route>
       </Route>

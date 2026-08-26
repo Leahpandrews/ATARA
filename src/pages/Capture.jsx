@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import BackButton from "@/components/BackButton";
 import { ArrowLeft, Pencil, Mic, Camera, Paperclip, MoreHorizontal, Sparkles, CheckCircle, Tag, X, Image as ImageIcon, Check, Plus, HelpCircle } from "lucide-react";
 import { MosaicImg } from "@/components/brand/BrandLogos";
@@ -60,6 +60,7 @@ const modeToCaptureSource = {
 
 export default function Capture() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [text, setText] = useState("");
   const [mode, setMode] = useState("type");
   const [status, setStatus] = useState("idle"); // idle | processing | done
@@ -75,6 +76,8 @@ export default function Capture() {
   const [savedBrainDumpId, setSavedBrainDumpId] = useState(null);
   const [addedActions, setAddedActions] = useState(new Set());
   const [clarifyAnswer, setClarifyAnswer] = useState("");
+  const [draftBrainDumpId, setDraftBrainDumpId] = useState(null);
+  const draftSavedRef = useRef(false);
   const [aiName, setAiName] = useState("your AI assistant");
   const [captureSettings, setCaptureSettings] = useState({
     drive_photo_storage: false,
@@ -119,7 +122,12 @@ export default function Capture() {
         setAiName(me.ai_name || "your AI assistant");
         setCaptureSettings(s);
         if (s.default_mode) setMode(s.default_mode);
-        if (s.draft_autosave) {
+        const navState = location.state;
+        if (navState && navState.draftText != null) {
+          setText(navState.draftText);
+          if (navState.draftId) setDraftBrainDumpId(navState.draftId);
+          if (navState.photoUrl) setPhotoUrl(navState.photoUrl);
+        } else if (s.draft_autosave) {
           const draft = localStorage.getItem("capture_draft");
           if (draft) setText(draft);
         }
@@ -183,6 +191,72 @@ export default function Capture() {
       setUploading(false);
       if (fileAttachRef.current) fileAttachRef.current.value = "";
     }
+  };
+
+  const persistNeedsReview = async (organized, inputText) => {
+    const payload = {
+      title: organized.title,
+      content: organized.content || inputText,
+      brain_type: organized.brain_type,
+      category: organized.category || "",
+      tags: (organized.tags || []).join(", "),
+      actions: (organized.actions || []).join("|||"),
+      ai_summary: organized.summary,
+      photo_url: photoUrl || "",
+      capture_source: modeToCaptureSource[mode] || "web_text",
+      processing_status: "needs_review",
+      original_content: inputText || text,
+      last_saved_at: new Date().toISOString(),
+    };
+    try {
+      if (draftBrainDumpId) {
+        await base44.entities.BrainDump.update(draftBrainDumpId, payload);
+        return draftBrainDumpId;
+      }
+      const bd = await base44.entities.BrainDump.create(payload);
+      if (bd?.id) setDraftBrainDumpId(bd.id);
+      return bd?.id || null;
+    } catch (e) {
+      return null;
+    }
+  };
+
+  const goBack = () => {
+    if (window.history.state && window.history.state.idx > 0) navigate(-1);
+    else navigate("/home");
+  };
+
+  const saveDraftAndBack = async () => {
+    const hasContent = text.trim() || photoUrl || fileUrl;
+    if (!hasContent) {
+      goBack();
+      return;
+    }
+    if (draftSavedRef.current) {
+      goBack();
+      return;
+    }
+    draftSavedRef.current = true;
+    try {
+      const payload = {
+        title: text.slice(0, 50) || (photoUrl ? "Photo draft" : fileUrl ? "File draft" : "Untitled draft"),
+        content: text,
+        brain_type: "THINK",
+        capture_source: modeToCaptureSource[mode] || "web_text",
+        processing_status: "draft",
+        original_content: text,
+        photo_url: photoUrl || "",
+        last_saved_at: new Date().toISOString(),
+      };
+      if (draftBrainDumpId) {
+        await base44.entities.BrainDump.update(draftBrainDumpId, payload);
+      } else {
+        const bd = await base44.entities.BrainDump.create(payload);
+        if (bd?.id) setDraftBrainDumpId(bd.id);
+      }
+      localStorage.removeItem("capture_draft");
+    } catch (e) {}
+    goBack();
   };
 
   const handleOrganize = async (overrideText) => {
@@ -272,6 +346,7 @@ Respond with JSON containing:
     } else if (captureSettings.skip_review) {
       await confirmAndSave(organized, inputText);
     } else {
+      await persistNeedsReview(organized, inputText);
       setStatus("review");
     }
   };
@@ -283,7 +358,7 @@ Respond with JSON containing:
     setSaving(true);
     let brainDump = null;
     try {
-      brainDump = await base44.entities.BrainDump.create({
+      const basePayload = {
         title: r.title,
         content: r.content || contentFallback || text,
         brain_type: r.brain_type,
@@ -293,8 +368,15 @@ Respond with JSON containing:
         ai_summary: r.summary,
         photo_url: photoUrl || "",
         capture_source: modeToCaptureSource[mode] || "web_text",
-        processing_status: "confirmed"
-      });
+        original_content: contentFallback || text,
+        last_saved_at: new Date().toISOString(),
+      };
+      if (draftBrainDumpId) {
+        await base44.entities.BrainDump.update(draftBrainDumpId, { ...basePayload, processing_status: "confirmed" });
+        brainDump = { id: draftBrainDumpId };
+      } else {
+        brainDump = await base44.entities.BrainDump.create({ ...basePayload, processing_status: "confirmed" });
+      }
       if (brainDump?.id) setSavedBrainDumpId(brainDump.id);
 
       if (r.is_task && captureSettings.reminder_enabled && brainDump?.id) {
@@ -366,6 +448,8 @@ Respond with JSON containing:
     setSavedBrainDumpId(null);
     setAddedActions(new Set());
     setClarifyAnswer("");
+    setDraftBrainDumpId(null);
+    draftSavedRef.current = false;
     setStatus("idle");
   };
 
@@ -645,7 +729,9 @@ Respond with JSON containing:
   return (
     <div className="min-h-screen flex flex-col">
       <div className="flex items-center justify-between px-5 h-14">
-        <BackButton />
+        <button onClick={saveDraftAndBack} aria-label="Back" type="button" className="w-10 h-10 -ml-2 flex items-center justify-center shrink-0">
+          <ArrowLeft className="w-6 h-6 text-foreground" />
+        </button>
         <h2 className="font-semibold text-foreground">Capture thoughts, Carry less</h2>
         <button>
           <MoreHorizontal className="w-6 h-6 text-foreground" />
