@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import BackButton from "@/components/BackButton";
 import { ArrowLeft, Pencil, Mic, Camera, Paperclip, MoreHorizontal, Sparkles, CheckCircle, Tag, X, Image as ImageIcon, Check, Plus, HelpCircle } from "lucide-react";
 import { MosaicImg } from "@/components/brand/BrandLogos";
@@ -52,6 +52,7 @@ const brainConfig = {
 };
 
 export default function Capture() {
+  const navigate = useNavigate();
   const [text, setText] = useState("");
   const [mode, setMode] = useState("type");
   const [status, setStatus] = useState("idle"); // idle | processing | done
@@ -268,12 +269,14 @@ Respond with JSON containing:
     }
   };
 
-  const confirmAndSave = async (finalResult, contentFallback) => {
+  const confirmAndSave = async (finalResult, contentFallback, options = {}) => {
+    const { askAfter = false } = options;
     const r = finalResult || result;
     if (!r) return;
     setSaving(true);
+    let brainDump = null;
     try {
-      const brainDump = await base44.entities.BrainDump.create({
+      brainDump = await base44.entities.BrainDump.create({
         title: r.title,
         content: r.content || contentFallback || text,
         brain_type: r.brain_type,
@@ -330,6 +333,11 @@ Respond with JSON containing:
       }
     }
     setSaving(false);
+    if (askAfter && brainDump?.id) {
+      localStorage.removeItem("capture_draft");
+      navigate(`/thought/${brainDump.id}?ask=1`);
+      return;
+    }
     if (r.is_calendar_event && createdCalEvent) {
       setStatus("calendar_confirm");
     } else {
@@ -451,6 +459,7 @@ Respond with JSON containing:
             saving={saving}
             onConfirm={() => confirmAndSave(result)}
             onSaveChanges={(r) => confirmAndSave(r)}
+            onAsk={() => confirmAndSave(result, undefined, { askAfter: true })}
           />
         </div>
       </div>

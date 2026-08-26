@@ -23,6 +23,10 @@
     "ai_summary": {
       "type": "string"
     },
+    "ai_qa": {
+      "type": "string",
+      "description": "JSON string of Ask ATARA conversations: [{q, a, created_date, flags}]"
+    },
     "photo_url": {
       "type": "string"
     },

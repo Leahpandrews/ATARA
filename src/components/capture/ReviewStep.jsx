@@ -22,7 +22,7 @@ const brainConfig = {
 };
 const BRAINS = ["THINK", "DO", "REMEMBER", "TRACK"];
 
-export default function ReviewStep({ result, categories = [], saving, onConfirm, onSaveChanges }) {
+export default function ReviewStep({ result, categories = [], saving, onConfirm, onSaveChanges, onAsk }) {
   const [editing, setEditing] = useState(false);
   const [brain, setBrain] = useState(result.brain_type);
   const [category, setCategory] = useState(result.category || "");
@@ -111,6 +111,15 @@ export default function ReviewStep({ result, categories = [], saving, onConfirm,
                 Change it
               </button>
             </div>
+
+            <button
+              onClick={onAsk}
+              disabled={saving}
+              className="w-full flex items-center justify-center gap-2 py-2 mt-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors disabled:opacity-50"
+            >
+              <Sparkles className="w-4 h-4" />
+              Ask about this
+            </button>
 
             <div className="mt-6 flex items-center gap-2 px-4 py-3 rounded-2xl bg-muted/30">
               <input

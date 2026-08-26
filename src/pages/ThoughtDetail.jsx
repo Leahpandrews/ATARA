@@ -1,18 +1,46 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
-import { ArrowLeft, Pencil, Save, Trash2, Sparkles, Tag, CheckCircle, X, Share2 } from "lucide-react";
+import {
+  ArrowLeft, Pencil, Save, Trash2, Sparkles, Tag, CheckCircle, X, Share2,
+} from "lucide-react";
 import { useCategories } from "@/hooks/useBrainData";
 import { getBrainMeta } from "@/components/dashboard/brainMeta";
 import AssistantEdit from "@/components/thoughts/AssistantEdit";
 import ShareSheet from "@/components/thoughts/ShareSheet";
 import Attachments from "@/components/thoughts/Attachments";
 import DictateButton from "@/components/DictateButton";
+import AskAtara from "@/components/thoughts/AskAtara";
+
+const fmtCreated = (iso) => {
+  if (!iso) return "";
+  try {
+    const d = new Date(iso);
+    if (isNaN(d)) return "";
+    return d.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  } catch {
+    return "";
+  }
+};
+
+function SectionLabel({ icon: Icon, children }) {
+  return (
+    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5 mb-2.5">
+      <Icon className="w-3.5 h-3.5" /> {children}
+    </p>
+  );
+}
 
 export default function ThoughtDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const autoAsk = searchParams.get("ask") === "1";
   const queryClient = useQueryClient();
   const { data: categories = [] } = useCategories();
 
@@ -179,144 +207,175 @@ export default function ThoughtDetail() {
 
       <div className="flex-1 px-5 pb-28">
         {editMode ? (
-          <div className="relative mb-2">
-            <input
-              value={form.title}
-              onChange={(e) => setForm({ ...form, title: e.target.value })}
-              className="w-full text-2xl font-bold bg-transparent outline-none text-foreground pr-10"
-            />
-            <DictateButton value={form.title} onChange={(v) => setForm({ ...form, title: v })} className="absolute top-0 right-0 w-8 h-8" />
-          </div>
-        ) : (
-          <h1 className="text-2xl font-bold text-foreground mb-2 leading-tight">
-            {thought.title || "Untitled"}
-          </h1>
-        )}
-
-        <div className="flex flex-wrap gap-2 mb-4">
-          <span className={`px-3 py-1.5 rounded-full text-xs font-bold ${meta.bg} ${meta.color} flex items-center gap-1.5`}>
-            <BrainIconCmp className="w-3.5 h-3.5" /> {meta.label}
-          </span>
-          {editMode ? (
-            <select
-              value={form.category}
-              onChange={(e) => setForm({ ...form, category: e.target.value })}
-              className="px-3 py-1.5 rounded-full text-xs font-bold bg-muted text-foreground border border-border/40 outline-none"
-            >
-              <option value="">No category</option>
-              {(categories || []).map((c) => (
-                <option key={c.id || c.name} value={c.name}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          ) : (
-            thought.category && (
-              <span className="px-3 py-1.5 rounded-full text-xs font-bold bg-muted text-foreground">
-                {thought.category}
-              </span>
-            )
-          )}
-        </div>
-
-        {editMode ? (
-          <div className="mb-4">
-            {thought.photo_url && (
-              <img src={thought.photo_url} alt={thought.title} className="w-full max-h-60 object-cover rounded-2xl mb-3" />
-            )}
-            <div className="relative">
-              <textarea
-                value={form.content}
-                onChange={(e) => setForm({ ...form, content: e.target.value })}
-                placeholder="Edit your thought..."
-                className="w-full max-h-[45vh] overflow-y-auto p-4 rounded-3xl bg-card border border-border/30 text-foreground text-base leading-relaxed resize-none outline-none focus:ring-1 focus:ring-primary pr-12"
-              />
-              <DictateButton value={form.content} onChange={(v) => setForm({ ...form, content: v })} className="absolute top-2 right-2 w-9 h-9 bg-background/80 border border-border/40 shadow-sm" />
-            </div>
-          </div>
-        ) : (
           <>
-            <div className="max-h-[45vh] overflow-y-auto p-4 rounded-3xl bg-card border border-border/30 mb-4">
+            <div className="relative mb-2">
+              <input
+                value={form.title}
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
+                className="w-full text-2xl font-bold bg-transparent outline-none text-foreground pr-10"
+              />
+              <DictateButton value={form.title} onChange={(v) => setForm({ ...form, title: v })} className="absolute top-0 right-0 w-8 h-8" />
+            </div>
+
+            <div className="flex flex-wrap gap-2 mb-4">
+              <select
+                value={form.brain_type}
+                onChange={(e) => setForm({ ...form, brain_type: e.target.value })}
+                className="px-3 py-1.5 rounded-full text-xs font-bold bg-muted text-foreground border border-border/40 outline-none"
+              >
+                {["THINK", "DO", "REMEMBER", "TRACK"].map((b) => (
+                  <option key={b} value={b}>{b}</option>
+                ))}
+              </select>
+              <select
+                value={form.category}
+                onChange={(e) => setForm({ ...form, category: e.target.value })}
+                className="px-3 py-1.5 rounded-full text-xs font-bold bg-muted text-foreground border border-border/40 outline-none"
+              >
+                <option value="">No category</option>
+                {(categories || []).map((c) => (
+                  <option key={c.id || c.name} value={c.name}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="mb-4">
               {thought.photo_url && (
                 <img src={thought.photo_url} alt={thought.title} className="w-full max-h-60 object-cover rounded-2xl mb-3" />
               )}
-              <p className="whitespace-pre-wrap text-foreground text-base leading-relaxed">{thought.content || "No content."}</p>
+              <div className="relative">
+                <textarea
+                  value={form.content}
+                  onChange={(e) => setForm({ ...form, content: e.target.value })}
+                  placeholder="Edit your thought..."
+                  className="w-full max-h-[45vh] overflow-y-auto p-4 rounded-3xl bg-card border border-border/30 text-foreground text-base leading-relaxed resize-none outline-none focus:ring-1 focus:ring-primary pr-12"
+                />
+                <DictateButton value={form.content} onChange={(v) => setForm({ ...form, content: v })} className="absolute top-2 right-2 w-9 h-9 bg-background/80 border border-border/40 shadow-sm" />
+              </div>
             </div>
-            <Attachments brainDumpId={thought.id} />
-          </>
-        )}
 
-        {editMode ? (
-          <div className="mb-4">
-            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5 mb-2">
-              <Tag className="w-3.5 h-3.5" /> Tags (comma separated)
-            </label>
-            <input
-              value={form.tags}
-              onChange={(e) => setForm({ ...form, tags: e.target.value })}
-              className="w-full h-10 rounded-2xl bg-card border border-border/30 px-4 text-sm outline-none focus:ring-1 focus:ring-primary"
-            />
-          </div>
-        ) : (
-          tagsList.length > 0 && (
-            <div className="flex flex-wrap gap-2 mb-4">
-              {tagsList.map((tag) => (
-                <span
-                  key={tag}
-                  className="px-3 py-1.5 bg-muted/50 rounded-full text-xs font-medium text-muted-foreground"
-                >
-                  #{tag}
-                </span>
-              ))}
-            </div>
-          )
-        )}
-
-        {thought.ai_summary && !editMode && (
-          <div className="mb-4 p-4 rounded-3xl bg-primary/5 border border-primary/20">
-            <p className="text-xs font-semibold text-primary uppercase tracking-wide flex items-center gap-1.5 mb-1.5">
-              <Sparkles className="w-3.5 h-3.5" /> AI Summary
-            </p>
-            <p className="text-sm text-foreground leading-relaxed">{thought.ai_summary}</p>
-          </div>
-        )}
-
-        <div className="mb-4">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5 mb-2">
-            <Sparkles className="w-3.5 h-3.5" /> Suggested Actions
-          </p>
-          {editMode ? (
-            <div className="relative">
-              <textarea
-                value={form.actions}
-                onChange={(e) => setForm({ ...form, actions: e.target.value })}
-                placeholder="One action per line"
-                className="w-full max-h-32 overflow-y-auto p-3 rounded-2xl bg-card border border-border/30 text-sm outline-none focus:ring-1 focus:ring-primary resize-none pr-10"
+            <div className="mb-4">
+              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5 mb-2">
+                <Tag className="w-3.5 h-3.5" /> Tags (comma separated)
+              </label>
+              <input
+                value={form.tags}
+                onChange={(e) => setForm({ ...form, tags: e.target.value })}
+                className="w-full h-10 rounded-2xl bg-card border border-border/30 px-4 text-sm outline-none focus:ring-1 focus:ring-primary"
               />
-              <DictateButton value={form.actions} onChange={(v) => setForm({ ...form, actions: v })} className="absolute top-2 right-2 w-8 h-8 bg-background/80 border border-border/40 shadow-sm" />
             </div>
-          ) : actionsList.length > 0 ? (
-            <div className="space-y-2">
-              {actionsList.map((a, i) => (
-                <div key={i} className="flex items-center gap-3 p-3 rounded-2xl bg-muted/30">
-                  <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                    <CheckCircle className="w-4 h-4 text-primary" />
-                  </div>
-                  <span className="text-sm text-foreground">{a}</span>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground">No actions yet.</p>
-          )}
-        </div>
 
-        {editMode && form && (
-          <AssistantEdit
-            thought={form}
-            categories={categories}
-            onApplied={(updated) => setForm({ ...form, ...updated })}
-          />
+            <div className="mb-4">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5 mb-2">
+                <Sparkles className="w-3.5 h-3.5" /> Suggested Actions
+              </p>
+              <div className="relative">
+                <textarea
+                  value={form.actions}
+                  onChange={(e) => setForm({ ...form, actions: e.target.value })}
+                  placeholder="One action per line"
+                  className="w-full max-h-32 overflow-y-auto p-3 rounded-2xl bg-card border border-border/30 text-sm outline-none focus:ring-1 focus:ring-primary resize-none pr-10"
+                />
+                <DictateButton value={form.actions} onChange={(v) => setForm({ ...form, actions: v })} className="absolute top-2 right-2 w-8 h-8 bg-background/80 border border-border/40 shadow-sm" />
+              </div>
+            </div>
+
+            <AssistantEdit
+              thought={form}
+              categories={categories}
+              onApplied={(updated) => setForm({ ...form, ...updated })}
+            />
+          </>
+        ) : (
+          <>
+            {/* Your Capture — the original words, photo or document */}
+            <section className="mb-6">
+              <SectionLabel icon={Pencil}>Your Capture</SectionLabel>
+              <div className="max-h-[45vh] overflow-y-auto p-4 rounded-3xl bg-card border border-border/30">
+                {thought.photo_url && (
+                  <img src={thought.photo_url} alt={thought.title} className="w-full max-h-60 object-cover rounded-2xl mb-3" />
+                )}
+                <p className="whitespace-pre-wrap text-foreground text-base leading-relaxed">{thought.content || "No content."}</p>
+              </div>
+              <div className="mt-3">
+                <Attachments brainDumpId={thought.id} />
+              </div>
+            </section>
+
+            {/* ATARA Understood — title, place, category, dates, actions */}
+            <section className="mb-6">
+              <SectionLabel icon={Sparkles}>ATARA Understood</SectionLabel>
+              <h1 className="text-2xl font-bold text-foreground mb-3 leading-tight">
+                {thought.title || "Untitled"}
+              </h1>
+
+              <div className="flex flex-wrap gap-2 mb-3">
+                <span className={`px-3 py-1.5 rounded-full text-xs font-bold ${meta.bg} ${meta.color} flex items-center gap-1.5`}>
+                  <BrainIconCmp className="w-3.5 h-3.5" /> {meta.label}
+                </span>
+                {thought.category && (
+                  <span className="px-3 py-1.5 rounded-full text-xs font-bold bg-muted text-foreground">
+                    {thought.category}
+                  </span>
+                )}
+                {thought.created_date && (
+                  <span className="px-3 py-1.5 rounded-full text-xs font-medium bg-muted/40 text-muted-foreground">
+                    {fmtCreated(thought.created_date)}
+                  </span>
+                )}
+              </div>
+
+              {tagsList.length > 0 && (
+                <div className="flex flex-wrap gap-2 mb-3">
+                  {tagsList.map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-3 py-1.5 bg-muted/50 rounded-full text-xs font-medium text-muted-foreground"
+                    >
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {thought.ai_summary && (
+                <div className="mb-3 p-4 rounded-3xl bg-primary/5 border border-primary/20">
+                  <p className="text-sm text-foreground leading-relaxed">{thought.ai_summary}</p>
+                </div>
+              )}
+
+              <div>
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5 mb-2">
+                  <CheckCircle className="w-3.5 h-3.5" /> Suggested Actions
+                </p>
+                {actionsList.length > 0 ? (
+                  <div className="space-y-2">
+                    {actionsList.map((a, i) => (
+                      <div key={i} className="flex items-center gap-3 p-3 rounded-2xl bg-muted/30">
+                        <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                          <CheckCircle className="w-4 h-4 text-primary" />
+                        </div>
+                        <span className="text-sm text-foreground">{a}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">No actions yet.</p>
+                )}
+              </div>
+            </section>
+
+            {/* Ask ATARA — subsequent questions and generated answers */}
+            <section className="mb-6 p-4 rounded-3xl bg-card border border-border/30">
+              <AskAtara
+                thought={thought}
+                autoOpen={autoAsk}
+                onUpdate={(u) => setThought(u)}
+              />
+            </section>
+          </>
         )}
       </div>
 
