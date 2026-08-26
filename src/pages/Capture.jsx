@@ -51,6 +51,13 @@ const brainConfig = {
   TRACK: { color: "text-[#E4B762]", bg: "bg-[#E4B762]/20", label: "Track Brain" }
 };
 
+const modeToCaptureSource = {
+  type: "web_text",
+  voice: "web_voice",
+  photo: "photo_upload",
+  file: "file_upload",
+};
+
 export default function Capture() {
   const navigate = useNavigate();
   const [text, setText] = useState("");
@@ -284,7 +291,9 @@ Respond with JSON containing:
         tags: (r.tags || []).join(", "),
         actions: (r.actions || []).join("|||"),
         ai_summary: r.summary,
-        photo_url: photoUrl || ""
+        photo_url: photoUrl || "",
+        capture_source: modeToCaptureSource[mode] || "web_text",
+        processing_status: "confirmed"
       });
       if (brainDump?.id) setSavedBrainDumpId(brainDump.id);
 

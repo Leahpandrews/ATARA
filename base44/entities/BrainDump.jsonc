@@ -32,6 +32,40 @@
     },
     "created_date": {
       "type": "string"
+    },
+    "capture_source": {
+      "type": "string",
+      "description": "Where this thought entered ATARA \u2014 used to trace provenance and route future integrations.",
+      "enum": [
+        "web_text",
+        "web_voice",
+        "photo_upload",
+        "file_upload",
+        "ios_siri",
+        "ios_action_button",
+        "android_widget",
+        "share_sheet",
+        "plaud_import",
+        "notion_import",
+        "email_forward"
+      ],
+      "default": "web_text"
+    },
+    "external_source_id": {
+      "type": "string",
+      "description": "Unique id from the originating system (e.g. email message id, Plaud recording id, Notion page id). Used to dedupe imports so the same content is never saved twice."
+    },
+    "processing_status": {
+      "type": "string",
+      "description": "Lifecycle state of the capture pipeline for this thought.",
+      "enum": [
+        "draft",
+        "processing",
+        "needs_review",
+        "confirmed",
+        "failed"
+      ],
+      "default": "confirmed"
     }
   },
   "required": [],
