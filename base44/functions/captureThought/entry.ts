@@ -10,7 +10,8 @@ import { runCapturePipeline, CAPTURE_SOURCES } from "../../shared/capturePipelin
 //   text?, photo_url?, file_url?, file_name?, file_type?,
 //   capture_source?, external_source_id?, confirm?,
 //   auto_calendar?, reminder_enabled?, tag_count?, default_brain?,
-//   default_category?, categories?
+//   default_category?, categories?,
+//   device_platform?, source_context?, requested_action?, timestamp?
 // Returns: { brainDump, organized, calendarEvent, deduped, failed }
 export default async function (req) {
   try {
@@ -34,6 +35,10 @@ export default async function (req) {
       default_brain: defaultBrain,
       default_category: defaultCategory,
       categories = [],
+      device_platform: devicePlatform,
+      source_context: sourceContext,
+      requested_action: requestedAction,
+      timestamp,
     } = body;
 
     if (!text && !photoUrl && !fileUrl) {
@@ -58,6 +63,10 @@ export default async function (req) {
       defaultBrain,
       defaultCategory,
       categories,
+      devicePlatform,
+      sourceContext,
+      requestedAction,
+      timestamp,
     });
 
     return Response.json(result);

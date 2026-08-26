@@ -37,17 +37,27 @@
       "type": "string",
       "description": "Where this thought entered ATARA \u2014 used to trace provenance and route future integrations.",
       "enum": [
+        "atara_app",
         "web_text",
         "web_voice",
         "photo_upload",
         "file_upload",
         "ios_siri",
+        "ios_shortcut",
         "ios_action_button",
-        "android_widget",
+        "ios_lock_screen",
+        "ios_control_center",
+        "ios_widget",
         "share_sheet",
+        "android_assistant",
+        "android_app_action",
+        "android_quick_settings",
+        "android_widget",
+        "android_shortcut",
         "plaud_import",
         "notion_import",
-        "email_forward"
+        "email_forward",
+        "other"
       ],
       "default": "web_text"
     },
@@ -89,6 +99,14 @@
       "type": "string",
       "format": "date-time",
       "description": "When the draft or in-progress capture was last saved."
+    },
+    "source_context": {
+      "type": "string",
+      "description": "JSON blob of extra provenance: device_platform, original_timestamp, session, etc."
+    },
+    "requested_action": {
+      "type": "string",
+      "description": "Optional action hint the source requested (e.g. 'remind', 'save_idea')."
     }
   },
   "required": [],

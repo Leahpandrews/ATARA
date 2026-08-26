@@ -13,6 +13,8 @@ import {
   HardDrive,
   Download,
   Inbox,
+  Zap,
+  Share2,
   HelpCircle,
   Info,
 } from "lucide-react";
@@ -44,6 +46,8 @@ export default function Settings() {
       { label: "Voice & Dictation", icon: Mic, to: "/settings/voice" },
       { label: "AI Preferences", icon: Sparkles, to: "/settings/ai" },
       { label: "Themes", icon: Palette, value: themeLabel, to: "/settings/themes" },
+      { label: "Quick Capture", icon: Zap, to: "/settings/quick-capture" },
+      { label: "Add Atara Everywhere", icon: Share2, to: "/add-atara-everywhere" },
     ],
   },
   {

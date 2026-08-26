@@ -44,6 +44,24 @@ const fileToDataURL = (file) =>
     reader.readAsDataURL(file);
   });
 
+const playConfirmSound = () => {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.value = 660;
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.25);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.26);
+  } catch (e) {}
+};
+
 const brainConfig = {
   THINK: { color: "text-[#8A939F]", bg: "bg-[#8A939F]/20", label: "Think Brain" },
   DO: { color: "text-[#747343]", bg: "bg-[#747343]/20", label: "Do Brain" },
@@ -78,6 +96,9 @@ export default function Capture() {
   const [clarifyAnswer, setClarifyAnswer] = useState("");
   const [draftBrainDumpId, setDraftBrainDumpId] = useState(null);
   const draftSavedRef = useRef(false);
+  const [ready, setReady] = useState(false);
+  const [pendingAuto, setPendingAuto] = useState(false);
+  const autoListenDoneRef = useRef(false);
   const [aiName, setAiName] = useState("your AI assistant");
   const [captureSettings, setCaptureSettings] = useState({
     drive_photo_storage: false,
@@ -118,6 +139,11 @@ export default function Capture() {
           auto_archive_days: me.capture_auto_archive_days ?? 0,
           draft_autosave: me.capture_draft_autosave ?? true,
           reminder_enabled: me.reminder_enabled ?? false,
+          quick_voice_enabled: me.capture_quick_voice_enabled ?? true,
+          auto_listen: me.capture_auto_listen ?? false,
+          haptic: me.capture_haptic ?? true,
+          sound: me.capture_sound ?? false,
+          quick_default: me.capture_quick_default || "voice",
         };
         setAiName(me.ai_name || "your AI assistant");
         setCaptureSettings(s);
@@ -127,11 +153,23 @@ export default function Capture() {
           setText(navState.draftText);
           if (navState.draftId) setDraftBrainDumpId(navState.draftId);
           if (navState.photoUrl) setPhotoUrl(navState.photoUrl);
-        } else if (s.draft_autosave) {
-          const draft = localStorage.getItem("capture_draft");
-          if (draft) setText(draft);
+        } else {
+          const params = new URLSearchParams(window.location.search);
+          const textParam = params.get("text");
+          if (textParam != null) setText(textParam);
+          if (params.get("auto") === "1" && textParam) setPendingAuto(true);
+          else if (s.draft_autosave) {
+            const draft = localStorage.getItem("capture_draft");
+            if (draft) setText(draft);
+          }
         }
-      } catch (e) {}
+        if (s.auto_listen && s.quick_voice_enabled && s.quick_default !== "text") {
+          setMode("voice");
+        }
+        setReady(true);
+      } catch (e) {
+        setReady(true);
+      }
     })();
   }, []);
 
@@ -140,6 +178,22 @@ export default function Capture() {
       localStorage.setItem("capture_draft", text);
     }
   }, [text, captureSettings.draft_autosave]);
+
+  useEffect(() => {
+    if (pendingAuto && ready && text) {
+      setPendingAuto(false);
+      handleOrganize(text);
+    }
+  }, [pendingAuto, ready, text]);
+
+  useEffect(() => {
+    if (captureSettings.auto_listen) {
+      const t = setTimeout(() => {
+        autoListenDoneRef.current = true;
+      }, 800);
+      return () => clearTimeout(t);
+    }
+  }, [captureSettings.auto_listen]);
 
   const handlePhotoPick = async (e) => {
     const file = e.target.files?.[0];
@@ -424,6 +478,8 @@ Respond with JSON containing:
       }
     }
     setSaving(false);
+    if (captureSettings.haptic && typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(15);
+    if (captureSettings.sound) playConfirmSound();
     if (askAfter && brainDump?.id) {
       localStorage.removeItem("capture_draft");
       navigate(`/thought/${brainDump.id}?ask=1`);
@@ -865,7 +921,7 @@ Respond with JSON containing:
               className="w-full h-48 bg-transparent text-foreground text-lg placeholder:text-muted-foreground/50 resize-none outline-none leading-relaxed pr-10"
               autoFocus
             />
-            <DictateButton value={text} onChange={setText} lang={captureSettings.voice_language} className="absolute bottom-1 right-0 w-9 h-9 bg-card border border-border/40 shadow-sm" />
+            <DictateButton value={text} onChange={setText} lang={captureSettings.voice_language} autoStart={captureSettings.auto_listen && captureSettings.quick_voice_enabled && mode === "voice" && !autoListenDoneRef.current} className="absolute bottom-1 right-0 w-9 h-9 bg-card border border-border/40 shadow-sm" />
           </div>
         )}
         </div>

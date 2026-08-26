@@ -5,17 +5,27 @@
 // needs the intermediate AI result for the review/clarify steps before saving.
 
 export const CAPTURE_SOURCES = [
+  "atara_app",
   "web_text",
   "web_voice",
   "photo_upload",
   "file_upload",
   "ios_siri",
+  "ios_shortcut",
   "ios_action_button",
-  "android_widget",
+  "ios_lock_screen",
+  "ios_control_center",
+  "ios_widget",
   "share_sheet",
+  "android_assistant",
+  "android_app_action",
+  "android_quick_settings",
+  "android_widget",
+  "android_shortcut",
   "plaud_import",
   "notion_import",
   "email_forward",
+  "other",
 ];
 
 export const PROCESSING_STATUSES = [
@@ -112,7 +122,24 @@ export async function runCapturePipeline(base44, input) {
     defaultBrain = "auto",
     defaultCategory = "",
     categories = [],
+    devicePlatform = "",
+    sourceContext = "",
+    requestedAction = "",
+    timestamp = "",
   } = input;
+
+  // Combine device/platform/timestamp/context into a single traceable blob.
+  const ctx = {};
+  if (sourceContext) {
+    try {
+      Object.assign(ctx, typeof sourceContext === "string" ? JSON.parse(sourceContext) : sourceContext);
+    } catch (e) {
+      ctx.note = String(sourceContext);
+    }
+  }
+  if (devicePlatform) ctx.device_platform = devicePlatform;
+  if (timestamp) ctx.original_timestamp = timestamp;
+  const sourceContextStored = Object.keys(ctx).length ? JSON.stringify(ctx) : "";
 
   // Idempotent imports: never save the same external content twice.
   if (externalSourceId) {
@@ -151,6 +178,8 @@ export async function runCapturePipeline(base44, input) {
       original_content: text || "",
       failure_reason: (err && err.message) || "AI interpretation failed",
       last_saved_at: new Date().toISOString(),
+      source_context: sourceContextStored,
+      requested_action: requestedAction || "",
     });
     return { brainDump: failed, organized: null, calendarEvent: null, failed: true };
   }
@@ -170,6 +199,8 @@ export async function runCapturePipeline(base44, input) {
     processing_status: status,
     original_content: text || "",
     last_saved_at: new Date().toISOString(),
+    source_context: sourceContextStored,
+    requested_action: requestedAction || "",
   });
 
   let calendarEvent = null;

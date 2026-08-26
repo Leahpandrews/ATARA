@@ -7,13 +7,14 @@ import { Mic } from "lucide-react";
  * Dictated speech is appended to whatever is already in the bound field,
  * so you can drop this next to any input/textarea and name it whatever you like.
  */
-export default function DictateButton({ value, onChange, lang = "en-US", className = "" }) {
+export default function DictateButton({ value, onChange, lang = "en-US", className = "", autoStart = false }) {
   const [listening, setListening] = useState(false);
   const recRef = useRef(null);
   const baseRef = useRef("");
   const finalRef = useRef("");
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
+  const autoStartRef = useRef(autoStart);
 
   useEffect(() => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -35,6 +36,14 @@ export default function DictateButton({ value, onChange, lang = "en-US", classNa
     rec.onerror = () => setListening(false);
     rec.onend = () => setListening(false);
     recRef.current = rec;
+    if (autoStartRef.current) {
+      baseRef.current = value || "";
+      finalRef.current = "";
+      try {
+        rec.start();
+        setListening(true);
+      } catch (e) {}
+    }
     return () => {
       try {
         rec.stop();

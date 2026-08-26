@@ -23,6 +23,8 @@ import Settings from './pages/Settings';
 import SettingsGeneral from './pages/SettingsGeneral';
 import Export from './pages/Export';
 import DraftsReview from './pages/DraftsReview';
+import SettingsQuickCapture from './pages/SettingsQuickCapture';
+import AddAtaraEverywhere from './pages/AddAtaraEverywhere';
 import About from './pages/About';
 import Help from './pages/Help';
 import ProtectedRoute from '@/components/ProtectedRoute';
@@ -103,6 +105,8 @@ const AuthenticatedApp = () => {
         <Route path="/settings/storage" element={<SettingsStorage />} />
         <Route path="/settings/export" element={<Export />} />
         <Route path="/drafts" element={<DraftsReview />} />
+        <Route path="/settings/quick-capture" element={<SettingsQuickCapture />} />
+        <Route path="/add-atara-everywhere" element={<AddAtaraEverywhere />} />
         {/* Add your page Route elements here */}
       </Route>
       </Route>
