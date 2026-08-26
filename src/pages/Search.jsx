@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import BackButton from "@/components/BackButton";
-import { ArrowLeft, Search as SearchIcon, Sparkles, Loader2 } from "lucide-react";
+import { ArrowLeft, Search as SearchIcon, Sparkles, Loader2, Plus, Bookmark } from "lucide-react";
 import moment from "moment";
 import { useBrainDumps } from "@/hooks/useBrainData";
-import { useSemanticSearch } from "@/hooks/useSemanticSearch";
+import { useThoughtIntelligence, INTENT_LABELS } from "@/hooks/useThoughtIntelligence";
+import { useToast } from "@/components/ui/use-toast";
+import { base44 } from "@/api/base44Client";
 import { getBrainMeta } from "@/components/dashboard/brainMeta";
 import DictateButton from "@/components/DictateButton";
 
@@ -16,7 +18,10 @@ export default function Search() {
   const [activeTab, setActiveTab] = useState("All");
   const [aiMode, setAiMode] = useState(false);
   const { data: dumps = [], isLoading } = useBrainDumps();
-  const { results: aiIds, loading: aiLoading } = useSemanticSearch(dumps, query, aiMode);
+  const { data: aiData, loading: aiLoading } = useThoughtIntelligence(dumps, query, aiMode);
+  const { toast } = useToast();
+  const navigate = useNavigate();
+  const [acting, setActing] = useState(false);
 
   const q = query.trim().toLowerCase();
   const baseList = (dumps || []).filter(
@@ -24,11 +29,20 @@ export default function Search() {
   );
 
   let filtered;
-  if (aiMode && q) {
-    filtered = aiIds
+  let synthesis = null;
+  if (aiMode && q && aiData) {
+    const ids = aiData.matches || [];
+    filtered = ids
       .map((id) => dumps.find((d) => d.id === id))
       .filter(Boolean)
       .filter((d) => activeTab === "All" || d.brain_type === tabToBrain[activeTab]);
+    if (aiData.answer) {
+      synthesis = {
+        answer: aiData.answer,
+        intent: aiData.intent,
+        sourceCount: aiData.sourceCount != null ? aiData.sourceCount : filtered.length,
+      };
+    }
   } else {
     filtered = baseList.filter((d) =>
       !q
@@ -38,6 +52,25 @@ export default function Search() {
           )
     );
   }
+
+  const saveSynthesis = async (brainType, label) => {
+    if (!synthesis || acting) return;
+    setActing(true);
+    try {
+      const created = await base44.entities.BrainDump.create({
+        title: `${label}: ${query.trim()}`,
+        content: synthesis.answer,
+        brain_type: brainType,
+        category: "From Search",
+        ai_summary: "Created from cross-thought synthesis.",
+      });
+      toast({ title: "Saved", description: `${label} created from this synthesis.` });
+      navigate(`/thought/${created.id}`);
+    } catch (e) {
+      toast({ title: "Could not save", description: "Please try again.", variant: "destructive" });
+    }
+    setActing(false);
+  };
 
   const renderResult = (r) => {
     const meta = getBrainMeta(r.brain_type);
@@ -127,18 +160,59 @@ export default function Search() {
           </div>
         ) : (
           <>
-            {aiMode && q && (
-              <div className="flex items-center gap-1.5 mb-3 text-xs text-muted-foreground">
-                <Sparkles className="w-3.5 h-3.5 text-primary" />
-                <span>AI matched by meaning</span>
-              </div>
-            )}
-            <h2 className="text-lg font-bold text-foreground mb-3">Top Results</h2>
-            <div className="space-y-2 mb-6">{filtered.slice(0, 2).map(renderResult)}</div>
-            {filtered.length > 2 && (
+            {synthesis ? (
               <>
-                <h2 className="text-lg font-bold text-foreground mb-3">More Results</h2>
-                <div className="space-y-2">{filtered.slice(2).map(renderResult)}</div>
+                <div className="rounded-3xl bg-card border border-primary/30 shadow-sm p-5 mb-5">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Sparkles className="w-4 h-4 text-primary" />
+                    <span className="text-xs font-semibold uppercase tracking-wide text-primary">
+                      {INTENT_LABELS[synthesis.intent] || "Synthesis"}
+                    </span>
+                  </div>
+                  <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">{synthesis.answer}</p>
+                  <div className="flex items-center gap-1.5 mt-3 text-xs text-muted-foreground">
+                    <span>
+                      Based on {synthesis.sourceCount} thought{synthesis.sourceCount !== 1 ? "s" : ""}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-2 mt-4">
+                    <button
+                      type="button"
+                      disabled={acting}
+                      onClick={() => saveSynthesis("DO", "Follow-up")}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-primary text-primary-foreground text-xs font-medium disabled:opacity-50"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Create a task
+                    </button>
+                    <button
+                      type="button"
+                      disabled={acting}
+                      onClick={() => saveSynthesis("THINK", "Summary")}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-muted/60 text-foreground text-xs font-medium disabled:opacity-50"
+                    >
+                      <Bookmark className="w-3.5 h-3.5" /> Save this summary
+                    </button>
+                  </div>
+                </div>
+                <h2 className="text-lg font-bold text-foreground mb-3">Supporting Thoughts</h2>
+                <div className="space-y-2 mb-6">{filtered.map(renderResult)}</div>
+              </>
+            ) : (
+              <>
+                {aiMode && q && (
+                  <div className="flex items-center gap-1.5 mb-3 text-xs text-muted-foreground">
+                    <Sparkles className="w-3.5 h-3.5 text-primary" />
+                    <span>AI matched by meaning</span>
+                  </div>
+                )}
+                <h2 className="text-lg font-bold text-foreground mb-3">Top Results</h2>
+                <div className="space-y-2 mb-6">{filtered.slice(0, 2).map(renderResult)}</div>
+                {filtered.length > 2 && (
+                  <>
+                    <h2 className="text-lg font-bold text-foreground mb-3">More Results</h2>
+                    <div className="space-y-2">{filtered.slice(2).map(renderResult)}</div>
+                  </>
+                )}
               </>
             )}
           </>
