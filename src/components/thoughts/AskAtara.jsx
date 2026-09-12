@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { suggestionsFor } from "@/lib/askSuggestions";
+import ReadAloudButton from "@/components/ReadAloudButton";
 
 const ACTIONS = [
   { key: "addToThought", label: "Add to Thought", icon: Check, doneLabel: "Added", doneFlag: "addedToThought" },
@@ -247,7 +248,12 @@ Answer concisely and helpfully (2-4 sentences). If they ask for steps or a plan,
                 )}
 
                 {!flags.dismissed && (
-                  <div className="flex flex-wrap gap-1.5 pl-1">
+                  <div className="flex flex-wrap items-center gap-1.5 pl-1">
+                    <ReadAloudButton
+                      text={entry.a}
+                      className="px-2.5 py-1.5 rounded-full text-xs font-medium bg-primary/10 text-primary hover:bg-primary/20"
+                      label="Read aloud"
+                    />
                     {ACTIONS.map((act) => {
                       const doneFlag = act.doneFlag && flags[act.doneFlag];
                       if (act.key === "dismiss") {

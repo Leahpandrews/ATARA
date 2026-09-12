@@ -9,6 +9,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { base44 } from "@/api/base44Client";
 import { getBrainMeta } from "@/components/dashboard/brainMeta";
 import DictateButton from "@/components/DictateButton";
+import ReadAloudButton from "@/components/ReadAloudButton";
 
 const tabs = ["All", "Think", "Do", "Remember", "Track"];
 const tabToBrain = { Think: "THINK", Do: "DO", Remember: "REMEMBER", Track: "TRACK" };
@@ -168,6 +169,11 @@ export default function Search() {
                     <span className="text-xs font-semibold uppercase tracking-wide text-primary">
                       {INTENT_LABELS[synthesis.intent] || "Synthesis"}
                     </span>
+                    <ReadAloudButton
+                      text={synthesis.answer}
+                      className="ml-auto px-2.5 py-1.5 rounded-full text-xs font-medium bg-primary/10 text-primary hover:bg-primary/20"
+                      label="Read aloud"
+                    />
                   </div>
                   <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">{synthesis.answer}</p>
                   <div className="flex items-center gap-1.5 mt-3 text-xs text-muted-foreground">
