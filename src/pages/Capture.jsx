@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import BackButton from "@/components/BackButton";
-import { ArrowLeft, Pencil, Mic, Camera, Paperclip, MoreHorizontal, Sparkles, CheckCircle, Tag, X, Image as ImageIcon, Check, Plus, HelpCircle } from "lucide-react";
+import { ArrowLeft, Pencil, Mic, Camera, Paperclip, MoreHorizontal, Sparkles, CheckCircle, Tag, X, Image as ImageIcon, Check, Plus, HelpCircle, Loader2 } from "lucide-react";
 import { MosaicImg } from "@/components/brand/BrandLogos";
 import { base44 } from "@/api/base44Client";
 import { motion, AnimatePresence } from "framer-motion";
 import DictateButton from "@/components/DictateButton";
+import { isAudioFile, isDocumentFile, transcribeAudioUrl, extractFileText } from "@/lib/mediaFileUtils";
 import ReviewStep from "@/components/capture/ReviewStep";
 import CalendarConfirm from "@/components/capture/CalendarConfirm";
 
@@ -89,6 +90,7 @@ export default function Capture() {
   const [fileName, setFileName] = useState("");
   const [fileType, setFileType] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [fileProcessing, setFileProcessing] = useState("");
   const [saving, setSaving] = useState(false);
   const [savedCalendarEvent, setSavedCalendarEvent] = useState(null);
   const [savedBrainDumpId, setSavedBrainDumpId] = useState(null);
@@ -239,10 +241,27 @@ export default function Capture() {
       setFileUrl(up.file_url);
       setFileName(file.name);
       setFileType(file.type);
+      setUploading(false);
+
+      // Turn audio recordings and documents into text so the AI can organize them.
+      if (isAudioFile(file.name, file.type)) {
+        setFileProcessing("Transcribing audio…");
+        try {
+          const transcript = await transcribeAudioUrl(up.file_url);
+          if (transcript) setText((t) => `${t ? t + " " : ""}${transcript}`);
+        } catch (e) {}
+      } else if (isDocumentFile(file.name, file.type)) {
+        setFileProcessing("Reading document…");
+        try {
+          const extracted = await extractFileText(up.file_url);
+          if (extracted) setText((t) => `${t ? t + " " : ""}${extracted}`);
+        } catch (e) {}
+      }
     } catch (err) {
       // ignore upload errors
     } finally {
       setUploading(false);
+      setFileProcessing("");
       if (fileAttachRef.current) fileAttachRef.current.value = "";
     }
   };
@@ -899,6 +918,12 @@ Respond with JSON containing:
                   </>
                 )}
               </button>
+            )}
+            {fileProcessing && (
+              <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+                <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                {fileProcessing}
+              </div>
             )}
             <div className="relative mt-4">
               <textarea

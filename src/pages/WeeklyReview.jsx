@@ -4,6 +4,7 @@ import BackButton from "@/components/BackButton";
 import { motion } from "framer-motion";
 import { ArrowLeft, Sparkles, RefreshCw, Lightbulb, CheckCircle, Heart, Link2, Activity, TrendingUp } from "lucide-react";
 import { weeklyReview } from "@/functions/weeklyReview";
+import ReadAloudButton from "@/components/ReadAloudButton";
 
 const brainMeta = {
   THINK: { icon: Lightbulb, label: "Think", color: "text-[#8A939F]", bg: "bg-[#8A939F]/20" },
@@ -125,6 +126,14 @@ export default function WeeklyReview() {
   }
 
   const review = data?.review;
+  const reviewText = review
+    ? [
+        review.headline,
+        ...(review.patterns || []),
+        review.connect_insight,
+        ...(review.suggestions || []),
+      ].filter(Boolean).join(" ")
+    : "";
 
   return (
     <div className="min-h-screen pb-8">
@@ -147,6 +156,11 @@ export default function WeeklyReview() {
             <div className="flex items-center gap-2 mb-2">
               <Sparkles className="w-4 h-4 text-primary" />
               <span className="text-xs font-semibold text-primary uppercase tracking-wide">This Week</span>
+              <ReadAloudButton
+                text={reviewText}
+                className="ml-auto px-2.5 py-1.5 rounded-full text-xs font-medium bg-primary/10 text-primary hover:bg-primary/20"
+                label="Read aloud"
+              />
             </div>
             <h1 className="text-xl font-bold text-foreground leading-snug">{review.headline}</h1>
           </motion.div>

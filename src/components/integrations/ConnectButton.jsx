@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Loader2, Link2, CheckCircle2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import PermissionConsentModal from "@/components/integrations/PermissionConsentModal";
@@ -9,9 +9,13 @@ import { getConnectorPermission } from "@/lib/connectorPermissions";
  * Shows a permission screen first, opens the Google consent popup, polls for close,
  * then marks connected.
  */
-export default function ConnectButton({ connectorId, label = "Connect", className = "" }) {
+export default function ConnectButton({ connectorId, label = "Connect", className = "", initialConnected = false }) {
   const [busy, setBusy] = useState(false);
-  const [connected, setConnected] = useState(false);
+  const [connected, setConnected] = useState(initialConnected);
+
+  useEffect(() => {
+    setConnected(initialConnected);
+  }, [initialConnected]);
   const [showConsent, setShowConsent] = useState(false);
   const permission = getConnectorPermission(connectorId);
 

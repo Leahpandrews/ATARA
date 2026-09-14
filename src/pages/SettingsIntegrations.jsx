@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import {
   Mail,
   Calendar as CalendarIcon,
@@ -7,29 +8,89 @@ import {
   Inbox,
 } from "lucide-react";
 import SettingsSubHeader from "@/components/settings/SettingsSubHeader";
+import ConnectButton from "@/components/integrations/ConnectButton";
+import {
+  DRIVE_CONNECTOR_ID,
+  CALENDAR_CONNECTOR_ID,
+  GMAIL_CONNECTOR_ID,
+} from "@/lib/connectorIds";
+import { base44 } from "@/api/base44Client";
 
-// Cloud connections are presented as "Coming Later" so the UI is ready for
-// app-user connectors (Gmail, Google Calendar, Google Drive, Dropbox, OneDrive,
-// Outlook) without requesting broad OAuth scopes now.
+const LIVE = [
+  {
+    name: "Google Drive",
+    icon: HardDrive,
+    note: "Save captured photos & attach files from your Drive",
+    id: DRIVE_CONNECTOR_ID,
+    key: "drive",
+  },
+  {
+    name: "Google Calendar",
+    icon: CalendarIcon,
+    note: "Sync events & turn thoughts into scheduled events",
+    id: CALENDAR_CONNECTOR_ID,
+    key: "calendar",
+  },
+  {
+    name: "Gmail",
+    icon: Mail,
+    note: "Send reminder nudges & read replies",
+    id: GMAIL_CONNECTOR_ID,
+    key: "gmail",
+  },
+];
+
 const COMING_LATER = [
-  { name: "Gmail", icon: Mail, note: "Send reminders & read replies" },
-  { name: "Google Calendar", icon: CalendarIcon, note: "Sync events & reminders" },
-  { name: "Google Drive", icon: HardDrive, note: "Attach files from your Drive" },
   { name: "Dropbox", icon: Box, note: "Link files from Dropbox" },
   { name: "OneDrive", icon: Cloud, note: "Link files from OneDrive" },
   { name: "Outlook", icon: Inbox, note: "Mail & calendar via Outlook" },
 ];
 
 export default function SettingsIntegrations() {
+  const [status, setStatus] = useState(null);
+
+  useEffect(() => {
+    base44.functions
+      .invoke("connectionsStatus", {})
+      .then((res) => setStatus(res?.data || res))
+      .catch(() => setStatus({}));
+  }, []);
+
   return (
     <div className="min-h-screen pb-6">
       <SettingsSubHeader title="Connected Accounts" />
       <div className="px-5 space-y-3">
         <p className="text-xs text-muted-foreground px-1 leading-relaxed">
           ATARA keeps your data private and works fully without connecting external
-          accounts. Cloud connections are coming later.
+          accounts. Connect a Google account below to unlock more.
         </p>
 
+        <div className="rounded-3xl bg-card border border-border/30 shadow-sm overflow-hidden divide-y divide-border/20">
+          {LIVE.map((c) => {
+            const Icon = c.icon;
+            const connected = !!status?.[c.key]?.connected;
+            return (
+              <div key={c.name} className="flex items-center gap-4 px-4 py-4">
+                <div className="w-9 h-9 rounded-xl bg-muted/40 flex items-center justify-center shrink-0">
+                  <Icon className="w-5 h-5 text-foreground" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-foreground">{c.name}</p>
+                  <p className="text-xs text-muted-foreground">{c.note}</p>
+                </div>
+                <ConnectButton
+                  connectorId={c.id}
+                  initialConnected={connected}
+                  className="shrink-0"
+                />
+              </div>
+            );
+          })}
+        </div>
+
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide px-1 pt-3">
+          Coming later
+        </p>
         <div className="rounded-3xl bg-card border border-border/30 shadow-sm overflow-hidden divide-y divide-border/20">
           {COMING_LATER.map((c) => {
             const Icon = c.icon;

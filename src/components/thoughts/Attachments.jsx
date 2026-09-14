@@ -7,8 +7,11 @@ import {
   FileText,
   Image as ImageIcon,
   X,
+  Loader2,
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import ReadAloudButton from "@/components/ReadAloudButton";
+import { isAudioFile, transcribeAudioUrl } from "@/lib/mediaFileUtils";
 
 function iconFor(name, contentType) {
   if (contentType?.startsWith("image/") || /\.(png|jpe?g|gif|webp|svg)$/i.test(name || ""))
@@ -26,12 +29,27 @@ export default function Attachments({ brainDumpId }) {
   const [linkUrl, setLinkUrl] = useState("");
   const [linkName, setLinkName] = useState("");
   const [savingLink, setSavingLink] = useState(false);
+  const [audioTranscripts, setAudioTranscripts] = useState({});
+  const [transcribing, setTranscribing] = useState(null);
   const fileInput = useRef(null);
 
   const load = async () => {
     try {
-      const data = await base44.entities.Attachment.filter({ brain_dump_id: brainDumpId });
-      setItems(data || []);
+      const [data, bd] = await Promise.all([
+        base44.entities.Attachment.filter({ brain_dump_id: brainDumpId }),
+        base44.entities.BrainDump.get(brainDumpId).catch(() => null),
+      ]);
+      const list = data || [];
+      setItems(list);
+      if (bd?.transcript && bd?.original_audio_url) {
+        const map = {};
+        list.forEach((a) => {
+          if (a.kind === "file" && a.file_url === bd.original_audio_url) {
+            map[a.id] = bd.transcript;
+          }
+        });
+        setAudioTranscripts(map);
+      }
     } catch (e) {
       setItems([]);
     } finally {
@@ -49,7 +67,7 @@ export default function Attachments({ brainDumpId }) {
     setUploading(true);
     try {
       const up = await base44.integrations.Core.UploadFile({ file });
-      await base44.entities.Attachment.create({
+      const created = await base44.entities.Attachment.create({
         brain_dump_id: brainDumpId,
         name: file.name,
         kind: "file",
@@ -57,6 +75,20 @@ export default function Attachments({ brainDumpId }) {
         source: "upload",
         content_type: file.type || "",
       });
+      if (isAudioFile(file.name, file.type) && created?.id) {
+        setTranscribing(created.id);
+        try {
+          const transcript = await transcribeAudioUrl(up.file_url);
+          if (transcript) {
+            await base44.entities.BrainDump.update(brainDumpId, {
+              transcript,
+              original_audio_url: up.file_url,
+            });
+            setAudioTranscripts((m) => ({ ...m, [created.id]: transcript }));
+          }
+        } catch (e) {}
+        setTranscribing(null);
+      }
       await load();
     } catch (err) {
     } finally {
@@ -115,8 +147,8 @@ export default function Attachments({ brainDumpId }) {
             const href = a.kind === "link" ? a.link_url : a.file_url;
             const isImage = a.kind === "file" && (a.content_type?.startsWith("image/") || /\.(png|jpe?g|gif|webp)$/i.test(a.name || ""));
             return (
+              <div key={a.id} className="space-y-1.5">
               <div
-                key={a.id}
                 className="flex items-center gap-3 p-2.5 rounded-2xl bg-muted/30"
               >
                 {isImage && a.file_url ? (
@@ -147,6 +179,25 @@ export default function Attachments({ brainDumpId }) {
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
+              </div>
+              {a.kind === "file" && isAudioFile(a.name, a.content_type) && transcribing === a.id && (
+                <div className="flex items-center gap-2 text-xs text-muted-foreground pl-2">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" /> Transcribing…
+                </div>
+              )}
+              {audioTranscripts[a.id] && (
+                <div className="p-3 rounded-2xl bg-muted/20 border border-border/20">
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Transcript</span>
+                    <ReadAloudButton
+                      text={audioTranscripts[a.id]}
+                      className="px-2 py-1 rounded-full text-[11px] font-medium bg-primary/10 text-primary hover:bg-primary/20"
+                      label="Read aloud"
+                    />
+                  </div>
+                  <p className="text-xs text-foreground/80 leading-relaxed whitespace-pre-wrap">{audioTranscripts[a.id]}</p>
+                </div>
+              )}
               </div>
             );
           })}

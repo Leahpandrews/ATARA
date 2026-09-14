@@ -4,6 +4,7 @@ import BackButton from "@/components/BackButton";
 import { motion } from "framer-motion";
 import { CheckCircle, Heart, CalendarDays, Sparkles, Link2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import ReadAloudButton from "@/components/ReadAloudButton";
 
 const isToday = (iso) => {
   if (!iso) return false;
@@ -165,6 +166,13 @@ Respond with JSON: { insight: string }`,
               <div className="flex items-center gap-2 mb-2">
                 <Link2 className="w-4 h-4 text-[#E4B762]" />
                 <span className="text-xs font-semibold text-[#E4B762] uppercase tracking-wide">Connect Insight</span>
+                {insight && !insightLoading && (
+                  <ReadAloudButton
+                    text={insight}
+                    className="ml-auto px-2.5 py-1.5 rounded-full text-xs font-medium bg-[#E4B762]/15 text-[#a6841f] hover:bg-[#E4B762]/25"
+                    label="Read aloud"
+                  />
+                )}
               </div>
               {insightLoading ? (
                 <div className="space-y-2">
