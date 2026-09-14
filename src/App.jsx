@@ -41,6 +41,8 @@ import WeeklyReview from './pages/WeeklyReview';
 import TodayFocusReview from './pages/TodayFocusReview';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
+import Pricing from './pages/Pricing';
+import ThankYou from './pages/ThankYou';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -78,6 +80,7 @@ const AuthenticatedApp = () => {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/ThankYou" element={<ThankYou />} />
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
       <Route path="/onboarding" element={<Onboarding />} />
       <Route path="/thought/:id" element={<ThoughtDetail />} />
@@ -104,6 +107,7 @@ const AuthenticatedApp = () => {
         <Route path="/settings/themes" element={<SettingsThemes />} />
         <Route path="/settings/storage" element={<SettingsStorage />} />
         <Route path="/settings/export" element={<Export />} />
+        <Route path="/pricing" element={<Pricing />} />
         <Route path="/drafts" element={<DraftsReview />} />
         <Route path="/settings/quick-capture" element={<SettingsQuickCapture />} />
         <Route path="/add-atara-everywhere" element={<AddAtaraEverywhere />} />

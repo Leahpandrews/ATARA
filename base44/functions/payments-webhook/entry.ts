@@ -87,8 +87,11 @@ Deno.serve(async (req: Request) => {
       return await handleOrderApproved(db, eventData);
     }
 
-    if (eventType === SUBSCRIPTION_CANCELED || eventType === SUBSCRIPTION_EXPIRED) {
-      return await handleSubscriptionEnded(db, eventData);
+    if (eventType === SUBSCRIPTION_CANCELED) {
+      return await handleSubscriptionEnded(db, eventData, "canceled");
+    }
+    if (eventType === SUBSCRIPTION_EXPIRED) {
+      return await handleSubscriptionEnded(db, eventData, "expired");
     }
 
     // Unknown/irrelevant event — acknowledge so Wix stops retrying.
@@ -143,29 +146,36 @@ async function handleOrderApproved(db: any, eventData: any): Promise<Response> {
   const buyerEmail: string | null = purchase.buyerEmail ?? extractBuyerEmail(order);
 
   // ===== APP-SPECIFIC =====
-  // Grant whatever the buyer paid for. This runs BEFORE we mark the purchase paid: if it
-  // throws or times out, the status stays "pending", so Wix's retry re-runs the grant
-  // rather than hitting the "already paid" short-circuit above and skipping it forever.
-  //
-  // It MUST therefore be idempotent — Wix can also deliver duplicates CONCURRENTLY, so the
-  // "pending" check above is NOT a lock: two invocations can both reach this block. Make every
-  // effect safe to run twice by keying it on a stable id (purchase.id / checkoutId), never
-  // blind-create/blind-send:
-  //   - unlock a feature:   await db.entities.User.update(purchase.appUserId, { plan: purchase.productId });  // update is naturally idempotent
-  //   - create entitlement: const existing = await db.entities.Entitlement.filter({ purchaseId: purchase.id });
-  //                         if (!existing.length) await db.entities.Entitlement.create({ purchaseId: purchase.id, ... });
-  //   - one-time side effects (email/webhook): guard them the same way — record a marker keyed
-  //     on purchase.id and skip if it already exists, so a duplicate delivery can't send twice.
-  //   - QUANTITY: for a multi-unit purchase grant `purchase.quantity` (seats/credits/items), not a
-  //     single unit — it's the validated count create-checkout charged for. Fixed-entitlement = 1.
-  //   - subscriptions:      subscriptionId is persisted automatically below, for later revoke.
-  //   - GRANT TARGET: use purchase.appUserId when set (the built-in `User` entity — there is no
-  //     `AppUser`). For an anonymous buyer (appUserId null) match `buyerEmail` (resolved above)
-  //     against User; User records CANNOT be created here (invite-only), so when no user matches,
-  //     grant to an Entitlement row keyed on the email and claim it when they sign up.
-  //   - Gate paid access on a WRITABLE field you set here (e.g. plan / has_paid on the user or an
-  //     Entitlement row) — NEVER on is_verified: it is platform-protected and cannot be set here,
-  //     even as service role, so gating access on it locks the paying buyer out.
+  // Grant ATARA Plus: upsert the buyer's Entitlement to plan=plus with an active subscription.
+  // Idempotent — update is naturally idempotent; create is guarded by the existing check, so a
+  // duplicate ORDER_APPROVED can't create a second row. subscriptionId is persisted below for
+  // later revoke. We grant by purchase.appUserId (ATARA buyers are signed in); if absent we skip
+  // — there's no email-keyed claim path for this app.
+  if (purchase.appUserId) {
+    const existing = await db.entities.Entitlement.filter({ user_id: purchase.appUserId });
+    const ent = existing?.[0];
+    if (ent) {
+      await db.entities.Entitlement.update(ent.id, {
+        plan: "plus",
+        subscription_status: "active",
+        subscription_id: subscriptionId ?? ent.subscription_id ?? null,
+        period_start: ent.period_start ?? new Date().toISOString(),
+      });
+    } else {
+      await db.entities.Entitlement.create({
+        user_id: purchase.appUserId,
+        plan: "plus",
+        subscription_status: "active",
+        subscription_id: subscriptionId ?? null,
+        period_start: new Date().toISOString(),
+        usage_ask_atara: 0,
+        usage_voice_seconds: 0,
+        usage_photo_doc: 0,
+        usage_weekly_review: 0,
+        usage_smart_search: 0,
+      });
+    }
+  }
   // ===== END APP-SPECIFIC =====
 
   // Mark paid LAST, so "paid" always implies the grant above completed. The idempotency
@@ -185,7 +195,7 @@ async function handleOrderApproved(db: any, eventData: any): Promise<Response> {
   return new Response("OK", { status: 200 });
 }
 
-async function handleSubscriptionEnded(db: any, eventData: any): Promise<Response> {
+async function handleSubscriptionEnded(db: any, eventData: any, reason: string): Promise<Response> {
   // Canceled = ended early; Expired = ran all billing cycles. Both revoke access.
   // Mirrors the order path (actionEvent.body.<entity> first); keep the flat fallbacks since
   // the subscription contract webhook body isn't as tightly documented as order_approved.
@@ -217,10 +227,17 @@ async function handleSubscriptionEnded(db: any, eventData: any): Promise<Respons
   }
 
   // ===== APP-SPECIFIC =====
-  // Revoke whatever access the subscription granted (mirror of the grant). Runs BEFORE we
-  // mark the purchase canceled: if it throws, the status stays as-is so Wix's retry re-runs
-  // the revoke rather than hitting the "already canceled" short-circuit and leaving access on.
-  // Must be idempotent.
+  // Revoke ATARA Plus: downgrade the Entitlement linked to this subscription back to free.
+  // Match by subscription_id (stored on the Entitlement at grant time). Idempotent — update
+  // is naturally idempotent, and the "already canceled" short-circuit above guards duplicates.
+  const entMatches = await db.entities.Entitlement.filter({ subscription_id: subscriptionId });
+  const ent = entMatches?.[0];
+  if (ent) {
+    await db.entities.Entitlement.update(ent.id, {
+      plan: "free",
+      subscription_status: reason, // "canceled" | "expired"
+    });
+  }
   // ===== END APP-SPECIFIC =====
 
   // Mark canceled LAST, so "canceled" always implies access was actually revoked.

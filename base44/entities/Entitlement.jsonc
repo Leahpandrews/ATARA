@@ -1,0 +1,95 @@
+{
+  "name": "Entitlement",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "The app user this entitlement belongs to."
+    },
+    "plan": {
+      "type": "string",
+      "enum": [
+        "free",
+        "plus"
+      ],
+      "default": "free"
+    },
+    "subscription_status": {
+      "type": "string",
+      "enum": [
+        "none",
+        "active",
+        "canceled",
+        "expired"
+      ],
+      "default": "none"
+    },
+    "subscription_id": {
+      "type": "string",
+      "description": "Wix subscription contract id, used to match cancel/expire webhooks."
+    },
+    "period_start": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Start of the current monthly usage window; counters reset when it rolls over."
+    },
+    "usage_ask_atara": {
+      "type": "number",
+      "default": 0,
+      "description": "Ask ATARA requests used this period."
+    },
+    "usage_voice_seconds": {
+      "type": "number",
+      "default": 0,
+      "description": "Voice capture seconds transcribed this period."
+    },
+    "usage_photo_doc": {
+      "type": "number",
+      "default": 0,
+      "description": "Photo & document analyses this period."
+    },
+    "usage_weekly_review": {
+      "type": "number",
+      "default": 0,
+      "description": "AI Weekly Reviews generated this period."
+    },
+    "usage_smart_search": {
+      "type": "number",
+      "default": 0,
+      "description": "Smart Search syntheses this period (Plus-only)."
+    }
+  },
+  "required": [
+    "user_id",
+    "plan"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
