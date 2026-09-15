@@ -62,10 +62,10 @@ export default function Pricing() {
         {/* Plan cards */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
           {/* Free */}
-          <div className="rounded-3xl bg-card border border-border/30 p-5 flex flex-col">
+          <div className="rounded-3xl bg-card border border-border/30 p-5 flex flex-col min-w-0">
             <h3 className="text-base font-bold text-foreground">ATARA Free</h3>
             <p className="text-xs text-muted-foreground mt-0.5">Free forever</p>
-            <div className="mt-3 mb-4">
+            <div className="mt-3 mb-4 flex flex-wrap items-baseline gap-x-1.5">
               <span className="text-3xl font-bold text-foreground">$0</span>
               <span className="text-sm text-muted-foreground">/month</span>
             </div>
@@ -85,16 +85,16 @@ export default function Pricing() {
           </div>
 
           {/* Plus */}
-          <div className="rounded-3xl bg-gradient-to-br from-primary/10 to-accent/10 border border-primary/30 p-5 flex flex-col relative">
+          <div className="rounded-3xl bg-gradient-to-br from-primary/10 to-accent/10 border border-primary/30 p-5 flex flex-col relative min-w-0">
             <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-wide">
               Most popular
             </div>
             <h3 className="text-base font-bold text-foreground">ATARA Plus</h3>
             <p className="text-xs text-muted-foreground mt-0.5">Generous AI allowances</p>
-            <div className="mt-3 mb-4">
+            <div className="mt-3 mb-4 flex flex-wrap items-baseline gap-x-1.5">
               <span className="text-3xl font-bold text-foreground">$7.99</span>
               <span className="text-sm text-muted-foreground">/month</span>
-              <span className="text-xs text-muted-foreground ml-2">$69.99/year</span>
+              <span className="text-xs text-muted-foreground">$69.99/year</span>
             </div>
             <div className="flex-1 space-y-2 text-sm">
               <Row text="Everything in Free" />
@@ -144,16 +144,16 @@ export default function Pricing() {
           </div>
 
           {/* Premium */}
-          <div className="rounded-3xl bg-gradient-to-br from-accent/15 to-primary/10 border border-accent/40 p-5 flex flex-col relative">
+          <div className="rounded-3xl bg-gradient-to-br from-accent/15 to-primary/10 border border-accent/40 p-5 flex flex-col relative min-w-0">
             <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-accent text-accent-foreground text-[10px] font-bold uppercase tracking-wide">
               Unlimited
             </div>
             <h3 className="text-base font-bold text-foreground">ATARA Premium</h3>
             <p className="text-xs text-muted-foreground mt-0.5">Everything, truly unlimited</p>
-            <div className="mt-3 mb-4">
+            <div className="mt-3 mb-4 flex flex-wrap items-baseline gap-x-1.5">
               <span className="text-3xl font-bold text-foreground">$14.99</span>
               <span className="text-sm text-muted-foreground">/month</span>
-              <span className="text-xs text-muted-foreground ml-2">$139.99/year</span>
+              <span className="text-xs text-muted-foreground">$139.99/year</span>
             </div>
             <div className="flex-1 space-y-2 text-sm">
               <Row text="Everything in Plus" />
@@ -266,7 +266,7 @@ function Row({ text }) {
   return (
     <div className="flex items-start gap-2">
       <Check className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-      <span className="text-foreground leading-snug">{text}</span>
+      <span className="text-foreground leading-snug break-words">{text}</span>
     </div>
   );
 }
