@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import BackButton from "@/components/BackButton";
 import { ArrowLeft, Search as SearchIcon, Sparkles, Loader2, Plus, Bookmark } from "lucide-react";
@@ -10,6 +10,8 @@ import { base44 } from "@/api/base44Client";
 import { getBrainMeta } from "@/components/dashboard/brainMeta";
 import DictateButton from "@/components/DictateButton";
 import ReadAloudButton from "@/components/ReadAloudButton";
+import { useEntitlements } from "@/hooks/useEntitlements";
+import UpgradeSheet from "@/components/UpgradeSheet";
 
 const tabs = ["All", "Think", "Do", "Remember", "Track"];
 const tabToBrain = { Think: "THINK", Do: "DO", Remember: "REMEMBER", Track: "TRACK" };
@@ -23,6 +25,16 @@ export default function Search() {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [acting, setActing] = useState(false);
+  const { canUse, trackUsage } = useEntitlements();
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const trackedQueryRef = useRef(null);
+
+  useEffect(() => {
+    if (synthesis && aiMode && trackedQueryRef.current !== query) {
+      trackedQueryRef.current = query;
+      trackUsage("smart_search");
+    }
+  }, [synthesis, aiMode, query, trackUsage]);
 
   const q = query.trim().toLowerCase();
   const baseList = (dumps || []).filter(
@@ -113,7 +125,13 @@ export default function Search() {
           <DictateButton value={query} onChange={setQuery} className="w-8 h-8 bg-card border border-border/40 shadow-sm shrink-0" />
           <button
             type="button"
-            onClick={() => setAiMode((v) => !v)}
+            onClick={() => {
+              if (!aiMode && !canUse("smart_search")) {
+                setUpgradeOpen(true);
+                return;
+              }
+              setAiMode((v) => !v);
+            }}
             className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${
               aiMode ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
             }`}
@@ -224,6 +242,7 @@ export default function Search() {
           </>
         )}
       </div>
+      <UpgradeSheet open={upgradeOpen} onClose={() => setUpgradeOpen(false)} feature="smart_search" />
     </div>
   );
 }

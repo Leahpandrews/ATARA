@@ -6,6 +6,8 @@ import {
 import { base44 } from "@/api/base44Client";
 import { suggestionsFor } from "@/lib/askSuggestions";
 import ReadAloudButton from "@/components/ReadAloudButton";
+import { useEntitlements } from "@/hooks/useEntitlements";
+import UpgradeSheet from "@/components/UpgradeSheet";
 
 const ACTIONS = [
   { key: "addToThought", label: "Add to Thought", icon: Check, doneLabel: "Added", doneFlag: "addedToThought" },
@@ -30,7 +32,9 @@ export default function AskAtara({ thought, autoOpen, onUpdate }) {
   const [asking, setAsking] = useState(false);
   const [related, setRelated] = useState({});
   const [open, setOpen] = useState(!!autoOpen);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
   const bottomRef = useRef(null);
+  const { canUse, trackUsage } = useEntitlements();
 
   const suggestions = suggestionsFor(thought);
 
@@ -51,6 +55,10 @@ export default function AskAtara({ thought, autoOpen, onUpdate }) {
   const handleAsk = async (question) => {
     const q = (question ?? input).trim();
     if (!q || asking) return;
+    if (!canUse("ask_atara")) {
+      setUpgradeOpen(true);
+      return;
+    }
     setInput("");
     setAsking(true);
     try {
@@ -85,6 +93,7 @@ Answer concisely and helpfully (2-4 sentences). If they ask for steps or a plan,
         flags: {},
       };
       await persist([...qa, entry]);
+      trackUsage("ask_atara");
       setTimeout(
         () => bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }),
         60
@@ -334,6 +343,7 @@ Answer concisely and helpfully (2-4 sentences). If they ask for steps or a plan,
           <div ref={bottomRef} />
         </div>
       )}
+      <UpgradeSheet open={upgradeOpen} onClose={() => setUpgradeOpen(false)} feature="ask_atara" />
     </div>
   );
 }

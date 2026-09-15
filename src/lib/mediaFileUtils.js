@@ -26,6 +26,28 @@ export function isDocumentFile(name, contentType) {
   return DOC_EXT.test(name || "");
 }
 
+// Read an audio file's duration in seconds (for voice-usage metering).
+export function getAudioDurationSeconds(file) {
+  return new Promise((resolve) => {
+    try {
+      const url = URL.createObjectURL(file);
+      const audio = document.createElement("audio");
+      audio.preload = "metadata";
+      audio.onloadedmetadata = () => {
+        URL.revokeObjectURL(url);
+        resolve(Math.max(1, Math.ceil(audio.duration || 1)));
+      };
+      audio.onerror = () => {
+        URL.revokeObjectURL(url);
+        resolve(1);
+      };
+      audio.src = url;
+    } catch (e) {
+      resolve(1);
+    }
+  });
+}
+
 // Transcribe an uploaded audio file URL to text.
 export async function transcribeAudioUrl(audioUrl) {
   const res = await base44.integrations.Core.TranscribeAudio({ audio_url: audioUrl });

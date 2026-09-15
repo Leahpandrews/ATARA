@@ -11,7 +11,9 @@ import {
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import ReadAloudButton from "@/components/ReadAloudButton";
-import { isAudioFile, transcribeAudioUrl } from "@/lib/mediaFileUtils";
+import { isAudioFile, transcribeAudioUrl, getAudioDurationSeconds } from "@/lib/mediaFileUtils";
+import { useEntitlements } from "@/hooks/useEntitlements";
+import UpgradeSheet from "@/components/UpgradeSheet";
 
 function iconFor(name, contentType) {
   if (contentType?.startsWith("image/") || /\.(png|jpe?g|gif|webp|svg)$/i.test(name || ""))
@@ -31,7 +33,9 @@ export default function Attachments({ brainDumpId }) {
   const [savingLink, setSavingLink] = useState(false);
   const [audioTranscripts, setAudioTranscripts] = useState({});
   const [transcribing, setTranscribing] = useState(null);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
   const fileInput = useRef(null);
+  const { canUse, trackUsage } = useEntitlements();
 
   const load = async () => {
     try {
@@ -76,18 +80,24 @@ export default function Attachments({ brainDumpId }) {
         content_type: file.type || "",
       });
       if (isAudioFile(file.name, file.type) && created?.id) {
-        setTranscribing(created.id);
-        try {
-          const transcript = await transcribeAudioUrl(up.file_url);
-          if (transcript) {
-            await base44.entities.BrainDump.update(brainDumpId, {
-              transcript,
-              original_audio_url: up.file_url,
-            });
-            setAudioTranscripts((m) => ({ ...m, [created.id]: transcript }));
-          }
-        } catch (e) {}
-        setTranscribing(null);
+        if (!canUse("voice_seconds")) {
+          setUpgradeOpen(true);
+        } else {
+          setTranscribing(created.id);
+          try {
+            const duration = await getAudioDurationSeconds(file);
+            const transcript = await transcribeAudioUrl(up.file_url);
+            if (transcript) {
+              await base44.entities.BrainDump.update(brainDumpId, {
+                transcript,
+                original_audio_url: up.file_url,
+              });
+              setAudioTranscripts((m) => ({ ...m, [created.id]: transcript }));
+            }
+            trackUsage("voice_seconds", duration);
+          } catch (e) {}
+          setTranscribing(null);
+        }
       }
       await load();
     } catch (err) {
@@ -263,6 +273,7 @@ export default function Attachments({ brainDumpId }) {
           <Link2 className="w-4 h-4" /> Paste link
         </button>
       </div>
+      <UpgradeSheet open={upgradeOpen} onClose={() => setUpgradeOpen(false)} feature="voice_seconds" />
     </div>
   );
 }

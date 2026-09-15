@@ -5,6 +5,8 @@ import { motion } from "framer-motion";
 import { ArrowLeft, Sparkles, RefreshCw, Lightbulb, CheckCircle, Heart, Link2, Activity, TrendingUp } from "lucide-react";
 import { weeklyReview } from "@/functions/weeklyReview";
 import ReadAloudButton from "@/components/ReadAloudButton";
+import { useEntitlements } from "@/hooks/useEntitlements";
+import UpgradeSheet from "@/components/UpgradeSheet";
 
 const brainMeta = {
   THINK: { icon: Lightbulb, label: "Think", color: "text-[#8A939F]", bg: "bg-[#8A939F]/20" },
@@ -18,8 +20,17 @@ export default function WeeklyReview() {
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  const [blocked, setBlocked] = useState(false);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const { canUse, trackUsage, loading: entLoading } = useEntitlements();
 
   const generate = async () => {
+    if (!canUse("weekly_review")) {
+      setBlocked(true);
+      setLoading(false);
+      return;
+    }
+    setBlocked(false);
     setLoading(true);
     setError(null);
     try {
@@ -27,6 +38,7 @@ export default function WeeklyReview() {
       const result = res.data || res;
       if (result.error) throw new Error(result.error);
       setData(result);
+      trackUsage("weekly_review");
     } catch (e) {
       const msg = (e.message || "").toLowerCase();
       if (msg.includes("unauthorized") || msg.includes("401")) {
@@ -39,8 +51,37 @@ export default function WeeklyReview() {
   };
 
   useEffect(() => {
+    if (entLoading) return;
     generate();
-  }, []);
+  }, [entLoading]);
+
+  if (blocked) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <div className="flex items-center justify-between px-5 h-14">
+          <BackButton />
+          <h2 className="font-semibold text-foreground">Weekly Review</h2>
+          <div className="w-6" />
+        </div>
+        <div className="flex-1 flex flex-col items-center justify-center px-6 text-center">
+          <div className="w-16 h-16 rounded-3xl bg-primary/10 flex items-center justify-center mb-5">
+            <Sparkles className="w-8 h-8 text-primary" />
+          </div>
+          <h3 className="text-lg font-bold text-foreground">You've used your free Weekly Review</h3>
+          <p className="text-sm text-muted-foreground mt-2 max-w-xs">
+            Your free plan includes one AI Weekly Review per month. Upgrade to ATARA Plus for
+            unlimited full reviews with patterns and recommendations.
+          </p>
+          <Link
+            to="/pricing"
+            className="mt-6 px-6 h-11 rounded-full bg-primary text-primary-foreground font-medium text-sm flex items-center gap-2"
+          >
+            <Sparkles className="w-4 h-4" /> Upgrade to ATARA Plus
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (loading) {
     return (
@@ -263,6 +304,7 @@ export default function WeeklyReview() {
           </button>
         </div>
       )}
+      <UpgradeSheet open={upgradeOpen} onClose={() => setUpgradeOpen(false)} feature="weekly_review" />
     </div>
   );
 }

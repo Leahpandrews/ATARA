@@ -6,9 +6,11 @@ import { MosaicImg } from "@/components/brand/BrandLogos";
 import { base44 } from "@/api/base44Client";
 import { motion, AnimatePresence } from "framer-motion";
 import DictateButton from "@/components/DictateButton";
-import { isAudioFile, isDocumentFile, transcribeAudioUrl, extractFileText } from "@/lib/mediaFileUtils";
+import { isAudioFile, isDocumentFile, transcribeAudioUrl, extractFileText, getAudioDurationSeconds } from "@/lib/mediaFileUtils";
 import ReviewStep from "@/components/capture/ReviewStep";
 import CalendarConfirm from "@/components/capture/CalendarConfirm";
+import { useEntitlements } from "@/hooks/useEntitlements";
+import UpgradeSheet from "@/components/UpgradeSheet";
 
 const compressImage = (file, maxWidth = 1280, quality = 0.7) => {
   return new Promise((resolve) => {
@@ -102,6 +104,8 @@ export default function Capture() {
   const [pendingAuto, setPendingAuto] = useState(false);
   const autoListenDoneRef = useRef(false);
   const [aiName, setAiName] = useState("your AI assistant");
+  const [upgrade, setUpgrade] = useState({ open: false, feature: null });
+  const { canUse, trackUsage } = useEntitlements();
   const [captureSettings, setCaptureSettings] = useState({
     drive_photo_storage: false,
     default_mode: "type",
@@ -245,11 +249,17 @@ export default function Capture() {
 
       // Turn audio recordings and documents into text so the AI can organize them.
       if (isAudioFile(file.name, file.type)) {
-        setFileProcessing("Transcribing audio…");
-        try {
-          const transcript = await transcribeAudioUrl(up.file_url);
-          if (transcript) setText((t) => `${t ? t + " " : ""}${transcript}`);
-        } catch (e) {}
+        if (!canUse("voice_seconds")) {
+          setUpgrade({ open: true, feature: "voice_seconds" });
+        } else {
+          setFileProcessing("Transcribing audio…");
+          try {
+            const duration = await getAudioDurationSeconds(file);
+            const transcript = await transcribeAudioUrl(up.file_url);
+            if (transcript) setText((t) => `${t ? t + " " : ""}${transcript}`);
+            trackUsage("voice_seconds", duration);
+          } catch (e) {}
+        }
       } else if (isDocumentFile(file.name, file.type)) {
         setFileProcessing("Reading document…");
         try {
@@ -335,6 +345,14 @@ export default function Capture() {
   const handleOrganize = async (overrideText) => {
     const inputText = typeof overrideText === "string" ? overrideText : text;
     if (!inputText.trim() && !photoUrl && !fileUrl) return;
+    // Photo & file analysis is a metered AI feature. Audio files are metered under voice
+    // (transcription above), so they don't also consume the photo_doc allowance.
+    const audioAttached = fileUrl && isAudioFile(fileName, fileType);
+    const mediaAnalysis = photoUrl || (fileUrl && !audioAttached);
+    if (mediaAnalysis && !canUse("photo_doc")) {
+      setUpgrade({ open: true, feature: "photo_doc" });
+      return;
+    }
     setStatus("processing");
 
     const tagCount = captureSettings.tag_count ?? 3;
@@ -395,6 +413,7 @@ Respond with JSON containing:
         }
       });
       organized = typeof llmRes === "string" ? JSON.parse(llmRes) : llmRes;
+      if (mediaAnalysis) trackUsage("photo_doc");
     } catch (err) {
       organized = {
         brain_type: "THINK",
@@ -961,6 +980,11 @@ Respond with JSON containing:
           Organize My Thoughts
         </button>
         </div>
+        <UpgradeSheet
+          open={upgrade.open}
+          onClose={() => setUpgrade({ open: false, feature: null })}
+          feature={upgrade.feature}
+        />
         </div>);
 
 }
