@@ -7,7 +7,8 @@ import { Check, Sparkles, Loader2 } from "lucide-react";
 
 const COMPARISON = [
   { feature: "Thought captures", free: "Unlimited", plus: "Unlimited" },
-  { feature: "Think, Do, Remember, Track", free: "Included", plus: "Included" },
+  { feature: "Thoughts auto-organized into Think, Do, Remember, Track", free: "Included", plus: "Included" },
+  { feature: "Custom folders", free: "Standard folders only", plus: "Create, edit & remove" },
   { feature: "Quick Check", free: "Included", plus: "Included" },
   { feature: "Search", free: "Standard keyword / filter", plus: "Smart Search + AI synthesis" },
   { feature: "Reminders", free: "Basic reminders", plus: "Recurring, advanced & location-based*" },
@@ -72,7 +73,8 @@ export default function Pricing() {
             </div>
             <div className="flex-1 space-y-2 text-sm">
               <Row text="Unlimited thought captures" />
-              <Row text="Think, Do, Remember, Track" />
+              <Row text="Auto-organized into Think, Do, Remember, Track" />
+              <Row text="Standard folders (no editing)" />
               <Row text="40 Ask ATARA / month" />
               <Row text="30 min voice / month" />
               <Row text="Standard search" />
@@ -98,6 +100,7 @@ export default function Pricing() {
             </div>
             <div className="flex-1 space-y-2 text-sm">
               <Row text="Everything in Free" />
+              <Row text="Custom folders — create, edit & remove" />
               <Row text="Unlimited Ask ATARA" />
               <Row text="Generous voice allowance" />
               <Row text="Smart Search + AI synthesis" />
