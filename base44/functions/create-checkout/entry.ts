@@ -57,14 +57,18 @@ Deno.serve(async (req: Request) => {
     }
     const base44 = createClientFromRequest(req);
 
-    // Capture the buyer's app-user id IF signed in — but never REQUIRE it. This is the
-    // fulfillment target the webhook grants to; when absent (anonymous buyer) the webhook grants
-    // by the email the buyer enters on Wix's checkout page.
-    let appUser = null;
+    // Require a signed-in user. The Pricing page is behind a login gate, and the webhook
+    // only grants the entitlement when purchase.appUserId is present — so an anonymous caller
+    // could start checkout but would never receive their plan. Rejecting early closes that gap
+    // and prevents strangers from spawning Wix checkout sessions with app credentials.
+    let appUser;
     try {
       appUser = await base44.auth.me();
     } catch (_) {
       appUser = null;
+    }
+    if (!appUser) {
+      return new Response(JSON.stringify({ error: "Authentication required" }), { status: 401 });
     }
 
     const body = await req.json().catch(() => ({}));
