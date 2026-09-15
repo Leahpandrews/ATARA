@@ -4,7 +4,7 @@
 
 export const PLAN_LIMITS = {
   free: {
-    ask_atara: 10,
+    ask_atara: 40,
     voice_seconds: 1800, // 30 minutes
     photo_doc: 5,
     weekly_review: 1,

@@ -13,7 +13,7 @@ const COMPARISON = [
   { feature: "Reminders", free: "Basic reminders", plus: "Recurring, advanced & location-based*" },
   { feature: "Today's Focus", free: "Basic", plus: "Personalized AI-generated focus" },
   { feature: "Weekly Review", free: "Basic summary (1/mo)", plus: "Full AI review, patterns & recommendations" },
-  { feature: "Ask ATARA", free: "10 / month", plus: "Generous monthly allowance" },
+  { feature: "Ask ATARA", free: "40 / month", plus: "Generous monthly allowance" },
   { feature: "Voice capture", free: "30 min / month", plus: "Generous fair-use allowance" },
   { feature: "Photos & files", free: "5 / month", plus: "Larger allowance" },
   { feature: "Integrations", free: "One basic connection", plus: "Multiple integrations & automation" },
@@ -73,7 +73,7 @@ export default function Pricing() {
             <div className="flex-1 space-y-2 text-sm">
               <Row text="Unlimited text thoughts" />
               <Row text="Think, Do, Remember, Track" />
-              <Row text="10 Ask ATARA / month" />
+              <Row text="40 Ask ATARA / month" />
               <Row text="30 min voice / month" />
               <Row text="Standard search" />
             </div>
