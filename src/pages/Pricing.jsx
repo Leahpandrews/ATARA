@@ -162,10 +162,19 @@ export default function Pricing() {
           ))}
         </div>
 
-        <p className="text-[11px] text-muted-foreground/70 px-1 leading-relaxed">
-          *Location-based reminders require the native app and OS permissions — coming soon.
-          Allowances are monthly and reset each cycle. Cancel anytime.
-        </p>
+        <div className="space-y-2 text-[11px] text-muted-foreground/70 px-1 leading-relaxed">
+          <p>
+            *Location-based reminders require the native app and OS permissions — coming soon.
+            Allowances are monthly and reset each cycle. Cancel anytime.
+          </p>
+          <p>
+            †Plus features described as a "generous" or "larger" allowance (Ask ATARA, voice
+            capture, photos &amp; files) are fair-use limits set well above what a typical daily
+            user needs. They exist to keep the service fast and sustainable for everyone rather
+            than as tight caps — if you ever find yourself bumping into one, reach out and we'll
+            take care of you.
+          </p>
+        </div>
       </div>
     </div>
   );
