@@ -1,5 +1,5 @@
 {
-  "name": "Daily Brain Digest Email",
+  "name": "Daily Atara Insights Email",
   "description": "Emails a daily digest of REMEMBER brain thoughts and upcoming DO-brain calendar events.",
   "trigger": {
     "condition": null,
