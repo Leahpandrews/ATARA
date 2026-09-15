@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { X, Plus, Trash2 } from "lucide-react";
 import FolderIconPicker from "@/components/FolderIconPicker";
+import SheetSelect from "@/components/SheetSelect";
 
 const COLORS = ["#747343", "#D7895A", "#E4B762", "#8A939F", "#c47a6a", "#a6841f"];
 
@@ -88,17 +89,18 @@ export default function CreateTrackerSheet({ onClose }) {
                 placeholder="Field name e.g. Glasses"
                 className="flex-1 h-11 rounded-2xl bg-background border border-border/40 px-3 text-sm outline-none"
               />
-              <select
+              <SheetSelect
                 value={f.type}
-                onChange={(e) => updateField(i, { type: e.target.value })}
-                className="h-11 rounded-2xl bg-background border border-border/40 px-2 text-sm outline-none"
-              >
-                <option value="text">Text</option>
-                <option value="number">Number</option>
-                <option value="scale">Scale 1–5</option>
-              </select>
+                onChange={(v) => updateField(i, { type: v })}
+                options={[
+                  { value: "text", label: "Text" },
+                  { value: "number", label: "Number" },
+                  { value: "scale", label: "Scale 1–5" },
+                ]}
+                triggerClassName="rounded-2xl bg-background border border-border/40 px-3 text-sm"
+              />
               {fields.length > 1 && (
-                <button onClick={() => removeField(i)} className="w-9 h-9 flex items-center justify-center text-muted-foreground/50 hover:text-destructive">
+                <button onClick={() => removeField(i)} className="w-11 h-11 flex items-center justify-center text-muted-foreground/50 hover:text-destructive">
                   <Trash2 className="w-4 h-4" />
                 </button>
               )}

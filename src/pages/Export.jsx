@@ -27,14 +27,26 @@ const formatOptions = [
   { value: "csv", label: "CSV", hint: "Spreadsheet-friendly, one file", icon: FileSpreadsheet },
 ];
 
-async function fetchAll() {
-  const results = await Promise.allSettled(
-    SOURCES.map(({ name }) => base44.entities[name].list("-created_date", 100000))
-  );
+async function fetchAll(onProgress) {
   const data = {};
-  results.forEach((r, i) => {
-    data[SOURCES[i].key] = r.status === "fulfilled" ? r.value : [];
-  });
+  for (let i = 0; i < SOURCES.length; i++) {
+    const { name, key } = SOURCES[i];
+    data[key] = [];
+    try {
+      let cursor = null;
+      while (true) {
+        const query = cursor ? { created_date: { $lt: cursor } } : {};
+        const batch = await base44.entities[name].filter(query, "-created_date", 500);
+        data[key].push(...(batch || []));
+        onProgress?.(i + 1, data[key].length);
+        if (!batch || batch.length < 500) break;
+        cursor = batch[batch.length - 1]?.created_date;
+        if (!cursor) break;
+      }
+    } catch (e) {
+      data[key] = [];
+    }
+  }
   return data;
 }
 
@@ -74,6 +86,7 @@ export default function Export() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
+  const [progress, setProgress] = useState({ current: 0, total: SOURCES.length, records: 0 });
 
   const stamp = () => new Date().toISOString().slice(0, 10);
 
@@ -81,8 +94,11 @@ export default function Export() {
     setBusy(true);
     setDone(false);
     setError("");
+    setProgress({ current: 0, total: SOURCES.length, records: 0 });
     try {
-      const data = await fetchAll();
+      const data = await fetchAll((sourceIndex, recordCount) => {
+        setProgress({ current: sourceIndex, total: SOURCES.length, records: recordCount });
+      });
       if (format === "json") {
         const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
         triggerDownload(blob, `atara-export-${stamp()}.json`);
@@ -146,6 +162,15 @@ export default function Export() {
         </SettingCard>
 
         {error && <p className="text-sm text-destructive text-center">{error}</p>}
+
+        {busy && (
+          <div className="flex items-center gap-2 text-sm text-muted-foreground px-1">
+            <Loader2 className="w-4 h-4 animate-spin" />
+            <span>
+              Fetching {SOURCES[progress.current - 1]?.label || ""}… {progress.records} records
+            </span>
+          </div>
+        )}
 
         <Button onClick={handleExport} disabled={busy} className="w-full h-12 rounded-2xl">
           {busy ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : done ? <Check className="w-4 h-4 mr-2" /> : <Download className="w-4 h-4 mr-2" />}

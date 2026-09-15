@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import SettingsSubHeader from "@/components/settings/SettingsSubHeader";
 import SettingCard from "@/components/settings/SettingCard";
 import SettingToggleRow from "@/components/settings/SettingToggleRow";
+import SheetSelect from "@/components/SheetSelect";
 
 const languageOptions = [
   { value: "en-US", label: "English (US)" },
@@ -154,17 +155,12 @@ export default function SettingsVoice() {
             <p className="text-xs text-muted-foreground">
               Language used for speech-to-text dictation.
             </p>
-            <select
+            <SheetSelect
               value={language}
-              onChange={(e) => setLanguage(e.target.value)}
-              className="w-full h-10 rounded-xl bg-muted/30 border border-border/40 px-3 text-sm text-foreground outline-none focus:ring-1 focus:ring-primary"
-            >
-              {languageOptions.map((l) => (
-                <option key={l.value} value={l.value}>
-                  {l.label}
-                </option>
-              ))}
-            </select>
+              onChange={setLanguage}
+              options={languageOptions}
+              triggerClassName="w-full rounded-xl bg-muted/30 border border-border/40 px-3 text-sm text-foreground"
+            />
           </div>
         </SettingCard>
 

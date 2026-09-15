@@ -50,7 +50,7 @@ export default function ConnectButton({ connectorId, label = "Connect", classNam
 
   if (connected) {
     return (
-      <span className={`inline-flex items-center gap-1 text-xs font-medium text-primary ${className}`}>
+      <span className={`inline-flex items-center gap-1 text-sm font-medium text-primary ${className}`}>
         <CheckCircle2 className="w-3.5 h-3.5" /> Connected
       </span>
     );
@@ -62,7 +62,7 @@ export default function ConnectButton({ connectorId, label = "Connect", classNam
         type="button"
         onClick={handleClick}
         disabled={busy}
-        className={`px-4 h-9 rounded-full text-xs font-medium bg-primary text-primary-foreground inline-flex items-center gap-1.5 disabled:opacity-60 ${className}`}
+        className={`px-4 h-11 rounded-full text-sm font-medium bg-primary text-primary-foreground inline-flex items-center gap-1.5 disabled:opacity-60 ${className}`}
       >
         {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Link2 className="w-3.5 h-3.5" />}
         {busy ? "Connecting…" : label}

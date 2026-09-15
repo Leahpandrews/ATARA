@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useReadingLogs, useBooks } from "@/hooks/useTrackerData";
 import moment from "moment";
 import { Plus, Clock, Trash2 } from "lucide-react";
+import SheetSelect from "@/components/SheetSelect";
 
 export default function ReadingTimeLog() {
   const queryClient = useQueryClient();
@@ -58,12 +59,12 @@ export default function ReadingTimeLog() {
       <div className="flex items-center gap-3">
         <div className="flex-1 grid grid-cols-2 gap-2">
           <div className="rounded-2xl bg-card border border-border/30 p-3">
-            <p className="text-xs text-muted-foreground">Today</p>
-            <p className="text-lg font-bold text-foreground">{todayTotal}<span className="text-xs font-medium text-muted-foreground"> min</span></p>
+            <p className="text-sm text-muted-foreground">Today</p>
+            <p className="text-lg font-bold text-foreground">{todayTotal}<span className="text-sm font-medium text-muted-foreground"> min</span></p>
           </div>
           <div className="rounded-2xl bg-card border border-border/30 p-3">
-            <p className="text-xs text-muted-foreground">This week</p>
-            <p className="text-lg font-bold text-foreground">{weekTotal}<span className="text-xs font-medium text-muted-foreground"> min</span></p>
+            <p className="text-sm text-muted-foreground">This week</p>
+            <p className="text-lg font-bold text-foreground">{weekTotal}<span className="text-sm font-medium text-muted-foreground"> min</span></p>
           </div>
         </div>
         <div className="w-12 h-12 rounded-2xl bg-[#747343]/15 flex items-center justify-center shrink-0">
@@ -72,7 +73,7 @@ export default function ReadingTimeLog() {
       </div>
 
       <div className="rounded-2xl bg-muted/30 p-3 space-y-2">
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Log reading time</p>
+        <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Log reading time</p>
         <input
           value={minutes}
           onChange={(e) => setMinutes(e.target.value.replace(/[^0-9]/g, ""))}
@@ -81,16 +82,15 @@ export default function ReadingTimeLog() {
           className="w-full h-11 rounded-2xl bg-card border border-border/30 px-4 text-sm outline-none"
         />
         {books.length > 0 && (
-          <select
+          <SheetSelect
             value={bookId}
-            onChange={(e) => setBookId(e.target.value)}
-            className="w-full h-11 rounded-2xl bg-card border border-border/30 px-3 text-sm outline-none text-foreground"
-          >
-            <option value="">No specific book</option>
-            {books.map((b) => (
-              <option key={b.id} value={b.id}>{b.title}</option>
-            ))}
-          </select>
+            onChange={setBookId}
+            options={[
+              { value: "", label: "No specific book" },
+              ...books.map((b) => ({ value: b.id, label: b.title })),
+            ]}
+            triggerClassName="w-full rounded-2xl bg-card border border-border/30 px-3 text-sm text-foreground"
+          />
         )}
         <input
           value={note}
@@ -109,7 +109,7 @@ export default function ReadingTimeLog() {
 
       {logs.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Recent sessions</p>
+          <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Recent sessions</p>
           {logs.slice(0, 8).map((l) => (
             <div key={l.id} className="flex items-center gap-3 p-3 rounded-2xl bg-card border border-border/30">
               <div className="w-10 h-10 rounded-xl bg-[#747343]/15 flex items-center justify-center shrink-0">
@@ -118,14 +118,14 @@ export default function ReadingTimeLog() {
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-foreground">{l.minutes} minutes</p>
                 {(bookTitle(l.book_id) || l.notes) && (
-                  <p className="text-xs text-muted-foreground truncate">
+                  <p className="text-sm text-muted-foreground truncate">
                     {bookTitle(l.book_id) ? bookTitle(l.book_id) : ""}
                     {bookTitle(l.book_id) && l.notes ? " · " : ""}
                     {l.notes}
                   </p>
                 )}
               </div>
-              <span className="text-xs text-muted-foreground">{moment(l.created_date).fromNow()}</span>
+              <span className="text-sm text-muted-foreground">{moment(l.created_date).fromNow()}</span>
               <button onClick={() => handleDelete(l.id)} className="w-8 h-8 flex items-center justify-center text-muted-foreground/50 hover:text-destructive">
                 <Trash2 className="w-4 h-4" />
               </button>

@@ -6,6 +6,7 @@ import { Slider } from "@/components/ui/slider";
 import SettingsSubHeader from "@/components/settings/SettingsSubHeader";
 import SettingToggleRow from "@/components/settings/SettingToggleRow";
 import SettingCard from "@/components/settings/SettingCard";
+import SheetSelect from "@/components/SheetSelect";
 
 const modeOptions = [
   { value: "type", label: "Type" },
@@ -218,15 +219,12 @@ export default function SettingsCapture() {
           <div className="space-y-2">
             <p className="text-sm font-semibold text-foreground">Voice Language</p>
             <p className="text-xs text-muted-foreground">Language used for speech-to-text dictation.</p>
-            <select
+            <SheetSelect
               value={settings.voice_language}
-              onChange={(e) => update("voice_language", e.target.value)}
-              className="w-full h-10 rounded-xl bg-muted/30 border border-border/40 px-3 text-sm text-foreground outline-none focus:ring-1 focus:ring-primary"
-            >
-              {languageOptions.map((l) => (
-                <option key={l.value} value={l.value}>{l.label}</option>
-              ))}
-            </select>
+              onChange={(v) => update("voice_language", v)}
+              options={languageOptions}
+              triggerClassName="w-full rounded-xl bg-muted/30 border border-border/40 px-3 text-sm text-foreground"
+            />
           </div>
 
           <div className="space-y-2 pt-1">

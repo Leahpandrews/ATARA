@@ -146,7 +146,7 @@ export default function Attachments({ brainDumpId }) {
 
   return (
     <div className="mb-4 rounded-3xl bg-card border border-border/30 p-4">
-      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">
+      <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">
         Files & Links
       </p>
 
@@ -165,10 +165,10 @@ export default function Attachments({ brainDumpId }) {
                   <img
                     src={a.file_url}
                     alt={a.name}
-                    className="w-10 h-10 rounded-lg object-cover shrink-0"
+                    className="w-10 h-11 rounded-lg object-cover shrink-0"
                   />
                 ) : (
-                  <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-11 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                     <Icon className="w-5 h-5 text-primary" />
                   </div>
                 )}
@@ -179,33 +179,33 @@ export default function Attachments({ brainDumpId }) {
                   className="flex-1 min-w-0"
                 >
                   <p className="text-sm font-medium text-foreground truncate">{a.name}</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     {a.kind === "link" ? a.link_url : a.kind}
                   </p>
                 </a>
                 <button
                   onClick={() => remove(a.id)}
-                  className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-destructive shrink-0"
+                  className="w-11 h-11 flex items-center justify-center text-muted-foreground hover:text-destructive shrink-0"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>
               {a.kind === "file" && isAudioFile(a.name, a.content_type) && transcribing === a.id && (
-                <div className="flex items-center gap-2 text-xs text-muted-foreground pl-2">
+                <div className="flex items-center gap-2 text-sm text-muted-foreground pl-2">
                   <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" /> Transcribing…
                 </div>
               )}
               {audioTranscripts[a.id] && (
                 <div className="p-3 rounded-2xl bg-muted/20 border border-border/20">
                   <div className="flex items-center gap-2 mb-1.5">
-                    <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Transcript</span>
+                    <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Transcript</span>
                     <ReadAloudButton
                       text={audioTranscripts[a.id]}
-                      className="px-2 py-1 rounded-full text-[11px] font-medium bg-primary/10 text-primary hover:bg-primary/20"
+                      className="px-2 py-1 rounded-full text-sm font-medium bg-primary/10 text-primary hover:bg-primary/20"
                       label="Read aloud"
                     />
                   </div>
-                  <p className="text-xs text-foreground/80 leading-relaxed whitespace-pre-wrap">{audioTranscripts[a.id]}</p>
+                  <p className="text-sm text-foreground/80 leading-relaxed whitespace-pre-wrap">{audioTranscripts[a.id]}</p>
                 </div>
               )}
               </div>
@@ -220,26 +220,26 @@ export default function Attachments({ brainDumpId }) {
             value={linkUrl}
             onChange={(e) => setLinkUrl(e.target.value)}
             placeholder="Paste a Google Drive, Dropbox, OneDrive… link"
-            className="w-full h-10 rounded-xl bg-card border border-border/30 px-3 text-sm outline-none focus:ring-1 focus:ring-primary"
+            className="w-full h-11 rounded-xl bg-card border border-border/30 px-3 text-sm outline-none focus:ring-1 focus:ring-primary"
             autoFocus
           />
           <input
             value={linkName}
             onChange={(e) => setLinkName(e.target.value)}
             placeholder="Label (optional)"
-            className="w-full h-10 rounded-xl bg-card border border-border/30 px-3 text-sm outline-none focus:ring-1 focus:ring-primary"
+            className="w-full h-11 rounded-xl bg-card border border-border/30 px-3 text-sm outline-none focus:ring-1 focus:ring-primary"
           />
           <div className="flex gap-2">
             <button
               onClick={() => setShowLink(false)}
-              className="flex-1 h-10 rounded-full border border-border/40 text-foreground text-sm font-medium flex items-center justify-center gap-1.5"
+              className="flex-1 h-11 rounded-full border border-border/40 text-foreground text-sm font-medium flex items-center justify-center gap-1.5"
             >
               <X className="w-4 h-4" /> Cancel
             </button>
             <button
               onClick={saveLink}
               disabled={!linkUrl.trim() || savingLink}
-              className="flex-1 h-10 rounded-full bg-primary text-primary-foreground text-sm font-medium disabled:opacity-50"
+              className="flex-1 h-11 rounded-full bg-primary text-primary-foreground text-sm font-medium disabled:opacity-50"
             >
               {savingLink ? "Saving…" : "Save link"}
             </button>

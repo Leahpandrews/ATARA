@@ -12,6 +12,7 @@ import ShareSheet from "@/components/thoughts/ShareSheet";
 import Attachments from "@/components/thoughts/Attachments";
 import DictateButton from "@/components/DictateButton";
 import AskAtara from "@/components/thoughts/AskAtara";
+import SheetSelect from "@/components/SheetSelect";
 
 const fmtCreated = (iso) => {
   if (!iso) return "";
@@ -218,27 +219,21 @@ export default function ThoughtDetail() {
             </div>
 
             <div className="flex flex-wrap gap-2 mb-4">
-              <select
+              <SheetSelect
                 value={form.brain_type}
-                onChange={(e) => setForm({ ...form, brain_type: e.target.value })}
-                className="px-3 py-1.5 rounded-full text-xs font-bold bg-muted text-foreground border border-border/40 outline-none"
-              >
-                {["THINK", "DO", "REMEMBER", "TRACK"].map((b) => (
-                  <option key={b} value={b}>{b}</option>
-                ))}
-              </select>
-              <select
+                onChange={(v) => setForm({ ...form, brain_type: v })}
+                options={["THINK", "DO", "REMEMBER", "TRACK"].map((b) => ({ value: b, label: b }))}
+                triggerClassName="px-4 py-1.5 rounded-full text-sm font-bold bg-muted text-foreground border border-border/40 w-auto"
+              />
+              <SheetSelect
                 value={form.category}
-                onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className="px-3 py-1.5 rounded-full text-xs font-bold bg-muted text-foreground border border-border/40 outline-none"
-              >
-                <option value="">No category</option>
-                {(categories || []).map((c) => (
-                  <option key={c.id || c.name} value={c.name}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => setForm({ ...form, category: v })}
+                options={[
+                  { value: "", label: "No category" },
+                  ...(categories || []).map((c) => ({ value: c.name, label: c.name })),
+                ]}
+                triggerClassName="px-4 py-1.5 rounded-full text-sm font-bold bg-muted text-foreground border border-border/40 w-auto"
+              />
             </div>
 
             <div className="mb-4">

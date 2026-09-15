@@ -29,7 +29,7 @@ export default function CategoryGrid() {
       {categories.length === 0 ? (
         <div className="mx-5 p-6 rounded-3xl border border-dashed border-border/50 text-center">
           <p className="text-sm text-muted-foreground">No categories yet.</p>
-          <p className="text-xs text-muted-foreground/70 mt-1">Add some to organize your thoughts.</p>
+          <p className="text-sm text-muted-foreground/70 mt-1">Add some to organize your thoughts.</p>
         </div>
       ) : (
         <div className="grid grid-cols-3 gap-3 px-5">
@@ -41,8 +41,8 @@ export default function CategoryGrid() {
             >
               <FolderGraphic value={cat.emoji} tileClass="w-9 h-9 rounded-xl flex items-center justify-center" paletteClass={palette[i % palette.length]} iconClass="w-5 h-5" />
               <div>
-                <p className="font-semibold text-xs text-foreground truncate">{cat.name}</p>
-                <p className="text-[10px] text-muted-foreground">{counts[cat.name] || 0} items</p>
+                <p className="font-semibold text-sm text-foreground truncate">{cat.name}</p>
+                <p className="text-sm text-muted-foreground">{counts[cat.name] || 0} items</p>
               </div>
             </Link>
           ))}
@@ -51,8 +51,8 @@ export default function CategoryGrid() {
               <Plus className="w-5 h-5 text-muted-foreground" />
             </div>
             <div>
-              <p className="font-semibold text-xs text-muted-foreground">Add</p>
-              <p className="text-[10px] text-muted-foreground/60">New category</p>
+              <p className="font-semibold text-sm text-muted-foreground">Add</p>
+              <p className="text-sm text-muted-foreground/60">New category</p>
             </div>
           </div>
         </div>

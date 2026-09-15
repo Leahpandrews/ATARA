@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Mic, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import OnboardingActions from "./OnboardingActions";
+import SheetSelect from "@/components/SheetSelect";
 
 const languageOptions = [
   { value: "en-US", label: "English (US)" },
@@ -96,17 +97,12 @@ export default function StepVoice({
 
         <div className="space-y-2">
           <p className="text-sm font-semibold text-foreground">Dictation language</p>
-          <select
+          <SheetSelect
             value={language}
-            onChange={(e) => setLanguage(e.target.value)}
-            className="w-full h-11 rounded-xl bg-muted/30 border border-border/40 px-3 text-sm text-foreground outline-none focus:ring-1 focus:ring-primary"
-          >
-            {languageOptions.map((l) => (
-              <option key={l.value} value={l.value}>
-                {l.label}
-              </option>
-            ))}
-          </select>
+            onChange={setLanguage}
+            options={languageOptions}
+            triggerClassName="w-full rounded-xl bg-muted/30 border border-border/40 px-3 text-sm text-foreground"
+          />
         </div>
       </div>
       <p className="text-xs text-muted-foreground mt-3 leading-relaxed">

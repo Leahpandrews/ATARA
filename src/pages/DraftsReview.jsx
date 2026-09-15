@@ -112,34 +112,49 @@ export default function DraftsReview() {
 
   const confirmItem = async (item) => {
     setBusyId(item.id);
+    const prev = items;
+    setItems((xs) => xs.filter((x) => x.id !== item.id));
     try {
       await base44.entities.BrainDump.update(item.id, {
         processing_status: "confirmed",
         last_saved_at: new Date().toISOString(),
       });
-      await load();
-    } catch (e) {}
+    } catch (e) {
+      setItems(prev);
+    }
     setBusyId(null);
   };
 
   const archiveItem = async (item) => {
     setBusyId(item.id);
+    const prevItems = items;
+    const prevArchived = archived;
+    setItems((xs) => xs.filter((x) => x.id !== item.id));
+    setArchived((xs) => [{ ...item, processing_status: "archived" }, ...xs]);
     try {
       await base44.entities.BrainDump.update(item.id, {
         processing_status: "archived",
         last_saved_at: new Date().toISOString(),
       });
-      await load();
-    } catch (e) {}
+    } catch (e) {
+      setItems(prevItems);
+      setArchived(prevArchived);
+    }
     setBusyId(null);
   };
 
   const deleteItem = async (item) => {
     setBusyId(item.id);
+    const prevItems = items;
+    const prevArchived = archived;
+    setItems((xs) => xs.filter((x) => x.id !== item.id));
+    setArchived((xs) => xs.filter((x) => x.id !== item.id));
     try {
       await base44.entities.BrainDump.delete(item.id);
-      await load();
-    } catch (e) {}
+    } catch (e) {
+      setItems(prevItems);
+      setArchived(prevArchived);
+    }
     setBusyId(null);
   };
 
@@ -154,19 +169,19 @@ export default function DraftsReview() {
     return (
       <div key={item.id} className="p-4 rounded-2xl bg-card border border-border/30 shadow-sm">
         <div className="flex items-start gap-3">
-          <div className={`w-9 h-9 rounded-xl ${meta.bg} flex items-center justify-center shrink-0`}>
+          <div className={`w-11 h-11 rounded-xl ${meta.bg} flex items-center justify-center shrink-0`}>
             <meta.icon className={`w-4 h-4 ${meta.color} ${isInflight ? "animate-spin" : ""}`} />
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-              <span className={`text-xs font-semibold ${meta.color}`}>{meta.label}</span>
-              <span className="text-xs text-muted-foreground/60">·</span>
-              <span className="text-xs text-muted-foreground flex items-center gap-1">
+              <span className={`text-sm font-semibold ${meta.color}`}>{meta.label}</span>
+              <span className="text-sm text-muted-foreground/60">·</span>
+              <span className="text-sm text-muted-foreground flex items-center gap-1">
                 <SrcIcon className="w-3 h-3" /> {item.capture_source?.replace(/_/g, " ") || "capture"}
               </span>
             </div>
             <p className="text-sm font-medium text-foreground line-clamp-2">{preview}</p>
-            <p className="text-xs text-muted-foreground/70 mt-1">
+            <p className="text-sm text-muted-foreground/70 mt-1">
               {timeAgo(item.last_saved_at || item.updated_date || item.created_date)}
               {item.failure_reason ? ` · ${item.failure_reason}` : ""}
             </p>
@@ -176,7 +191,7 @@ export default function DraftsReview() {
           {(isDraft || isFailed) && (
             <button
               onClick={() => resume(item)}
-              className="flex-1 min-w-[110px] h-9 rounded-xl bg-primary text-primary-foreground text-sm font-medium flex items-center justify-center gap-1.5"
+              className="flex-1 min-w-[110px] h-11 rounded-xl bg-primary text-primary-foreground text-sm font-medium flex items-center justify-center gap-1.5"
             >
               <RotateCw className="w-4 h-4" /> {isFailed ? "Retry" : "Resume"}
             </button>
@@ -185,35 +200,35 @@ export default function DraftsReview() {
             <>
               <button
                 onClick={() => navigate(`/thought/${item.id}`)}
-                className="flex-1 min-w-[100px] h-9 rounded-xl bg-muted/50 text-foreground text-sm font-medium flex items-center justify-center gap-1.5"
+                className="flex-1 min-w-[100px] h-11 rounded-xl bg-muted/50 text-foreground text-sm font-medium flex items-center justify-center gap-1.5"
               >
                 Review <ArrowRight className="w-4 h-4" />
               </button>
               <button
                 onClick={() => confirmItem(item)}
                 disabled={busyId === item.id}
-                className="flex-1 min-w-[100px] h-9 rounded-xl bg-primary/10 text-primary text-sm font-medium flex items-center justify-center gap-1.5"
+                className="flex-1 min-w-[100px] h-11 rounded-xl bg-primary/10 text-primary text-sm font-medium flex items-center justify-center gap-1.5"
               >
                 <Check className="w-4 h-4" /> Confirm
               </button>
             </>
           )}
           {isInflight && (
-            <span className="flex-1 h-9 rounded-xl bg-muted/30 text-muted-foreground text-sm font-medium flex items-center justify-center">
+            <span className="flex-1 h-11 rounded-xl bg-muted/30 text-muted-foreground text-sm font-medium flex items-center justify-center">
               {item.processing_status === "uploading" ? "Still uploading…" : "Still processing…"}
             </span>
           )}
           <button
             onClick={() => archiveItem(item)}
             disabled={busyId === item.id}
-            className="h-9 px-3 rounded-xl bg-muted/30 text-muted-foreground text-sm font-medium flex items-center justify-center"
+            className="h-11 px-3 rounded-xl bg-muted/30 text-muted-foreground text-sm font-medium flex items-center justify-center"
           >
             <Archive className="w-4 h-4" />
           </button>
           <button
             onClick={() => deleteItem(item)}
             disabled={busyId === item.id}
-            className="h-9 px-3 rounded-xl bg-destructive/10 text-destructive text-sm font-medium flex items-center justify-center"
+            className="h-11 px-3 rounded-xl bg-destructive/10 text-destructive text-sm font-medium flex items-center justify-center"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -242,7 +257,7 @@ export default function DraftsReview() {
             return (
               <div
                 key={s}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full ${m.bg} ${m.color} text-xs font-medium`}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full ${m.bg} ${m.color} text-sm font-medium`}
               >
                 <m.icon className={`w-3.5 h-3.5 ${s === "uploading" || s === "processing" ? "animate-spin" : ""}`} />
                 {m.label}
@@ -262,7 +277,7 @@ export default function DraftsReview() {
               <Check className="w-7 h-7 text-brand-green" />
             </div>
             <p className="text-sm font-medium text-foreground">All caught up</p>
-            <p className="text-xs text-muted-foreground mt-1">No drafts or items needing review.</p>
+            <p className="text-sm text-muted-foreground mt-1">No drafts or items needing review.</p>
           </div>
         ) : (
           <>

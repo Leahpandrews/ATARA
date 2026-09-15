@@ -61,13 +61,13 @@ function Section({ title, integrations }) {
               <div className="flex-1">
                 <p className="text-sm font-semibold text-foreground">{it.name}</p>
               </div>
-              <span className="text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600">
+              <span className="text-sm font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600">
                 Native
               </span>
             </div>
             <ol className="space-y-1">
               {it.steps.map((st, i) => (
-                <li key={i} className="text-xs text-muted-foreground flex gap-2">
+                <li key={i} className="text-sm text-muted-foreground flex gap-2">
                   <span className="text-foreground/50">{i + 1}.</span> {st}
                 </li>
               ))}
@@ -106,11 +106,11 @@ export default function AddAtaraEverywhere() {
             </div>
             <div>
               <p className="text-sm font-semibold text-foreground">Web Deep Link</p>
-              <p className="text-xs text-muted-foreground">Open Quick Capture with text pre-filled.</p>
+              <p className="text-sm text-muted-foreground">Open Quick Capture with text pre-filled.</p>
             </div>
           </div>
-          <code className="block text-xs bg-muted/40 rounded-lg px-3 py-2 text-foreground break-all">{deepLink}</code>
-          <p className="text-xs text-muted-foreground mt-2">
+          <code className="block text-sm bg-muted/40 rounded-lg px-3 py-2 text-foreground break-all">{deepLink}</code>
+          <p className="text-sm text-muted-foreground mt-2">
             Add <code className="text-foreground">auto=1</code> to process automatically.
           </p>
         </div>
@@ -129,7 +129,7 @@ export default function AddAtaraEverywhere() {
         <div className="p-4 rounded-2xl bg-muted/30 border border-border/30">
           <div className="flex items-start gap-2">
             <CheckCircle2 className="w-4 h-4 text-brand-green shrink-0 mt-0.5" />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               All entry points feed into{" "}
               <span className="text-foreground font-medium">one shared capture pipeline</span>. Native
               integrations require the Atara mobile app (iOS/Android), built outside the web environment.
@@ -146,7 +146,7 @@ export default function AddAtaraEverywhere() {
           </div>
           <div className="flex-1 text-left">
             <p className="text-sm font-medium text-foreground">Quick Capture Settings</p>
-            <p className="text-xs text-muted-foreground">Voice, auto-listen, feedback.</p>
+            <p className="text-sm text-muted-foreground">Voice, auto-listen, feedback.</p>
           </div>
           <ChevronRight className="w-5 h-5 text-muted-foreground/60 shrink-0" />
         </Link>

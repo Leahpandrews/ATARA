@@ -5,45 +5,46 @@ import { BrowserRouter as Router, Navigate, Route, Routes, useLocation } from 'r
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import Home from './pages/Home';
+import { lazy, Suspense } from 'react';
 import Layout from './components/Layout';
-import Capture from './pages/Capture';
-import Categories from './pages/Categories';
-import Profile from './pages/Profile';
-import Search from './pages/Search';
-import Onboarding from './pages/Onboarding';
-import Calendar from './pages/Calendar';
-import ThoughtDetail from './pages/ThoughtDetail';
-import CategoryView from './pages/CategoryView';
-import Track from './pages/Track';
-import BrainView from './pages/BrainView';
-import Settings from './pages/Settings';
-import SettingsGeneral from './pages/SettingsGeneral';
-import Export from './pages/Export';
-import DraftsReview from './pages/DraftsReview';
-import SettingsQuickCapture from './pages/SettingsQuickCapture';
-import AddAtaraEverywhere from './pages/AddAtaraEverywhere';
 import About from './pages/About';
 import Help from './pages/Help';
+import Privacy from './pages/Privacy';
+import Terms from './pages/Terms';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import BrandLoading from '@/components/BrandLoading';
 import RouteMeta from '@/components/RouteMeta';
-import SettingsAI from './pages/SettingsAI';
-import SettingsCapture from './pages/SettingsCapture';
-import SettingsVoice from './pages/SettingsVoice';
-import SettingsIntegrations from './pages/SettingsIntegrations';
-import SettingsThemes from './pages/SettingsThemes';
-import SettingsStorage from './pages/SettingsStorage';
-import SettingsNotifications from './pages/SettingsNotifications';
-import WeeklyReview from './pages/WeeklyReview';
-import TodayFocusReview from './pages/TodayFocusReview';
-import Privacy from './pages/Privacy';
-import Terms from './pages/Terms';
-import Pricing from './pages/Pricing';
-import ThankYou from './pages/ThankYou';
-// Add page imports here
+
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const Home = lazy(() => import('./pages/Home'));
+const Capture = lazy(() => import('./pages/Capture'));
+const Categories = lazy(() => import('./pages/Categories'));
+const Profile = lazy(() => import('./pages/Profile'));
+const Search = lazy(() => import('./pages/Search'));
+const Onboarding = lazy(() => import('./pages/Onboarding'));
+const Calendar = lazy(() => import('./pages/Calendar'));
+const ThoughtDetail = lazy(() => import('./pages/ThoughtDetail'));
+const CategoryView = lazy(() => import('./pages/CategoryView'));
+const Track = lazy(() => import('./pages/Track'));
+const BrainView = lazy(() => import('./pages/BrainView'));
+const Settings = lazy(() => import('./pages/Settings'));
+const SettingsGeneral = lazy(() => import('./pages/SettingsGeneral'));
+const Export = lazy(() => import('./pages/Export'));
+const DraftsReview = lazy(() => import('./pages/DraftsReview'));
+const SettingsQuickCapture = lazy(() => import('./pages/SettingsQuickCapture'));
+const AddAtaraEverywhere = lazy(() => import('./pages/AddAtaraEverywhere'));
+const SettingsAI = lazy(() => import('./pages/SettingsAI'));
+const SettingsCapture = lazy(() => import('./pages/SettingsCapture'));
+const SettingsVoice = lazy(() => import('./pages/SettingsVoice'));
+const SettingsIntegrations = lazy(() => import('./pages/SettingsIntegrations'));
+const SettingsThemes = lazy(() => import('./pages/SettingsThemes'));
+const SettingsStorage = lazy(() => import('./pages/SettingsStorage'));
+const SettingsNotifications = lazy(() => import('./pages/SettingsNotifications'));
+const WeeklyReview = lazy(() => import('./pages/WeeklyReview'));
+const TodayFocusReview = lazy(() => import('./pages/TodayFocusReview'));
+const Pricing = lazy(() => import('./pages/Pricing'));
+const ThankYou = lazy(() => import('./pages/ThankYou'));
 
 const AuthenticatedApp = () => {
   const { isAuthenticated, isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -77,6 +78,7 @@ const AuthenticatedApp = () => {
   }
 
   return (
+    <Suspense fallback={<BrandLoading />}>
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
@@ -116,6 +118,7 @@ const AuthenticatedApp = () => {
       </Route>
       <Route path="*" element={<PageNotFound />} />
     </Routes>
+    </Suspense>
   );
 };
 
