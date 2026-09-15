@@ -42,6 +42,8 @@ export function useEntitlements() {
 
   const plan = entitlement?.plan || "free";
   const isPlus = plan === "plus";
+  const isPremium = plan === "premium";
+  const isPaid = isPlus || isPremium;
   const limits = PLAN_LIMITS[plan] || PLAN_LIMITS.free;
   const usage = {
     ask_atara: entitlement?.usage_ask_atara || 0,
@@ -53,7 +55,7 @@ export function useEntitlements() {
 
   const canUse = useCallback(
     (feature) => {
-      if (PLUS_ONLY_FEATURES.includes(feature)) return isPlus;
+      if (PLUS_ONLY_FEATURES.includes(feature)) return isPaid;
       const limit = limits[feature];
       if (limit === undefined) return true;
       if (limit === Infinity) return true;
@@ -88,6 +90,8 @@ export function useEntitlements() {
     entitlement,
     plan,
     isPlus,
+    isPremium,
+    isPaid,
     loading,
     usage,
     limits,

@@ -21,7 +21,7 @@ export const PRODUCTS: Record<string, PlusProduct> = {
     subscription: {
       frequency: "MONTH",
       title: "ATARA Plus Monthly",
-      description: "Unlimited AI thoughts, voice, reviews, and smart search — billed monthly.",
+      description: "Generous AI allowances for thoughts, voice, reviews, and smart search — billed monthly.",
     },
   },
   plus_yearly: {
@@ -31,7 +31,27 @@ export const PRODUCTS: Record<string, PlusProduct> = {
     subscription: {
       frequency: "YEAR",
       title: "ATARA Plus Yearly",
-      description: "Unlimited AI thoughts, voice, reviews, and smart search — billed annually.",
+      description: "Generous AI allowances for thoughts, voice, reviews, and smart search — billed annually.",
+    },
+  },
+  premium_monthly: {
+    name: "ATARA Premium — Monthly",
+    price: "14.99",
+    currency: "USD",
+    subscription: {
+      frequency: "MONTH",
+      title: "ATARA Premium Monthly",
+      description: "Unlimited AI thoughts, voice, photos, reviews, and smart search — billed monthly.",
+    },
+  },
+  premium_yearly: {
+    name: "ATARA Premium — Yearly",
+    price: "139.99",
+    currency: "USD",
+    subscription: {
+      frequency: "YEAR",
+      title: "ATARA Premium Yearly",
+      description: "Unlimited AI thoughts, voice, photos, reviews, and smart search — billed annually.",
     },
   },
 };

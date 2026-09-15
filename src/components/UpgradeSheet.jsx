@@ -1,11 +1,13 @@
 import { useNavigate } from "react-router-dom";
 import { Sparkles, X } from "lucide-react";
 import { FEATURE_LABELS } from "@/lib/entitlements";
+import { useEntitlements } from "@/hooks/useEntitlements";
 
 // Modal shown when a free user hits a metered limit or tries a Plus-only feature.
 // Routes them to the pricing page to upgrade.
 export default function UpgradeSheet({ open, onClose, feature }) {
   const navigate = useNavigate();
+  const { isPlus } = useEntitlements();
   if (!open) return null;
   const label = FEATURE_LABELS[feature] || "this feature";
 
@@ -29,11 +31,16 @@ export default function UpgradeSheet({ open, onClose, feature }) {
           <Sparkles className="w-6 h-6 text-primary" />
         </div>
         <h3 className="text-lg font-bold text-foreground">
-          {feature === "smart_search" ? "Smart Search is a Plus feature" : "You've reached your free limit"}
+          {isPlus
+            ? "You've reached your Plus limit"
+            : feature === "smart_search"
+            ? "Smart Search is a paid feature"
+            : "You've reached your free limit"}
         </h3>
         <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
-          Your free plan includes a monthly allowance for {label}. Upgrade to ATARA Plus for
-          unlimited use and the full AI experience.
+          {isPlus
+            ? `Your Plus plan includes a monthly allowance for ${label}. Upgrade to ATARA Premium for unlimited use.`
+            : `Your free plan includes a monthly allowance for ${label}. Upgrade to ATARA Plus or Premium for more.`}
         </p>
         <button
           onClick={() => {
@@ -42,7 +49,7 @@ export default function UpgradeSheet({ open, onClose, feature }) {
           }}
           className="w-full h-12 rounded-full bg-primary text-primary-foreground font-medium text-sm mt-5"
         >
-          Upgrade to ATARA Plus
+          {isPlus ? "Upgrade to ATARA Premium" : "See plans & upgrade"}
         </button>
         <button
           onClick={onClose}

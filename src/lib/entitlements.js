@@ -11,6 +11,13 @@ export const PLAN_LIMITS = {
     smart_search: 0,
   },
   plus: {
+    ask_atara: 200,
+    voice_seconds: 7200, // 2 hours
+    photo_doc: 50,
+    weekly_review: 4,
+    smart_search: Infinity,
+  },
+  premium: {
     ask_atara: Infinity,
     voice_seconds: Infinity,
     photo_doc: Infinity,

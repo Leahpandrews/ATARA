@@ -151,12 +151,14 @@ async function handleOrderApproved(db: any, eventData: any): Promise<Response> {
   // duplicate ORDER_APPROVED can't create a second row. subscriptionId is persisted below for
   // later revoke. We grant by purchase.appUserId (ATARA buyers are signed in); if absent we skip
   // — there's no email-keyed claim path for this app.
+  // Resolve the plan from the product id: premium_* → "premium", plus_* → "plus".
+  const plan = purchase.productId?.startsWith("premium") ? "premium" : "plus";
   if (purchase.appUserId) {
     const existing = await db.entities.Entitlement.filter({ user_id: purchase.appUserId });
     const ent = existing?.[0];
     if (ent) {
       await db.entities.Entitlement.update(ent.id, {
-        plan: "plus",
+        plan,
         subscription_status: "active",
         subscription_id: subscriptionId ?? ent.subscription_id ?? null,
         period_start: ent.period_start ?? new Date().toISOString(),
@@ -164,7 +166,7 @@ async function handleOrderApproved(db: any, eventData: any): Promise<Response> {
     } else {
       await db.entities.Entitlement.create({
         user_id: purchase.appUserId,
-        plan: "plus",
+        plan,
         subscription_status: "active",
         subscription_id: subscriptionId ?? null,
         period_start: new Date().toISOString(),

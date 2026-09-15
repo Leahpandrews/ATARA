@@ -10,10 +10,10 @@ export default function ThankYou() {
       <div className="w-16 h-16 rounded-3xl bg-primary/15 flex items-center justify-center mb-5">
         <Sparkles className="w-8 h-8 text-primary" />
       </div>
-      <h1 className="text-2xl font-bold text-foreground">Thank you for joining ATARA Plus!</h1>
+      <h1 className="text-2xl font-bold text-foreground">Thank you for joining ATARA!</h1>
       <p className="text-sm text-muted-foreground mt-2 max-w-sm leading-relaxed">
-        We're confirming your payment. Your premium features will unlock momentarily — head
-        home and enjoy the full ATARA experience.
+        We're confirming your payment. Your new features will unlock momentarily — head home
+        and enjoy the full ATARA experience.
       </p>
       <Link
         to="/home"

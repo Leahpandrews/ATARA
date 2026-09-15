@@ -10,7 +10,8 @@
       "type": "string",
       "enum": [
         "free",
-        "plus"
+        "plus",
+        "premium"
       ],
       "default": "free"
     },

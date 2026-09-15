@@ -6,25 +6,23 @@ import { base44 } from "@/api/base44Client";
 import { Check, Sparkles, Loader2 } from "lucide-react";
 
 const COMPARISON = [
-  { feature: "Thought captures", free: "Unlimited", plus: "Unlimited" },
-  { feature: "Thoughts auto-organized into Think, Do, Remember, Track", free: "Included", plus: "Included" },
-  { feature: "Custom folders", free: "Standard folders only", plus: "Create, edit & remove" },
-  { feature: "Quick Check", free: "Included", plus: "Included" },
-  { feature: "Search", free: "Standard keyword / filter", plus: "Smart Search + AI synthesis" },
-  { feature: "Reminders", free: "Basic reminders", plus: "Recurring, advanced & location-based*" },
-  { feature: "Today's Focus", free: "Basic", plus: "Personalized AI-generated focus" },
-  { feature: "Weekly Review", free: "Basic summary (1/mo)", plus: "Full AI review, patterns & recommendations" },
-  { feature: "Ask ATARA", free: "40 / month", plus: "Generous monthly allowance" },
-  { feature: "Voice capture", free: "30 min / month", plus: "Generous fair-use allowance" },
-  { feature: "Photos & files", free: "5 / month", plus: "Larger allowance" },
-  { feature: "Integrations", free: "One basic connection", plus: "Multiple integrations & automation" },
-  { feature: "Export & History", free: "Included", plus: "Included" },
-  { feature: "Themes & customization", free: "Basic", plus: "Premium customization" },
-  { feature: "Support", free: "Standard", plus: "Priority" },
+  { feature: "Thought captures", free: "Unlimited", plus: "Unlimited", premium: "Unlimited" },
+  { feature: "Auto-organized into Think, Do, Remember, Track", free: "Included", plus: "Included", premium: "Included" },
+  { feature: "Custom folders", free: "Standard only", plus: "Create, edit & remove", premium: "Create, edit & remove" },
+  { feature: "Ask ATARA", free: "40 / month", plus: "200 / month", premium: "Unlimited" },
+  { feature: "Voice capture", free: "30 min / month", plus: "2 hours / month", premium: "Unlimited" },
+  { feature: "Photos & files", free: "5 / month", plus: "50 / month", premium: "Unlimited" },
+  { feature: "Smart Search + AI synthesis", free: "—", plus: "Included", premium: "Included" },
+  { feature: "Weekly Review", free: "1 / month", plus: "4 / month (weekly)", premium: "Unlimited" },
+  { feature: "Today's Focus AI", free: "—", plus: "Included", premium: "Included" },
+  { feature: "Reminders", free: "Basic", plus: "Recurring & advanced", premium: "Recurring & advanced" },
+  { feature: "Integrations", free: "One basic", plus: "Multiple", premium: "Multiple" },
+  { feature: "Themes", free: "Basic", plus: "Premium", premium: "Premium" },
+  { feature: "Support", free: "Standard", plus: "Priority", premium: "Priority" },
 ];
 
 export default function Pricing() {
-  const { isPlus, loading } = useEntitlements();
+  const { isPlus, isPremium } = useEntitlements();
   const { toast } = useToast();
   const [checkingOut, setCheckingOut] = useState(null);
 
@@ -52,17 +50,17 @@ export default function Pricing() {
       <div className="px-5 space-y-6">
         <div className="text-center pt-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-3">
-            <Sparkles className="w-3.5 h-3.5" /> ATARA Plus
+            <Sparkles className="w-3.5 h-3.5" /> ATARA Plans
           </div>
-          <h1 className="text-2xl font-bold text-foreground">Fall in love, then go unlimited</h1>
+          <h1 className="text-2xl font-bold text-foreground">Start free, upgrade when you're ready</h1>
           <p className="text-sm text-muted-foreground mt-2 max-w-md mx-auto leading-relaxed">
-            Free forever for everyday thinking. Upgrade for unlimited AI, voice, and the full
-            review experience.
+            Free forever for everyday thinking. Plus gives you generous AI allowances. Premium
+            makes it all unlimited.
           </p>
         </div>
 
         {/* Plan cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
           {/* Free */}
           <div className="rounded-3xl bg-card border border-border/30 p-5 flex flex-col">
             <h3 className="text-base font-bold text-foreground">ATARA Free</h3>
@@ -81,7 +79,7 @@ export default function Pricing() {
             </div>
             <div className="mt-5">
               <div className="w-full h-11 rounded-full border border-border/40 text-sm font-medium text-muted-foreground flex items-center justify-center">
-                {isPlus ? "Your previous plan" : "Your current plan"}
+                {!isPlus && !isPremium ? "Your current plan" : "Your previous plan"}
               </div>
             </div>
           </div>
@@ -89,10 +87,10 @@ export default function Pricing() {
           {/* Plus */}
           <div className="rounded-3xl bg-gradient-to-br from-primary/10 to-accent/10 border border-primary/30 p-5 flex flex-col relative">
             <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-wide">
-              Recommended
+              Most popular
             </div>
             <h3 className="text-base font-bold text-foreground">ATARA Plus</h3>
-            <p className="text-xs text-muted-foreground mt-0.5">Everything, unlocked</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Generous AI allowances</p>
             <div className="mt-3 mb-4">
               <span className="text-3xl font-bold text-foreground">$7.99</span>
               <span className="text-sm text-muted-foreground">/month</span>
@@ -101,15 +99,20 @@ export default function Pricing() {
             <div className="flex-1 space-y-2 text-sm">
               <Row text="Everything in Free" />
               <Row text="Custom folders — create, edit & remove" />
-              <Row text="Unlimited Ask ATARA" />
-              <Row text="Generous voice allowance" />
+              <Row text="200 Ask ATARA / month" />
+              <Row text="2 hours voice / month" />
+              <Row text="50 photos & files / month" />
               <Row text="Smart Search + AI synthesis" />
-              <Row text="Full AI Weekly & Today reviews" />
+              <Row text="Weekly AI reviews" />
             </div>
             <div className="mt-5 space-y-2">
               {isPlus ? (
                 <div className="w-full h-11 rounded-full bg-primary/15 text-primary text-sm font-semibold flex items-center justify-center gap-1.5">
                   <Check className="w-4 h-4" /> You're on ATARA Plus
+                </div>
+              ) : isPremium ? (
+                <div className="w-full h-11 rounded-full bg-primary/15 text-primary text-sm font-semibold flex items-center justify-center gap-1.5">
+                  <Check className="w-4 h-4" /> Included in your plan
                 </div>
               ) : (
                 <>
@@ -139,40 +142,119 @@ export default function Pricing() {
               )}
             </div>
           </div>
+
+          {/* Premium */}
+          <div className="rounded-3xl bg-gradient-to-br from-accent/15 to-primary/10 border border-accent/40 p-5 flex flex-col relative">
+            <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-accent text-accent-foreground text-[10px] font-bold uppercase tracking-wide">
+              Unlimited
+            </div>
+            <h3 className="text-base font-bold text-foreground">ATARA Premium</h3>
+            <p className="text-xs text-muted-foreground mt-0.5">Everything, truly unlimited</p>
+            <div className="mt-3 mb-4">
+              <span className="text-3xl font-bold text-foreground">$14.99</span>
+              <span className="text-sm text-muted-foreground">/month</span>
+              <span className="text-xs text-muted-foreground ml-2">$139.99/year</span>
+            </div>
+            <div className="flex-1 space-y-2 text-sm">
+              <Row text="Everything in Plus" />
+              <Row text="Unlimited Ask ATARA" />
+              <Row text="Unlimited voice capture" />
+              <Row text="Unlimited photos & files" />
+              <Row text="Unlimited weekly reviews" />
+              <Row text="Smart Search + AI synthesis" />
+              <Row text="Priority support" />
+            </div>
+            <div className="mt-5 space-y-2">
+              {isPremium ? (
+                <div className="w-full h-11 rounded-full bg-accent/20 text-accent text-sm font-semibold flex items-center justify-center gap-1.5">
+                  <Check className="w-4 h-4" /> You're on ATARA Premium
+                </div>
+              ) : isPlus ? (
+                <>
+                  <button
+                    onClick={() => subscribe("premium_monthly")}
+                    disabled={!!checkingOut}
+                    className="w-full h-11 rounded-full bg-accent text-accent-foreground font-medium text-sm flex items-center justify-center gap-2 disabled:opacity-60"
+                  >
+                    {checkingOut === "premium_monthly" ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <>Upgrade — $14.99/month</>
+                    )}
+                  </button>
+                  <button
+                    onClick={() => subscribe("premium_yearly")}
+                    disabled={!!checkingOut}
+                    className="w-full h-11 rounded-full bg-card border border-border/40 text-foreground font-medium text-sm flex items-center justify-center gap-2 disabled:opacity-60"
+                  >
+                    {checkingOut === "premium_yearly" ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <>Best value — $139.99/year</>
+                    )}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    onClick={() => subscribe("premium_monthly")}
+                    disabled={!!checkingOut}
+                    className="w-full h-11 rounded-full bg-accent text-accent-foreground font-medium text-sm flex items-center justify-center gap-2 disabled:opacity-60"
+                  >
+                    {checkingOut === "premium_monthly" ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <>Go Premium — $14.99/month</>
+                    )}
+                  </button>
+                  <button
+                    onClick={() => subscribe("premium_yearly")}
+                    disabled={!!checkingOut}
+                    className="w-full h-11 rounded-full bg-card border border-border/40 text-foreground font-medium text-sm flex items-center justify-center gap-2 disabled:opacity-60"
+                  >
+                    {checkingOut === "premium_yearly" ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <>Best value — $139.99/year</>
+                    )}
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
         </div>
 
         {/* Full comparison */}
-        <div className="rounded-3xl bg-card border border-border/30 overflow-hidden">
-          <div className="grid grid-cols-3 px-4 py-3 border-b border-border/30 bg-muted/30">
+        <div className="rounded-3xl bg-card border border-border/30 overflow-hidden overflow-x-auto">
+          <div className="grid grid-cols-4 min-w-[480px] px-4 py-3 border-b border-border/30 bg-muted/30">
             <div className="text-xs font-semibold text-muted-foreground">Feature</div>
             <div className="text-xs font-semibold text-foreground text-center">Free</div>
             <div className="text-xs font-semibold text-primary text-center">Plus</div>
+            <div className="text-xs font-semibold text-accent text-center">Premium</div>
           </div>
           {COMPARISON.map((row, i) => (
             <div
               key={row.feature}
-              className={`grid grid-cols-3 px-4 py-3 text-xs ${
+              className={`grid grid-cols-4 min-w-[480px] px-4 py-3 text-xs ${
                 i % 2 === 1 ? "bg-muted/15" : ""
               } border-b border-border/15 last:border-0`}
             >
               <div className="text-foreground font-medium">{row.feature}</div>
               <div className="text-muted-foreground text-center">{row.free}</div>
               <div className="text-foreground text-center font-medium">{row.plus}</div>
+              <div className="text-foreground text-center font-semibold">{row.premium}</div>
             </div>
           ))}
         </div>
 
         <div className="space-y-2 text-[11px] text-muted-foreground/70 px-1 leading-relaxed">
           <p>
-            *Location-based reminders require the native app and OS permissions — coming soon.
-            Allowances are monthly and reset each cycle. Cancel anytime.
+            Allowances are monthly and reset each cycle. Cancel anytime. Prices in USD.
           </p>
           <p>
-            †Plus features described as a "generous" or "larger" allowance (Ask ATARA, voice
-            capture, photos &amp; files) are fair-use limits set well above what a typical daily
-            user needs. They exist to keep the service fast and sustainable for everyone rather
-            than as tight caps — if you ever find yourself bumping into one, reach out and we'll
-            take care of you.
+            †Plus allowances (200 Ask ATARA, 2 hours voice, 50 photos &amp; files, 4 weekly reviews
+            per month) are set well above what a typical daily user needs. Premium removes those
+            caps entirely for truly unlimited use.
           </p>
         </div>
       </div>
