@@ -68,21 +68,18 @@ Deno.serve(async (req) => {
     }
     const file = await uploadRes.json();
 
-    // Make the file viewable by anyone with the link so it renders in <img>
+    // The Drive file stays PRIVATE (no `anyone` reader permission) — granting public
+    // access would expose the user's personal photos to anyone with the link. Instead,
+    // upload a display copy to the app's public storage so it renders in <img> tags.
+    let photoUrl = null;
     try {
-      await fetch(`https://www.googleapis.com/drive/v3/files/${file.id}/permissions`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ type: 'anyone', role: 'reader' }),
-      });
+      const displayFile = new File([bytes], fileName || 'atara-capture.jpg', { type: mime });
+      const up = await base44.asServiceRole.integrations.Core.UploadPublicFile({ file: displayFile });
+      photoUrl = up?.file_url ?? null;
     } catch (e) {
-      // non-fatal
+      // non-fatal — caller falls back to app storage on its own
     }
 
-    const photoUrl = `https://lh3.googleusercontent.com/d/${file.id}`;
     return Response.json({
       drive_file_id: file.id,
       photo_url: photoUrl,
