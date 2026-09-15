@@ -6,7 +6,7 @@ import { base44 } from "@/api/base44Client";
 import { Check, Sparkles, Loader2 } from "lucide-react";
 
 const COMPARISON = [
-  { feature: "Text thoughts", free: "Unlimited", plus: "Unlimited" },
+  { feature: "Thought captures", free: "Unlimited", plus: "Unlimited" },
   { feature: "Think, Do, Remember, Track", free: "Included", plus: "Included" },
   { feature: "Quick Check", free: "Included", plus: "Included" },
   { feature: "Search", free: "Standard keyword / filter", plus: "Smart Search + AI synthesis" },
@@ -71,7 +71,7 @@ export default function Pricing() {
               <span className="text-sm text-muted-foreground">/month</span>
             </div>
             <div className="flex-1 space-y-2 text-sm">
-              <Row text="Unlimited text thoughts" />
+              <Row text="Unlimited thought captures" />
               <Row text="Think, Do, Remember, Track" />
               <Row text="40 Ask ATARA / month" />
               <Row text="30 min voice / month" />
