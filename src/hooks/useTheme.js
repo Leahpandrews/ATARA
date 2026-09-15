@@ -34,14 +34,14 @@ export function useTheme() {
   useEffect(() => {
     let cleanup;
     (async () => {
-      let mode = "light";
+      let mode = "system";
       let colorId = "sage";
       let fontId = "atara";
       let fontSize = "normal";
 
       try {
         const me = await base44.auth.me();
-        mode = me.theme_mode || "light";
+        mode = me.theme_mode || "system";
         colorId = me.theme_color || "sage";
         fontId = me.theme_font || "atara";
         fontSize = me.theme_font_size || "normal";

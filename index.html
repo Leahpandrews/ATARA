@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>ATARA App — Where every thought belongs</title>
     <meta name="description" content="ATARA is an AI-powered organization and productivity app that helps users capture and organize thoughts, tasks, reminders, ideas, lists, and personal information in one place. Its AI features help categorize information and surface relevant content. Users may optionally connect Google services such as Gmail, Google Calendar, and Google Drive. ATARA accesses Google user data only after the user grants permission and only to provide the features the user requests." />
     <link rel="canonical" href="https://ataraapp.com/" />
@@ -37,6 +37,15 @@
         </div>
       </noscript>
     </div>
+    <script>
+      (function () {
+        try {
+          if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+            document.documentElement.classList.add("dark");
+          }
+        } catch (e) {}
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

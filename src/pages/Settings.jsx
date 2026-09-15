@@ -17,18 +17,21 @@ import {
   Share2,
   HelpCircle,
   Info,
+  Trash2,
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { colorSchemes } from "@/components/settings/themePresets";
+import DeleteAccountDialog from "@/components/settings/DeleteAccountDialog";
 
 export default function Settings() {
   const [themeLabel, setThemeLabel] = useState("Light");
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   useEffect(() => {
     (async () => {
       try {
         const me = await base44.auth.me();
-        const mode = me.theme_mode || "light";
+        const mode = me.theme_mode || "system";
         const color = colorSchemes.find((c) => c.id === (me.theme_color || "sage"));
         const modeLabel = mode.charAt(0).toUpperCase() + mode.slice(1);
         setThemeLabel(color ? `${color.name} · ${modeLabel}` : modeLabel);
@@ -57,6 +60,7 @@ export default function Settings() {
       { label: "Storage", icon: HardDrive, to: "/settings/storage" },
       { label: "Export", icon: Download, to: "/settings/export" },
       { label: "Drafts & Review", icon: Inbox, to: "/drafts" },
+      { label: "Delete Account", icon: Trash2, action: "delete-account", danger: true },
     ],
   },
   {
@@ -81,26 +85,41 @@ export default function Settings() {
           <div key={section.title}>
             <h3 className="text-base font-bold text-foreground mb-2 px-1">{section.title}</h3>
             <div className="rounded-3xl bg-card border border-border/30 shadow-sm overflow-hidden divide-y divide-border/30">
-              {section.items.map((item) => (
-                <Link
-                  key={item.label}
-                  to={item.to}
-                  className="w-full flex items-center gap-4 px-4 py-4 hover:bg-muted/40 transition-colors text-left"
-                >
-                  <div className="w-9 h-9 rounded-xl bg-muted/50 flex items-center justify-center shrink-0">
-                    <item.icon className="w-5 h-5 text-foreground" />
-                  </div>
-                  <span className="flex-1 text-sm font-medium text-foreground">{item.label}</span>
-                  {item.value && (
-                    <span className="text-sm text-muted-foreground">{item.value}</span>
-                  )}
-                  <ChevronRight className="w-5 h-5 text-muted-foreground/60 shrink-0" />
-                </Link>
-              ))}
+              {section.items.map((item) =>
+                item.action ? (
+                  <button
+                    key={item.label}
+                    onClick={() => item.action === "delete-account" && setDeleteOpen(true)}
+                    className="w-full flex items-center gap-4 px-4 py-4 hover:bg-muted/40 transition-colors text-left"
+                  >
+                    <div className="w-9 h-9 rounded-xl bg-destructive/10 flex items-center justify-center shrink-0">
+                      <item.icon className="w-5 h-5 text-destructive" />
+                    </div>
+                    <span className="flex-1 text-sm font-medium text-destructive">{item.label}</span>
+                    <ChevronRight className="w-5 h-5 text-muted-foreground/60 shrink-0" />
+                  </button>
+                ) : (
+                  <Link
+                    key={item.label}
+                    to={item.to}
+                    className="w-full flex items-center gap-4 px-4 py-4 hover:bg-muted/40 transition-colors text-left"
+                  >
+                    <div className="w-9 h-9 rounded-xl bg-muted/50 flex items-center justify-center shrink-0">
+                      <item.icon className="w-5 h-5 text-foreground" />
+                    </div>
+                    <span className="flex-1 text-sm font-medium text-foreground">{item.label}</span>
+                    {item.value && (
+                      <span className="text-sm text-muted-foreground">{item.value}</span>
+                    )}
+                    <ChevronRight className="w-5 h-5 text-muted-foreground/60 shrink-0" />
+                  </Link>
+                )
+              )}
             </div>
           </div>
         ))}
       </div>
+      <DeleteAccountDialog open={deleteOpen} onOpenChange={setDeleteOpen} />
     </div>
   );
 }
