@@ -4,9 +4,13 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
 
-    // This function is invoked by a scheduled workflow (Check Due Reminders) which has
-    // no user session — it processes reminders across ALL users. Do NOT add an auth
-    // check here; it would block the cron trigger and silently stop all reminder emails.
+    // Scheduled task: authenticate the caller and require admin role. The workflow
+    // runner invokes this with an admin session, so the cron trigger still works;
+    // external callers without a valid session get 401, non-admins get 403.
+    const user = await base44.auth.me();
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
+
     // Find all pending reminders that haven't been emailed yet
     const reminders = await base44.asServiceRole.entities.Reminder.filter(
       { status: 'pending' },
