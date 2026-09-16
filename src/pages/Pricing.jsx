@@ -3,7 +3,18 @@ import BackButton from "@/components/BackButton";
 import { useEntitlements } from "@/hooks/useEntitlements";
 import { useToast } from "@/components/ui/use-toast";
 import { base44 } from "@/api/base44Client";
-import { Check, Sparkles, Loader2 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Check, Sparkles, Loader2, XCircle } from "lucide-react";
 
 const COMPARISON = [
   { feature: "Thought captures", free: "Unlimited", plus: "Unlimited", premium: "Unlimited" },
@@ -22,9 +33,30 @@ const COMPARISON = [
 ];
 
 export default function Pricing() {
-  const { isPlus, isPremium } = useEntitlements();
+  const { entitlement, isPlus, isPremium, isPaid, reload } = useEntitlements();
   const { toast } = useToast();
   const [checkingOut, setCheckingOut] = useState(null);
+  const [canceling, setCanceling] = useState(false);
+
+  const subStatus = entitlement?.subscription_status || "none";
+  const alreadyCanceled = subStatus === "canceled";
+
+  const cancelSubscription = async () => {
+    setCanceling(true);
+    try {
+      const res = await base44.functions.invoke("cancel-subscription", {});
+      if (res?.data?.error) throw new Error(res.data.error);
+      await reload();
+      toast({
+        description: alreadyCanceled
+          ? "Subscription canceled. You'll keep access until your current cycle ends."
+          : "Auto-renewal turned off. You'll keep access until your current cycle ends.",
+      });
+    } catch (e) {
+      toast({ description: "Couldn't cancel subscription. Please try again." });
+    }
+    setCanceling(false);
+  };
 
   const subscribe = async (productId) => {
     setCheckingOut(productId);
@@ -223,6 +255,67 @@ export default function Pricing() {
             </div>
           </div>
         </div>
+
+        {/* Manage subscription — only for paid users */}
+        {isPaid && (
+          <div className="rounded-3xl bg-card border border-border/30 p-5">
+            <h3 className="text-base font-bold text-foreground mb-1">Manage Subscription</h3>
+            {alreadyCanceled ? (
+              <div className="flex items-start gap-3 mt-3">
+                <div className="w-10 h-10 rounded-2xl bg-muted/50 flex items-center justify-center shrink-0">
+                  <XCircle className="w-5 h-5 text-muted-foreground" />
+                </div>
+                <div className="flex-1">
+                  <p className="text-sm font-medium text-foreground">Auto-renewal is off</p>
+                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                    Your subscription is canceled. You'll keep {isPremium ? "Premium" : "Plus"} access
+                    until your current billing cycle ends, then automatically move to the Free plan.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <>
+                <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
+                  You're on ATARA {isPremium ? "Premium" : "Plus"}. Cancel anytime — you'll keep access
+                  until the end of your current billing cycle, then move to the Free plan.
+                </p>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <button
+                      disabled={canceling}
+                      className="mt-4 w-full h-11 rounded-full border border-destructive/30 text-destructive text-sm font-medium flex items-center justify-center gap-2 hover:bg-destructive/5 transition-colors disabled:opacity-60"
+                    >
+                      {canceling ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        "Cancel subscription"
+                      )}
+                    </button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent className="rounded-3xl">
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Cancel your subscription?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        You'll keep {isPremium ? "Premium" : "Plus"} access until the end of your
+                        current billing cycle. After that, you'll automatically move to the Free plan
+                        with reduced AI allowances. You can resubscribe anytime.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel className="rounded-full">Keep plan</AlertDialogCancel>
+                      <AlertDialogAction
+                        onClick={cancelSubscription}
+                        className="rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                      >
+                        Yes, cancel subscription
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </>
+            )}
+          </div>
+        )}
 
         {/* Full comparison — desktop grid */}
         <div className="hidden lg:block rounded-3xl bg-card border border-border/30 overflow-hidden">
