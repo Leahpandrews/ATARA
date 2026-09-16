@@ -32,7 +32,7 @@ export default function CategoryGrid() {
           <p className="text-sm text-muted-foreground/70 mt-1">Add some to organize your thoughts.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-3 gap-3 px-5">
+        <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3 px-5">
           {categories.map((cat, i) => (
             <Link
               key={cat.id || cat.name}

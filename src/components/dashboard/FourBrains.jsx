@@ -28,7 +28,7 @@ export default function FourBrains() {
           View all
         </Link>
       </div>
-      <div className="grid grid-cols-2 gap-3 px-5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 px-5">
         {brains.map((brain) => {
           const to = brain.label === "TRACK" ? "/track" : `/brain/${brain.label.toLowerCase()}`;
           return (
