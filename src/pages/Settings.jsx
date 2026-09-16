@@ -18,6 +18,7 @@ import {
   HelpCircle,
   Info,
   Trash2,
+  BarChart3,
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { colorSchemes } from "@/components/settings/themePresets";
@@ -50,6 +51,7 @@ export default function Settings() {
       { label: "AI Preferences", icon: Sparkles, to: "/settings/ai" },
       { label: "Themes", icon: Palette, value: themeLabel, to: "/settings/themes" },
       { label: "Plans & Billing", icon: Sparkles, to: "/pricing" },
+      { label: "Usage", icon: BarChart3, to: "/usage" },
       { label: "Quick Capture", icon: Zap, to: "/settings/quick-capture" },
       { label: "Add Atara Everywhere", icon: Share2, to: "/add-atara-everywhere" },
     ],

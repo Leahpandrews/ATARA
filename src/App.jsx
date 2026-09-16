@@ -44,6 +44,7 @@ const SettingsNotifications = lazy(() => import('./pages/SettingsNotifications')
 const WeeklyReview = lazy(() => import('./pages/WeeklyReview'));
 const TodayFocusReview = lazy(() => import('./pages/TodayFocusReview'));
 const Pricing = lazy(() => import('./pages/Pricing'));
+const Usage = lazy(() => import('./pages/Usage'));
 const ThankYou = lazy(() => import('./pages/ThankYou'));
 
 const AuthenticatedApp = () => {
@@ -110,6 +111,7 @@ const AuthenticatedApp = () => {
         <Route path="/settings/storage" element={<SettingsStorage />} />
         <Route path="/settings/export" element={<Export />} />
         <Route path="/pricing" element={<Pricing />} />
+        <Route path="/usage" element={<Usage />} />
         <Route path="/drafts" element={<DraftsReview />} />
         <Route path="/settings/quick-capture" element={<SettingsQuickCapture />} />
         <Route path="/add-atara-everywhere" element={<AddAtaraEverywhere />} />
