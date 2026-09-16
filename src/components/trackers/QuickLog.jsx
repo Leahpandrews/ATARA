@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@/components/ui/use-toast";
+import { useOptimisticMutation, tempEntry } from "@/hooks/useOptimisticMutation";
 import DictateButton from "@/components/DictateButton";
 import { Sparkles, Loader2, CheckCircle } from "lucide-react";
 
@@ -12,7 +13,31 @@ export default function QuickLog() {
   const [text, setText] = useState("");
   const [status, setStatus] = useState("idle"); // idle | processing | done
   const [result, setResult] = useState(null);
-  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const createMood = useOptimisticMutation({
+    queryKey: ["moodEntries"],
+    mutationFn: (data) => base44.entities.MoodEntry.create(data),
+    updateCache: (old, data) => [tempEntry(data), ...(old || [])],
+    toastMsg: "Couldn't save entry. Please try again.",
+  });
+  const createSymptom = useOptimisticMutation({
+    queryKey: ["symptomEntries"],
+    mutationFn: (data) => base44.entities.SymptomEntry.create(data),
+    updateCache: (old, data) => [tempEntry(data), ...(old || [])],
+    toastMsg: "Couldn't save entry. Please try again.",
+  });
+  const createHabit = useOptimisticMutation({
+    queryKey: ["habits"],
+    mutationFn: (data) => base44.entities.HabitEntry.create(data),
+    updateCache: (old, data) => [tempEntry(data), ...(old || [])],
+    toastMsg: "Couldn't save entry. Please try again.",
+  });
+  const updateHabit = useOptimisticMutation({
+    queryKey: ["habits"],
+    mutationFn: ({ id, updates }) => base44.entities.HabitEntry.update(id, updates),
+    updateCache: (old, { id, updates }) => (old || []).map((h) => (h.id === id ? { ...h, ...updates } : h)),
+    toastMsg: "Couldn't update habit. Please try again.",
+  });
 
   const handleLog = async () => {
     if (!text.trim()) return;
@@ -54,24 +79,22 @@ Examples:
 
       let summary = "";
       if (parsed.tracker === "mood") {
-        await base44.entities.MoodEntry.create({
+        await createMood.mutateAsync({
           mood: parsed.mood || "Okay",
           rating: parsed.rating || 3,
           notes: parsed.notes || text,
         });
         summary = `Logged mood: ${parsed.mood || "Okay"} (${parsed.rating || 3}/5)`;
-        queryClient.invalidateQueries({ queryKey: ["moodEntries"] });
       } else if (parsed.tracker === "symptom") {
-        await base44.entities.SymptomEntry.create({
+        await createSymptom.mutateAsync({
           symptom: parsed.symptom || "Unknown",
           severity: parsed.severity || 3,
           notes: parsed.notes || "",
         });
         summary = `Logged symptom: ${parsed.symptom || "Unknown"} (${parsed.severity || 3}/5)`;
-        queryClient.invalidateQueries({ queryKey: ["symptomEntries"] });
       } else if (parsed.tracker === "habit") {
         if (parsed.action === "add") {
-          await base44.entities.HabitEntry.create({
+          await createHabit.mutateAsync({
             name: parsed.habit_name || "New habit",
             streak: 0,
             last_completed_date: "",
@@ -89,20 +112,22 @@ Examples:
             const newStreak = isDoneToday
               ? Math.max(0, (match.streak || 0) - 1)
               : (match.streak || 0) + 1;
-            await base44.entities.HabitEntry.update(match.id, {
-              streak: newStreak,
-              last_completed_date: isDoneToday ? "" : today,
+            await updateHabit.mutateAsync({
+              id: match.id,
+              updates: {
+                streak: newStreak,
+                last_completed_date: isDoneToday ? "" : today,
+              },
             });
             summary = `${isDoneToday ? "Unchecked" : "Checked off"} habit: ${match.name}`;
           } else {
-            await base44.entities.HabitEntry.create({
+            await createHabit.mutateAsync({
               name: parsed.habit_name || "New habit",
               streak: 1,
               last_completed_date: new Date().toISOString().split("T")[0],
             });
             summary = `Created & checked habit: ${parsed.habit_name || "New habit"}`;
           }
-          queryClient.invalidateQueries({ queryKey: ["habits"] });
         }
       }
       setResult(summary);
@@ -110,6 +135,7 @@ Examples:
       setText("");
     } catch (e) {
       setStatus("idle");
+      toast({ description: "Couldn't process your request. Please try again." });
     }
   };
 
@@ -133,14 +159,14 @@ Examples:
       >
         <CheckCircle className="w-5 h-5 text-primary shrink-0" />
         <p className="text-sm text-foreground flex-1">{result}</p>
-        <span className="text-xs text-muted-foreground">Tap to log more</span>
+        <span className="text-sm text-muted-foreground">Tap to log more</span>
       </div>
     );
   }
 
   return (
     <div className="p-4 rounded-3xl bg-primary/5 border border-primary/20">
-      <p className="text-xs font-semibold text-primary uppercase tracking-wide flex items-center gap-1.5 mb-2">
+      <p className="text-sm font-semibold text-primary uppercase tracking-wide flex items-center gap-1.5 mb-2">
         <Sparkles className="w-3.5 h-3.5" /> Quick Log with Assistant
       </p>
       <div className="flex gap-2">

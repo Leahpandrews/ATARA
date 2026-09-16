@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQueryClient } from "@tanstack/react-query";
 import { useFitnessEntries } from "@/hooks/useTrackerData";
+import { useOptimisticMutation, tempEntry } from "@/hooks/useOptimisticMutation";
 import moment from "moment";
 import { Plus, Dumbbell, Trash2, Flame } from "lucide-react";
 
@@ -11,7 +11,18 @@ const parseMins = (time) => {
 };
 
 export default function FitnessTracker() {
-  const queryClient = useQueryClient();
+  const createFitness = useOptimisticMutation({
+    queryKey: ["fitnessEntries"],
+    mutationFn: (data) => base44.entities.FitnessEntry.create(data),
+    updateCache: (old, data) => [tempEntry(data), ...(old || [])],
+    toastMsg: "Couldn't save workout. Please try again.",
+  });
+  const deleteFitness = useOptimisticMutation({
+    queryKey: ["fitnessEntries"],
+    mutationFn: (id) => base44.entities.FitnessEntry.delete(id),
+    updateCache: (old, id) => (old || []).filter((e) => e.id !== id),
+    toastMsg: "Couldn't delete workout. Please try again.",
+  });
   const { data: entries = [] } = useFitnessEntries();
   const [type, setType] = useState("");
   const [time, setTime] = useState("");
@@ -19,13 +30,12 @@ export default function FitnessTracker() {
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["fitnessEntries"] });
 
   const handleAdd = async () => {
     if (!type.trim() || !time.trim()) return;
     setSaving(true);
     try {
-      await base44.entities.FitnessEntry.create({
+      await createFitness.mutateAsync({
         type: type.trim(),
         time: time.trim(),
         intensity: intensity.trim(),
@@ -35,13 +45,12 @@ export default function FitnessTracker() {
       setTime("");
       setIntensity("");
       setNote("");
-      refresh();
     } catch (e) {}
     setSaving(false);
   };
 
   const handleDelete = async (id) => {
-    try { await base44.entities.FitnessEntry.delete(id); refresh(); } catch (e) {}
+    try { await deleteFitness.mutateAsync(id); } catch (e) {}
   };
 
   const todayKey = moment().format("YYYY-MM-DD");
@@ -58,15 +67,15 @@ export default function FitnessTracker() {
       <div className="flex items-center gap-3">
         <div className="flex-1 grid grid-cols-3 gap-2">
           <div className="rounded-2xl bg-card border border-border/30 p-3">
-            <p className="text-xs text-muted-foreground">Today</p>
-            <p className="text-lg font-bold text-foreground">{todayMins}<span className="text-xs font-medium text-muted-foreground"> m</span></p>
+            <p className="text-sm text-muted-foreground">Today</p>
+            <p className="text-lg font-bold text-foreground">{todayMins}<span className="text-sm font-medium text-muted-foreground"> m</span></p>
           </div>
           <div className="rounded-2xl bg-card border border-border/30 p-3">
-            <p className="text-xs text-muted-foreground">Week</p>
-            <p className="text-lg font-bold text-foreground">{weekMins}<span className="text-xs font-medium text-muted-foreground"> m</span></p>
+            <p className="text-sm text-muted-foreground">Week</p>
+            <p className="text-lg font-bold text-foreground">{weekMins}<span className="text-sm font-medium text-muted-foreground"> m</span></p>
           </div>
           <div className="rounded-2xl bg-card border border-border/30 p-3">
-            <p className="text-xs text-muted-foreground">Sessions</p>
+            <p className="text-sm text-muted-foreground">Sessions</p>
             <p className="text-lg font-bold text-foreground">{weekCount}</p>
           </div>
         </div>
@@ -76,7 +85,7 @@ export default function FitnessTracker() {
       </div>
 
       <div className="rounded-2xl bg-muted/30 p-3 space-y-2">
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Log a workout</p>
+        <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Log a workout</p>
         <input value={type} onChange={(e) => setType(e.target.value)} placeholder="Type (e.g. Run, Walk, Yoga)" className="w-full h-11 rounded-2xl bg-card border border-border/30 px-4 text-sm outline-none" />
         <input value={time} onChange={(e) => setTime(e.target.value)} placeholder="Time (e.g. 30 min)" className="w-full h-11 rounded-2xl bg-card border border-border/30 px-4 text-sm outline-none" />
         <input value={intensity} onChange={(e) => setIntensity(e.target.value)} placeholder="Intensity (e.g. easy, moderate, hard)" className="w-full h-11 rounded-2xl bg-card border border-border/30 px-4 text-sm outline-none" />
@@ -88,7 +97,7 @@ export default function FitnessTracker() {
 
       {entries.length > 0 ? (
         <div className="space-y-2">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Recent workouts</p>
+          <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Recent workouts</p>
           {entries.slice(0, 10).map((e) => (
             <div key={e.id} className="flex items-center gap-3 p-3 rounded-2xl bg-card border border-border/30">
               <div className="w-10 h-10 rounded-xl bg-[#D7895A]/15 flex items-center justify-center shrink-0">
@@ -96,10 +105,10 @@ export default function FitnessTracker() {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-foreground">{e.type} · {e.time}</p>
-                {e.intensity && <p className="text-xs text-muted-foreground">Intensity: {e.intensity}</p>}
-                {e.note && <p className="text-xs text-muted-foreground truncate">{e.note}</p>}
+                {e.intensity && <p className="text-sm text-muted-foreground">Intensity: {e.intensity}</p>}
+                {e.note && <p className="text-sm text-muted-foreground truncate">{e.note}</p>}
               </div>
-              <span className="text-xs text-muted-foreground">{moment(e.created_date).fromNow()}</span>
+              <span className="text-sm text-muted-foreground">{moment(e.created_date).fromNow()}</span>
               <button onClick={() => handleDelete(e.id)} className="w-8 h-8 flex items-center justify-center text-muted-foreground/50 hover:text-destructive">
                 <Trash2 className="w-4 h-4" />
               </button>

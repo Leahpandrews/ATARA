@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
-import BackButton from "@/components/BackButton";
-import { ArrowLeft, Settings, CheckCircle, Flame, Award, TrendingUp, Bell, ChevronRight, Camera, Loader2 } from "lucide-react";
+import { Settings, CheckCircle, Flame, Award, TrendingUp, Bell, ChevronRight, Camera, Loader2 } from "lucide-react";
 import { MosaicImg } from "@/components/brand/BrandLogos";
 import { base44 } from "@/api/base44Client";
 import { useBrainDumps } from "@/hooks/useBrainData";
@@ -81,9 +80,9 @@ export default function Profile() {
   return (
     <div className="min-h-screen pb-6">
       <div className="flex items-center justify-between px-5 h-14 mb-2">
-        <BackButton />
+        <div className="w-11" />
         <h2 className="font-semibold text-foreground">Profile</h2>
-        <Link to="/settings">
+        <Link to="/settings" className="w-11 h-11 flex items-center justify-center">
           <Settings className="w-6 h-6 text-foreground" />
         </Link>
       </div>

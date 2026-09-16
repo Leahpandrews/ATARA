@@ -1,7 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import BackButton from "@/components/BackButton";
-import { ArrowLeft, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useCategories, useBrainDumps } from "@/hooks/useBrainData";
 import { useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -59,10 +58,8 @@ export default function Categories() {
 
   return (
     <div className="min-h-screen pb-6">
-      <div className="flex items-center justify-between px-5 h-14 mb-2">
-        <BackButton />
+      <div className="flex items-center justify-center px-5 h-14 mb-2">
         <h2 className="font-semibold text-foreground">Categories</h2>
-        <div className="w-6" />
       </div>
 
       <div className="px-5">

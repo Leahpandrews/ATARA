@@ -13,6 +13,8 @@ import Attachments from "@/components/thoughts/Attachments";
 import DictateButton from "@/components/DictateButton";
 import AskAtara from "@/components/thoughts/AskAtara";
 import SheetSelect from "@/components/SheetSelect";
+import { useOptimisticMutation } from "@/hooks/useOptimisticMutation";
+import { useToast } from "@/components/ui/use-toast";
 
 const fmtCreated = (iso) => {
   if (!iso) return "";
@@ -31,7 +33,7 @@ const fmtCreated = (iso) => {
 
 function SectionLabel({ icon: Icon, children }) {
   return (
-    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5 mb-2.5">
+    <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5 mb-2.5">
       <Icon className="w-3.5 h-3.5" /> {children}
     </p>
   );
@@ -43,7 +45,20 @@ export default function ThoughtDetail() {
   const [searchParams] = useSearchParams();
   const autoAsk = searchParams.get("ask") === "1";
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   const { data: categories = [] } = useCategories();
+  const updateThought = useOptimisticMutation({
+    queryKey: ["brainDumps", "home"],
+    mutationFn: ({ id, data }) => base44.entities.BrainDump.update(id, data),
+    updateCache: (old, { id, data }) => (old || []).map((d) => (d.id === id ? { ...d, ...data } : d)),
+    toastMsg: "Couldn't save changes. Please try again.",
+  });
+  const deleteThought = useOptimisticMutation({
+    queryKey: ["brainDumps", "home"],
+    mutationFn: (id) => base44.entities.BrainDump.delete(id),
+    updateCache: (old, id) => (old || []).filter((d) => d.id !== id),
+    toastMsg: "Couldn't delete thought. Please try again.",
+  });
 
   const [thought, setThought] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -120,16 +135,16 @@ export default function ThoughtDetail() {
     if (!form) return;
     setSaving(true);
     try {
-      const updated = await base44.entities.BrainDump.update(id, {
+      const data = {
         title: form.title,
         content: form.content,
         tags: form.tags,
         category: form.category,
         brain_type: form.brain_type,
         actions: form.actions,
-      });
+      };
+      const updated = await updateThought.mutateAsync({ id, data });
       setThought(updated);
-      invalidate();
       setEditMode(false);
       setSavedFlash(true);
       setTimeout(() => setSavedFlash(false), 1800);
@@ -140,8 +155,7 @@ export default function ThoughtDetail() {
   const handleDelete = async () => {
     setDeleting(true);
     try {
-      await base44.entities.BrainDump.delete(id);
-      invalidate();
+      await deleteThought.mutateAsync(id);
       navigate("/");
     } catch (e) {}
     setDeleting(false);
@@ -252,7 +266,7 @@ export default function ThoughtDetail() {
             </div>
 
             <div className="mb-4">
-              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5 mb-2">
+              <label className="text-sm font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5 mb-2">
                 <Tag className="w-3.5 h-3.5" /> Tags (comma separated)
               </label>
               <input
@@ -263,7 +277,7 @@ export default function ThoughtDetail() {
             </div>
 
             <div className="mb-4">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5 mb-2">
+              <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5 mb-2">
                 <Sparkles className="w-3.5 h-3.5" /> Suggested Actions
               </p>
               <div className="relative">
@@ -307,16 +321,16 @@ export default function ThoughtDetail() {
               </h1>
 
               <div className="flex flex-wrap gap-2 mb-3">
-                <span className={`px-3 py-1.5 rounded-full text-xs font-bold ${meta.bg} ${meta.color} flex items-center gap-1.5`}>
+                <span className={`px-3 py-1.5 rounded-full text-sm font-bold ${meta.bg} ${meta.color} flex items-center gap-1.5`}>
                   <BrainIconCmp className="w-3.5 h-3.5" /> {meta.label}
                 </span>
                 {thought.category && (
-                  <span className="px-3 py-1.5 rounded-full text-xs font-bold bg-muted text-foreground">
+                  <span className="px-3 py-1.5 rounded-full text-sm font-bold bg-muted text-foreground">
                     {thought.category}
                   </span>
                 )}
                 {thought.created_date && (
-                  <span className="px-3 py-1.5 rounded-full text-xs font-medium bg-muted/40 text-muted-foreground">
+                  <span className="px-3 py-1.5 rounded-full text-sm font-medium bg-muted/40 text-muted-foreground">
                     {fmtCreated(thought.created_date)}
                   </span>
                 )}
@@ -327,7 +341,7 @@ export default function ThoughtDetail() {
                   {tagsList.map((tag) => (
                     <span
                       key={tag}
-                      className="px-3 py-1.5 bg-muted/50 rounded-full text-xs font-medium text-muted-foreground"
+                      className="px-3 py-1.5 bg-muted/50 rounded-full text-sm font-medium text-muted-foreground"
                     >
                       #{tag}
                     </span>
@@ -342,7 +356,7 @@ export default function ThoughtDetail() {
               )}
 
               <div>
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5 mb-2">
+                <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5 mb-2">
                   <CheckCircle className="w-3.5 h-3.5" /> Suggested Actions
                 </p>
                 {actionsList.length > 0 ? (

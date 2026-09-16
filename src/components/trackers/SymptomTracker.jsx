@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQueryClient } from "@tanstack/react-query";
 import { useSymptomEntries } from "@/hooks/useTrackerData";
+import { useOptimisticMutation, tempEntry } from "@/hooks/useOptimisticMutation";
 import moment from "moment";
 import { Send } from "lucide-react";
 
@@ -12,14 +12,19 @@ export default function SymptomTracker() {
   const [severity, setSeverity] = useState(3);
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
-  const queryClient = useQueryClient();
+  const createSymptom = useOptimisticMutation({
+    queryKey: ["symptomEntries"],
+    mutationFn: (data) => base44.entities.SymptomEntry.create(data),
+    updateCache: (old, data) => [tempEntry(data), ...(old || [])],
+    toastMsg: "Couldn't save symptom. Please try again.",
+  });
   const { data: entries = [] } = useSymptomEntries();
 
   const handleSave = async () => {
     if (!symptom.trim()) return;
     setSaving(true);
     try {
-      await base44.entities.SymptomEntry.create({
+      await createSymptom.mutateAsync({
         symptom: symptom.trim(),
         severity,
         notes: note,
@@ -27,7 +32,6 @@ export default function SymptomTracker() {
       setSymptom("");
       setNote("");
       setSeverity(3);
-      queryClient.invalidateQueries({ queryKey: ["symptomEntries"] });
     } catch (e) {}
     setSaving(false);
   };
@@ -42,7 +46,7 @@ export default function SymptomTracker() {
           className="w-full h-11 rounded-2xl bg-muted/40 border border-border/30 px-4 text-sm outline-none"
         />
         <div>
-          <div className="flex justify-between text-xs text-muted-foreground mb-1">
+          <div className="flex justify-between text-sm text-muted-foreground mb-1">
             <span>Severity</span>
             <span>{severity}/5 · {severityLabels[severity - 1]}</span>
           </div>
@@ -76,15 +80,15 @@ export default function SymptomTracker() {
       </div>
       {entries.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Recent</p>
+          <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Recent</p>
           {entries.slice(0, 10).map((e) => (
             <div key={e.id} className="flex items-center gap-3 p-3 rounded-2xl bg-card border border-border/30">
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-foreground">{e.symptom}</p>
-                {e.notes && <p className="text-xs text-muted-foreground truncate">{e.notes}</p>}
+                {e.notes && <p className="text-sm text-muted-foreground truncate">{e.notes}</p>}
               </div>
-              <span className="text-xs font-semibold px-2 py-1 rounded-full bg-primary/10 text-primary">{e.severity}/5</span>
-              <span className="text-xs text-muted-foreground">{moment(e.created_date).fromNow()}</span>
+              <span className="text-sm font-semibold px-2 py-1 rounded-full bg-primary/10 text-primary">{e.severity}/5</span>
+              <span className="text-sm text-muted-foreground">{moment(e.created_date).fromNow()}</span>
             </div>
           ))}
         </div>

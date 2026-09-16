@@ -11,6 +11,7 @@ import ReviewStep from "@/components/capture/ReviewStep";
 import CalendarConfirm from "@/components/capture/CalendarConfirm";
 import { useEntitlements } from "@/hooks/useEntitlements";
 import UpgradeSheet from "@/components/UpgradeSheet";
+import { useOptimisticMutation, tempEntry } from "@/hooks/useOptimisticMutation";
 
 const compressImage = (file, maxWidth = 1280, quality = 0.7) => {
   return new Promise((resolve) => {
@@ -106,6 +107,12 @@ export default function Capture() {
   const [aiName, setAiName] = useState("your AI assistant");
   const [upgrade, setUpgrade] = useState({ open: false, feature: null });
   const { canUse, trackUsage } = useEntitlements();
+  const createBrainDump = useOptimisticMutation({
+    queryKey: ["brainDumps", "home"],
+    mutationFn: (data) => base44.entities.BrainDump.create(data),
+    updateCache: (old, data) => [tempEntry(data), ...(old || [])],
+    toastMsg: "Couldn't save thought. Please try again.",
+  });
   const [captureSettings, setCaptureSettings] = useState({
     drive_photo_storage: false,
     default_mode: "type",
@@ -467,7 +474,7 @@ Respond with JSON containing:
         await base44.entities.BrainDump.update(draftBrainDumpId, { ...basePayload, processing_status: "confirmed" });
         brainDump = { id: draftBrainDumpId };
       } else {
-        brainDump = await base44.entities.BrainDump.create({ ...basePayload, processing_status: "confirmed" });
+        brainDump = await createBrainDump.mutateAsync({ ...basePayload, processing_status: "confirmed" });
       }
       if (brainDump?.id) setSavedBrainDumpId(brainDump.id);
 
@@ -625,7 +632,7 @@ Respond with JSON containing:
               className="h-full bg-[#7088b2] rounded-full"
             />
           </div>
-          <p className="text-xs text-[#7a6699]/50 text-center mt-3">This usually takes about 10-20 seconds.</p>
+          <p className="text-sm text-muted-foreground text-center mt-3">This usually takes about 10-20 seconds.</p>
         </div>
       </div>
     );
@@ -739,7 +746,7 @@ Respond with JSON containing:
               {result.tags?.length > 0 &&
               <div className="flex flex-wrap justify-center gap-2 mb-5">
                   {result.tags.map((tag) =>
-                <span key={tag} className="px-3 py-1.5 bg-muted/50 rounded-full text-xs font-medium text-muted-foreground">
+                <span key={tag} className="px-3 py-1.5 bg-muted/50 rounded-full text-sm font-medium text-muted-foreground">
                       #{tag}
                     </span>
                 )}
@@ -755,7 +762,7 @@ Respond with JSON containing:
                 if (!actions.length) return null;
                 return (
                   <div className="space-y-2 pt-4 border-t border-border/30">
-                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
+                    <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5" /> Suggested Actions
                     </p>
                     {actions.map((action, i) => {
@@ -772,7 +779,7 @@ Respond with JSON containing:
                             {added ? <Check className="w-4 h-4 text-brand-green" /> : <Plus className="w-4 h-4 text-primary" />}
                           </div>
                           <span className="text-sm text-foreground flex-1">{action}</span>
-                          <span className="text-xs font-medium text-muted-foreground shrink-0">
+                          <span className="text-sm font-medium text-muted-foreground shrink-0">
                             {added ? "Added" : "Add"}
                           </span>
                         </button>
@@ -852,7 +859,7 @@ Respond with JSON containing:
                 <div className={`w-14 h-14 rounded-full ${m.bg} flex items-center justify-center ${mode === m.id ? "ring-2 ring-primary ring-offset-2 ring-offset-card" : ""}`}>
                   <m.icon className={`w-6 h-6 ${m.color}`} />
                 </div>
-                <span className={`text-xs font-medium ${mode === m.id ? "text-foreground" : "text-muted-foreground"}`}>{m.label}</span>
+                <span className={`text-sm font-medium ${mode === m.id ? "text-foreground" : "text-muted-foreground"}`}>{m.label}</span>
               </button>
             ))}
           </div>
@@ -886,7 +893,7 @@ Respond with JSON containing:
                       <ImageIcon className="w-7 h-7 text-[#747343]" />
                     </div>
                     <p className="text-sm font-medium">Tap to add a photo</p>
-                    <p className="text-xs text-muted-foreground/70">Your assistant will describe & organize it</p>
+                    <p className="text-sm text-muted-foreground/70">Your assistant will describe & organize it</p>
                   </>
                 )}
               </button>
@@ -911,7 +918,7 @@ Respond with JSON containing:
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-foreground truncate">{fileName || "Attached file"}</p>
-                  <p className="text-xs text-muted-foreground truncate">{fileType || "file"}</p>
+                  <p className="text-sm text-muted-foreground truncate">{fileType || "file"}</p>
                 </div>
                 <button
                   onClick={() => { setFileUrl(""); setFileName(""); setFileType(""); }}
@@ -933,7 +940,7 @@ Respond with JSON containing:
                       <Paperclip className="w-7 h-7 text-[#E4B762]" />
                     </div>
                     <p className="text-sm font-medium">Tap to attach a file</p>
-                    <p className="text-xs text-muted-foreground/70">PDF, doc, image, or anything — your assistant will read it</p>
+                    <p className="text-sm text-muted-foreground/70">PDF, doc, image, or anything — your assistant will read it</p>
                   </>
                 )}
               </button>

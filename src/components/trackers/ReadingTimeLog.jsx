@@ -1,13 +1,24 @@
 import { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQueryClient } from "@tanstack/react-query";
 import { useReadingLogs, useBooks } from "@/hooks/useTrackerData";
+import { useOptimisticMutation, tempEntry } from "@/hooks/useOptimisticMutation";
 import moment from "moment";
 import { Plus, Clock, Trash2 } from "lucide-react";
 import SheetSelect from "@/components/SheetSelect";
 
 export default function ReadingTimeLog() {
-  const queryClient = useQueryClient();
+  const createReadingLog = useOptimisticMutation({
+    queryKey: ["readingLogs"],
+    mutationFn: (data) => base44.entities.ReadingLog.create(data),
+    updateCache: (old, data) => [tempEntry(data), ...(old || [])],
+    toastMsg: "Couldn't save reading session. Please try again.",
+  });
+  const deleteReadingLog = useOptimisticMutation({
+    queryKey: ["readingLogs"],
+    mutationFn: (id) => base44.entities.ReadingLog.delete(id),
+    updateCache: (old, id) => (old || []).filter((l) => l.id !== id),
+    toastMsg: "Couldn't delete session. Please try again.",
+  });
   const { data: logs = [] } = useReadingLogs();
   const { data: books = [] } = useBooks();
   const [minutes, setMinutes] = useState("");
@@ -15,14 +26,13 @@ export default function ReadingTimeLog() {
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["readingLogs"] });
 
   const handleAdd = async () => {
     const mins = parseInt(minutes, 10);
     if (!mins || mins <= 0) return;
     setSaving(true);
     try {
-      await base44.entities.ReadingLog.create({
+      await createReadingLog.mutateAsync({
         minutes: mins,
         book_id: bookId || "",
         notes: note.trim(),
@@ -30,15 +40,13 @@ export default function ReadingTimeLog() {
       setMinutes("");
       setNote("");
       setBookId("");
-      refresh();
     } catch (e) {}
     setSaving(false);
   };
 
   const handleDelete = async (id) => {
     try {
-      await base44.entities.ReadingLog.delete(id);
-      refresh();
+      await deleteReadingLog.mutateAsync(id);
     } catch (e) {}
   };
 

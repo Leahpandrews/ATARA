@@ -1,6 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
-import BackButton from "@/components/BackButton";
 import AddToCalendarSheet from "@/components/calendar/AddToCalendarSheet";
 import { ArrowLeft, ChevronLeft, ChevronRight, Clock, CalendarPlus } from "lucide-react";
 import { base44 } from "@/api/base44Client";
@@ -82,10 +81,8 @@ export default function Calendar() {
 
   return (
     <div className="min-h-screen pb-24">
-      <div className="flex items-center justify-between px-5 h-14">
-        <BackButton />
+      <div className="flex items-center justify-center px-5 h-14">
         <h2 className="font-semibold text-foreground">Calendar</h2>
-        <div className="w-6" />
       </div>
 
       <div className="px-5">
@@ -109,7 +106,7 @@ export default function Calendar() {
 
         <div className="grid grid-cols-7 mb-2">
           {WEEKDAYS.map((d, i) => (
-            <div key={i} className="text-center text-xs font-semibold text-muted-foreground">
+            <div key={i} className="text-center text-sm font-semibold text-muted-foreground">
               {d}
             </div>
           ))}
@@ -174,7 +171,7 @@ export default function Calendar() {
                     <p className="text-sm font-semibold text-foreground truncate">
                       {ev.title}
                     </p>
-                    <p className="text-xs text-muted-foreground">{fmtTime(ev)}</p>
+                    <p className="text-sm text-muted-foreground">{fmtTime(ev)}</p>
                   </div>
                   <CalendarPlus className="w-4 h-4 text-muted-foreground shrink-0" />
                 </button>
@@ -196,7 +193,7 @@ export default function Calendar() {
                   className="w-full flex items-center gap-3 p-3 rounded-2xl bg-muted/30 hover:bg-muted/50 transition-colors text-left"
                 >
                   <div className="flex flex-col items-center justify-center w-12 shrink-0">
-                    <span className="text-[10px] font-bold text-primary">
+                    <span className="text-sm font-bold text-primary">
                       {format(ev._date, "MMM").toUpperCase()}
                     </span>
                     <span className="text-lg font-bold text-foreground leading-none">
@@ -207,7 +204,7 @@ export default function Calendar() {
                     <p className="text-sm font-semibold text-foreground truncate">
                       {ev.title}
                     </p>
-                    <p className="text-xs text-muted-foreground">{fmtTime(ev)}</p>
+                    <p className="text-sm text-muted-foreground">{fmtTime(ev)}</p>
                   </div>
                   <CalendarPlus className="w-4 h-4 text-muted-foreground shrink-0" />
                 </button>
@@ -216,7 +213,7 @@ export default function Calendar() {
           </div>
         )}
 
-        <p className="text-xs text-muted-foreground/70 mt-6 flex items-center gap-1.5">
+        <p className="text-sm text-muted-foreground/70 mt-6 flex items-center gap-1.5">
           <CalendarPlus className="w-3.5 h-3.5 shrink-0" /> Tap any event to add
           it to Google, Outlook, or your preferred calendar.
         </p>

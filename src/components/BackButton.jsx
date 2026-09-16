@@ -15,7 +15,7 @@ export default function BackButton({ className = "w-6 h-6 text-foreground" }) {
       onClick={handleBack}
       aria-label="Back"
       type="button"
-      className="w-10 h-10 -ml-2 flex items-center justify-center shrink-0"
+      className="w-11 h-11 -ml-2 flex items-center justify-center shrink-0"
     >
       <ArrowLeft className={className} />
     </button>

@@ -7,6 +7,8 @@ import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import { lazy, Suspense } from 'react';
 import Layout from './components/Layout';
+import AnimatedOutlet from './components/AnimatedOutlet';
+import ThemeScope from './components/ThemeScope';
 import About from './pages/About';
 import Help from './pages/Help';
 import Privacy from './pages/Privacy';
@@ -85,8 +87,10 @@ const AuthenticatedApp = () => {
       <Route path="/register" element={<Register />} />
       <Route path="/ThankYou" element={<ThankYou />} />
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
-      <Route path="/onboarding" element={<Onboarding />} />
-      <Route path="/thought/:id" element={<ThoughtDetail />} />
+      <Route element={<AnimatedOutlet />}>
+        <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="/thought/:id" element={<ThoughtDetail />} />
+      </Route>
       <Route element={<Layout />}>
         <Route path="/home" element={<Home />} />
         <Route path="/capture" element={<Capture />} />
@@ -130,6 +134,7 @@ function App() {
       <QueryClientProvider client={queryClientInstance}>
         <Router>
           <RouteMeta />
+          <ThemeScope />
           <AuthenticatedApp />
         </Router>
         <Toaster />

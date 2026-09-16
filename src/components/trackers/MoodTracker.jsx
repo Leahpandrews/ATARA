@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQueryClient } from "@tanstack/react-query";
 import { useMoodEntries } from "@/hooks/useTrackerData";
+import { useOptimisticMutation, tempEntry } from "@/hooks/useOptimisticMutation";
 import moment from "moment";
 import { Send } from "lucide-react";
 
@@ -17,21 +17,25 @@ export default function MoodTracker() {
   const [selected, setSelected] = useState(null);
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
-  const queryClient = useQueryClient();
+  const createMood = useOptimisticMutation({
+    queryKey: ["moodEntries"],
+    mutationFn: (data) => base44.entities.MoodEntry.create(data),
+    updateCache: (old, data) => [tempEntry(data), ...(old || [])],
+    toastMsg: "Couldn't save mood. Please try again.",
+  });
   const { data: entries = [] } = useMoodEntries();
 
   const handleSave = async () => {
     if (!selected) return;
     setSaving(true);
     try {
-      await base44.entities.MoodEntry.create({
+      await createMood.mutateAsync({
         mood: selected.label,
         rating: selected.rating,
         notes: note,
       });
       setSelected(null);
       setNote("");
-      queryClient.invalidateQueries({ queryKey: ["moodEntries"] });
     } catch (e) {}
     setSaving(false);
   };
@@ -48,7 +52,7 @@ export default function MoodTracker() {
             }`}
           >
             <span className="text-3xl">{m.emoji}</span>
-            <span className="text-xs text-muted-foreground">{m.label}</span>
+            <span className="text-sm text-muted-foreground">{m.label}</span>
           </button>
         ))}
       </div>
@@ -69,7 +73,7 @@ export default function MoodTracker() {
       </div>
       {entries.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Recent</p>
+          <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Recent</p>
           {entries.slice(0, 7).map((e) => {
             const mood = moods.find((m) => m.rating === e.rating);
             return (
@@ -77,9 +81,9 @@ export default function MoodTracker() {
                 <span className="text-2xl">{mood?.emoji || "😐"}</span>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-foreground">{e.mood}</p>
-                  {e.notes && <p className="text-xs text-muted-foreground truncate">{e.notes}</p>}
+                  {e.notes && <p className="text-sm text-muted-foreground truncate">{e.notes}</p>}
                 </div>
-                <span className="text-xs text-muted-foreground">{moment(e.created_date).fromNow()}</span>
+                <span className="text-sm text-muted-foreground">{moment(e.created_date).fromNow()}</span>
               </div>
             );
           })}

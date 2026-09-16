@@ -1,13 +1,11 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import BottomNav from "./BottomNav";
-import { useTheme } from "@/hooks/useTheme";
 import PullToRefresh from "./PullToRefresh";
 import AnimatedOutlet from "./AnimatedOutlet";
 import { getTabFromPath, setTabPath } from "@/lib/tabStack";
 
 export default function Layout() {
-  useTheme();
   const location = useLocation();
 
   useEffect(() => {

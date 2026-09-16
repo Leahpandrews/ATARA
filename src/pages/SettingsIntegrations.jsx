@@ -60,7 +60,7 @@ export default function SettingsIntegrations() {
     <div className="min-h-screen pb-6">
       <SettingsSubHeader title="Connected Accounts" />
       <div className="px-5 space-y-3">
-        <p className="text-xs text-muted-foreground px-1 leading-relaxed">
+        <p className="text-sm text-muted-foreground px-1 leading-relaxed">
           ATARA keeps your data private and works fully without connecting external
           accounts. Connect a Google account below to unlock more.
         </p>
@@ -76,7 +76,7 @@ export default function SettingsIntegrations() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-foreground">{c.name}</p>
-                  <p className="text-xs text-muted-foreground">{c.note}</p>
+                  <p className="text-sm text-muted-foreground">{c.note}</p>
                 </div>
                 <ConnectButton
                   connectorId={c.id}
@@ -88,7 +88,7 @@ export default function SettingsIntegrations() {
           })}
         </div>
 
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide px-1 pt-3">
+        <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide px-1 pt-3">
           Coming later
         </p>
         <div className="rounded-3xl bg-card border border-border/30 shadow-sm overflow-hidden divide-y divide-border/20">
@@ -101,9 +101,9 @@ export default function SettingsIntegrations() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-foreground">{c.name}</p>
-                  <p className="text-xs text-muted-foreground">{c.note}</p>
+                  <p className="text-sm text-muted-foreground">{c.note}</p>
                 </div>
-                <span className="text-[11px] font-medium text-muted-foreground/80 px-2.5 py-1 rounded-full bg-muted/50 border border-border/30 shrink-0">
+                <span className="text-sm font-medium text-muted-foreground/80 px-2.5 py-1 rounded-full bg-muted/50 border border-border/30 shrink-0">
                   Coming later
                 </span>
               </div>
@@ -111,7 +111,7 @@ export default function SettingsIntegrations() {
           })}
         </div>
 
-        <p className="text-xs text-muted-foreground/70 px-1 leading-relaxed pt-1">
+        <p className="text-sm text-muted-foreground/70 px-1 leading-relaxed pt-1">
           In the meantime, you can upload files and paste cloud-storage links directly
           onto any thought.
         </p>
