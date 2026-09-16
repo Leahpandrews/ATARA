@@ -1,31 +1,22 @@
 {
-  "name": "ATARA — Where every thought belongs",
+  "name": "ATARA",
   "short_name": "ATARA",
-  "description": "An AI-powered organization and productivity app that helps you capture and organize thoughts, tasks, reminders, and ideas.",
-  "start_url": "/",
-  "scope": "/",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#f5efe1",
-  "theme_color": "#b56b4d",
+  "description": "A place for every thought. Organized by AI. Taking your mind from scattered to settled.",
   "icons": [
     {
       "src": "https://media.base44.com/images/public/6a3ff10ead88517a2b22c5c8/e6e1ff189_generated_image.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     },
     {
       "src": "https://media.base44.com/images/public/6a3ff10ead88517a2b22c5c8/e6e1ff189_generated_image.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "https://media.base44.com/images/public/6a3ff10ead88517a2b22c5c8/e6e1ff189_generated_image.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
+      "type": "image/png"
     }
-  ]
+  ],
+  "start_url": "https://atara.base44.app",
+  "display": "standalone",
+  "theme_color": "#b56b4d",
+  "background_color": "#f5efe1",
+  "scope": "https://atara.base44.app"
 }
