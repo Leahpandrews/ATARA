@@ -16,8 +16,8 @@ export default function Layout() {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen bg-background flex justify-center">
-      <div className="w-full max-w-md bg-background min-h-screen relative shadow-2xl shadow-black/5 safe-top">
+    <div className="min-h-dvh bg-background flex justify-center">
+      <div className="w-full max-w-md bg-background min-h-dvh relative shadow-2xl shadow-black/5 safe-top">
         <main style={{ paddingBottom: "calc(6rem + env(safe-area-inset-bottom, 0px))" }}>
           <PullToRefresh>
             <AnimatedOutlet />

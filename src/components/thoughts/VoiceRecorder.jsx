@@ -14,15 +14,23 @@ export default function VoiceRecorder({ onTranscript, disabled }) {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
       chunksRef.current = [];
-      const mr = new MediaRecorder(stream);
+      // iOS Safari doesn't support audio/webm — detect best supported format
+      const mimeType = MediaRecorder.isTypeSupported("audio/webm")
+        ? "audio/webm"
+        : MediaRecorder.isTypeSupported("audio/mp4")
+        ? "audio/mp4"
+        : "";
+      const mr = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
       mr.ondataavailable = (e) => {
         if (e.data.size) chunksRef.current.push(e.data);
       };
       mr.onstop = async () => {
         setProcessing(true);
         try {
-          const blob = new Blob(chunksRef.current, { type: "audio/webm" });
-          const file = new File([blob], "voice.webm", { type: "audio/webm" });
+          const type = mr.mimeType || "audio/webm";
+          const ext = type.includes("mp4") ? "m4a" : "webm";
+          const blob = new Blob(chunksRef.current, { type });
+          const file = new File([blob], `voice.${ext}`, { type });
           const up = await base44.integrations.Core.UploadFile({ file });
           const t = await base44.integrations.Core.TranscribeAudio({ audio_url: up.file_url });
           onTranscript(typeof t === "string" ? t : (t?.text || ""));
