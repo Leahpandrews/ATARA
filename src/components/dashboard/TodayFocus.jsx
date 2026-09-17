@@ -6,10 +6,10 @@ import TodayFocusReminderRow from "./TodayFocusReminderRow";
 import { useBrainDumps } from "@/hooks/useBrainData";
 import { base44 } from "@/api/base44Client";
 
-const isToday = (iso) => {
-  if (!iso) return false;
-  const d = new Date(iso);
-  return d.toDateString() === new Date().toDateString();
+const startOfToday = () => {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d;
 };
 
 const formatTime = (iso) => {
@@ -33,17 +33,27 @@ export default function TodayFocus() {
           base44.entities.CalendarEvent.list("-start_datetime", 100),
         ]);
         const now = new Date();
+        const todayStart = startOfToday();
         setReminders(
-          (list || []).filter((r) => r.remind_at && new Date(r.remind_at) <= now)
+          (list || [])
+            .filter((r) => r.remind_at && new Date(r.remind_at) >= todayStart)
+            .sort((a, b) => new Date(a.remind_at) - new Date(b.remind_at))
+            .slice(0, 5)
         );
-        setEvents((evs || []).filter((e) => isToday(e.start_datetime)));
+        const upcoming = (evs || [])
+          .filter((e) => e.start_datetime && new Date(e.start_datetime) >= now)
+          .sort((a, b) => new Date(a.start_datetime) - new Date(b.start_datetime))
+          .slice(0, 5);
+        setEvents(upcoming);
       } catch (e) {
         // ignore
       }
     })();
   }, []);
 
-  const todos = (dumps || []).filter((d) => d.brain_type === "DO").slice(0, 3);
+  const todos = (dumps || [])
+    .filter((d) => d.brain_type === "DO" && d.processing_status !== "archived")
+    .slice(0, 3);
   const hasItems = todos.length || reminders.length || events.length;
 
   if (isLoading) {
