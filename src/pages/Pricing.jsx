@@ -37,6 +37,8 @@ export default function Pricing() {
   const { toast } = useToast();
   const [checkingOut, setCheckingOut] = useState(null);
   const [canceling, setCanceling] = useState(false);
+  const [promoCode, setPromoCode] = useState("");
+  const [redeeming, setRedeeming] = useState(false);
 
   const subStatus = entitlement?.subscription_status || "none";
   const alreadyCanceled = subStatus === "canceled";
@@ -69,6 +71,32 @@ export default function Pricing() {
       toast({ description: "Couldn't start checkout. Please try again." });
       setCheckingOut(null);
     }
+  };
+
+  const redeemCode = async () => {
+    const code = promoCode.trim();
+    if (!code) return;
+    setRedeeming(true);
+    try {
+      const res = await base44.functions.invoke("redeem-promo-code", { code });
+      const data = res?.data || res;
+      if (data?.redirectUrl) {
+        window.location.href = data.redirectUrl;
+        return;
+      }
+      if (data?.granted) {
+        await reload();
+        toast({
+          description: `Welcome to ATARA ${data.plan === "premium" ? "Premium" : "Plus"}! Your access is active.`,
+        });
+        setPromoCode("");
+      } else {
+        throw new Error("No grant");
+      }
+    } catch (e) {
+      toast({ description: "That code couldn't be redeemed. Check it and try again." });
+    }
+    setRedeeming(false);
   };
 
   return (
@@ -256,8 +284,8 @@ export default function Pricing() {
           </div>
         </div>
 
-        {/* Manage subscription — only for paid users */}
-        {isPaid && (
+        {/* Manage subscription — only for paid users with a real Wix subscription */}
+        {isPaid && entitlement?.subscription_id && (
           <div className="rounded-3xl bg-card border border-border/30 p-5">
             <h3 className="text-base font-bold text-foreground mb-1">Manage Subscription</h3>
             {alreadyCanceled ? (
@@ -316,6 +344,30 @@ export default function Pricing() {
             )}
           </div>
         )}
+
+        {/* Promo code redemption */}
+        <div className="rounded-3xl bg-card border border-border/30 p-5">
+          <h3 className="text-base font-bold text-foreground mb-1">Have a promo code?</h3>
+          <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
+            Beta tester or launch promo? Enter your code to unlock ATARA Plus or Premium.
+          </p>
+          <div className="mt-4 flex gap-2">
+            <input
+              type="text"
+              value={promoCode}
+              onChange={(e) => setPromoCode(e.target.value)}
+              placeholder="Enter code"
+              className="flex-1 h-11 rounded-full border border-border/40 bg-background px-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+            <button
+              onClick={redeemCode}
+              disabled={redeeming || !promoCode.trim()}
+              className="h-11 px-5 rounded-full bg-primary text-primary-foreground font-medium text-sm flex items-center justify-center gap-2 disabled:opacity-60"
+            >
+              {redeeming ? <Loader2 className="w-4 h-4 animate-spin" /> : "Redeem"}
+            </button>
+          </div>
+        </div>
 
         {/* Full comparison — desktop grid */}
         <div className="hidden lg:block rounded-3xl bg-card border border-border/30 overflow-hidden">

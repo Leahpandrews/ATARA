@@ -1,0 +1,85 @@
+{
+  "name": "PromoCode",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "The code users enter to redeem (stored lowercase)."
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "free_forever",
+        "discounted_checkout"
+      ],
+      "description": "free_forever grants the plan directly with no payment; discounted_checkout starts a discounted Wix subscription."
+    },
+    "plan": {
+      "type": "string",
+      "enum": [
+        "plus",
+        "premium"
+      ],
+      "description": "Plan the code grants."
+    },
+    "product_id": {
+      "type": "string",
+      "description": "For discounted_checkout codes, the internal product key the redeem function maps to a Wix checkout."
+    },
+    "max_uses": {
+      "type": "number",
+      "default": 0,
+      "description": "0 = unlimited redemptions."
+    },
+    "uses": {
+      "type": "number",
+      "default": 0,
+      "description": "How many times this code has been redeemed."
+    },
+    "valid_from": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the code becomes redeemable. Null = immediately."
+    },
+    "valid_until": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the code stops being redeemable. Null = never expires."
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    },
+    "notes": {
+      "type": "string",
+      "description": "Admin-facing description of the code's purpose."
+    }
+  },
+  "required": [
+    "code",
+    "kind",
+    "plan"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
