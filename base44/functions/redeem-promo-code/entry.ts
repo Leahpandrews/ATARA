@@ -14,22 +14,20 @@ import { createClientFromRequest } from "npm:@base44/sdk@0.8.31";
 
 const CONSTRUCT_URL = "https://www.wixapis.com/payments/platform/v1/checkout-sessions/construct";
 
-// Launch intro: $15 for 3 months, then the subscription ends (billingCycles: 1).
-// After it ends, the SUBSCRIPTION_ENDED webhook downgrades the user to Free; they can then
-// continue at the normal monthly price or stay on Free. Wix can't auto-start a new paid
-// subscription without the buyer authorizing the charge, so true auto-conversion isn't possible.
+// Launch intro: 2-month free trial on the normal $7.99/mo Plus plan.
+// Wix requires a payment method to start the trial, then auto-charges $7.99/mo from month 3.
+// autoRenewal defaults to true (both autoRenewal and billingCycles omitted) → infinite, evergreen.
 const LAUNCH_PRODUCTS: Record<string, any> = {
-  plus_launch_3mo: {
-    name: "ATARA Plus — Launch 3-Month Intro",
-    price: "15.00",
+  plus_launch_2free: {
+    name: "ATARA Plus — Launch 2-Month Free Trial",
+    price: "7.99",
     currency: "USD",
     subscription: {
       frequency: "MONTH",
-      interval: 3,
-      billingCycles: 1,
-      title: "ATARA Plus 3-Month Intro",
+      freeTrialPeriod: { frequency: "MONTH", interval: 2 },
+      title: "ATARA Plus — 2 Months Free",
       description:
-        "3 months of ATARA Plus for $15. After the intro period your subscription ends — continue at the normal monthly price or stay on Free.",
+        "2 months of ATARA Plus free, then $7.99/month. Cancel anytime.",
     },
   },
 };
@@ -150,8 +148,9 @@ Deno.serve(async (req: Request) => {
             subscriptionInfo: {
               subscriptionSettings: {
                 frequency: product.subscription.frequency,
-                interval: product.subscription.interval,
-                billingCycles: product.subscription.billingCycles,
+                ...(product.subscription.interval ? { interval: product.subscription.interval } : {}),
+                ...(product.subscription.billingCycles ? { billingCycles: product.subscription.billingCycles } : {}),
+                ...(product.subscription.freeTrialPeriod ? { freeTrialPeriod: product.subscription.freeTrialPeriod } : {}),
               },
               title: product.subscription.title,
               description: product.subscription.description,
