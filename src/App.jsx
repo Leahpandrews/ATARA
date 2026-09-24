@@ -48,6 +48,7 @@ const TodayFocusReview = lazy(() => import('./pages/TodayFocusReview'));
 const Pricing = lazy(() => import('./pages/Pricing'));
 const Usage = lazy(() => import('./pages/Usage'));
 const ThankYou = lazy(() => import('./pages/ThankYou'));
+const Landing = lazy(() => import('./pages/Landing'));
 
 const AuthenticatedApp = () => {
   const { isAuthenticated, isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -76,13 +77,14 @@ const AuthenticatedApp = () => {
     }
   }
 
-  if (path === '/') {
-    return isAuthenticated ? <Navigate to="/home" replace /> : <Navigate to="/register" replace />;
+  if (path === '/' && isAuthenticated) {
+    return <Navigate to="/home" replace />;
   }
 
   return (
     <Suspense fallback={<BrandLoading />}>
     <Routes>
+      <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/ThankYou" element={<ThankYou />} />
