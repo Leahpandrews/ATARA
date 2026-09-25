@@ -365,63 +365,25 @@ export default function Capture() {
     const tagCount = captureSettings.tag_count ?? 3;
     const defaultBrain = captureSettings.default_brain || "auto";
     const defaultCat = captureSettings.default_category || "";
-    const brainInstruction =
-      defaultBrain !== "auto"
-        ? `must be "${defaultBrain}"`
-        : `one of "THINK" (ideas/creative), "DO" (tasks/reminders), "REMEMBER" (memories/milestones), or "TRACK" (things you're monitoring over time — mood, habits, workouts, symptoms, sleep, water intake)`;
-
     let organized;
     try {
-      const llmRes = await base44.integrations.Core.InvokeLLM({
-        prompt: `You are an AI assistant for a "Second Brain" app. Analyze this thought and determine which brain it belongs to.
-${photoUrl ? "The user attached a photo. Look at it carefully and treat what's in the photo as the thought." : ""}
-${inputText.trim() ? `Additional notes from the user: "${inputText}"` : ""}
-
-Respond with JSON containing:
-- brain_type: ${brainInstruction}
-- title: a short title (max 60 chars)
-- content: ${photoUrl ? "a 1-3 sentence description of what's in the photo" : "the user's thought, lightly cleaned up but preserving their meaning"}
-- summary: a one-sentence summary of what to do with it
-- tags: an array of ${tagCount} short tag${tagCount === 1 ? "" : "s"}${tagCount === 0 ? " (empty array)" : ""}
-- actions: an array of 1-2 suggested next actions
-- category: ${defaultCat ? `use "${defaultCat}" as the category` : `pick the single best-fitting category name from the user's categories below (an empty string if none fit). User's categories: ${categories.length ? categories.join(", ") : "(none yet)"}`}
-- is_calendar_event: true if this thought refers to something that happens on a specific date/time — appointments, first day of school, meetings, FLIGHTS, TRIPS, TRAVEL, deadlines, concerts, birthdays, etc. ANY time the user mentions a date or a scheduled occurrence, this is true, regardless of brain_type. A flight "for aug 6" is a calendar event (it departs on a date). Only false if there is genuinely no date/time element at all.
-- is_task: true if this thought involves something the user needs to DO as preparation or action (book a flight, buy supplies, call someone, prepare, finish). A flight itself is an event; booking it is a task. Both flags can be true at once.
-- needs_clarification: true ONLY if a date/time is genuinely ambiguous or missing AND you cannot confidently pick a date (e.g. the user mentioned a flight but gave no date at all, or a date like "next month" without enough detail to pin down a day). Set to false (the default) whenever a reasonable date can be inferred.
-- clarification_question: a short, friendly question for the user, only when needs_clarification is true (e.g. "When is your Indiana flight?"). Empty string otherwise.
-- scheduled_event: if is_calendar_event is true AND needs_clarification is false, propose the schedule using the date the user mentioned. TODAY IS ${new Date().toISOString().slice(0, 10)}. If the user mentions a date without a year, use the CURRENT year if that month/day is still upcoming, otherwise use NEXT year (e.g. today, "august 6" -> 2026-08-06 since August is still ahead, but "january 6" -> 2027-01-06 since January already passed). NEVER use a past year. Provide start and end as ISO 8601 strings in local time (e.g. "2026-08-06T09:00:00"). Use a 1-hour block if a time makes sense, all-day if no specific time is given. Set all_day to true only if no specific time is given. If is_calendar_event is false or needs_clarification is true, set to null.
-- related_tasks: 1-3 short prep/follow-up task titles that naturally accompany this event or thought (e.g. "buy school supplies" for first day of school, "book flight" for a trip). Empty array if none apply.`,
-        file_urls: photoUrl || fileUrl ? [photoUrl, fileUrl].filter(Boolean) : undefined,
-        response_json_schema: {
-          type: "object",
-          properties: {
-            brain_type: { type: "string", enum: ["THINK", "DO", "REMEMBER", "TRACK"] },
-            title: { type: "string" },
-            content: { type: "string" },
-            summary: { type: "string" },
-            tags: { type: "array", items: { type: "string" } },
-            actions: { type: "array", items: { type: "string" } },
-            category: { type: "string" },
-            is_calendar_event: { type: "boolean" },
-            is_task: { type: "boolean" },
-            needs_clarification: { type: "boolean" },
-            clarification_question: { type: "string" },
-            related_tasks: { type: "array", items: { type: "string" } },
-            scheduled_event: {
-              type: "object",
-              properties: {
-                start: { type: "string" },
-                end: { type: "string" },
-                all_day: { type: "boolean" }
-              }
-            }
-          },
-          required: ["brain_type", "title", "content", "summary", "tags", "actions", "category", "is_calendar_event", "is_task", "needs_clarification", "clarification_question", "related_tasks", "scheduled_event"]
-        }
+      const res = await base44.functions.invoke("organize-thought", {
+        text: inputText,
+        photoUrl,
+        fileUrl,
+        categories,
+        tagCount,
+        defaultBrain,
+        defaultCategory: defaultCat,
       });
-      organized = typeof llmRes === "string" ? JSON.parse(llmRes) : llmRes;
-      if (mediaAnalysis) trackUsage("photo_doc");
+      organized = res?.data?.organized;
+      if (!organized) throw new Error("No organized result");
     } catch (err) {
+      if (err?.response?.status === 403) {
+        setUpgrade({ open: true, feature: "photo_doc" });
+        setStatus("idle");
+        return;
+      }
       organized = {
         brain_type: "THINK",
         title: text.slice(0, 50) || (photoUrl ? "Photo capture" : "Untitled"),

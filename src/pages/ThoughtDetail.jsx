@@ -106,16 +106,8 @@ export default function ThoughtDetail() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await base44.integrations.Core.InvokeLLM({
-          prompt: `Suggest 1-2 concise, actionable next steps for this thought. Return JSON {actions: string[]}.\nTitle: ${thought.title}\nContent: ${thought.content}`,
-          response_json_schema: {
-            type: "object",
-            properties: { actions: { type: "array", items: { type: "string" } } },
-            required: ["actions"],
-          },
-        });
-        const parsed = typeof res === "string" ? JSON.parse(res) : res;
-        const acts = (parsed.actions || []).join("|||");
+        const res = await base44.functions.invoke("suggest-actions", { thoughtId: thought.id });
+        const acts = ((res?.data?.actions) || []).join("|||");
         if (cancelled || !acts) return;
         await base44.entities.BrainDump.update(thought.id, { actions: acts });
         setThought((t) => (t ? { ...t, actions: acts } : t));

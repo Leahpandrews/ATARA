@@ -1,4 +1,5 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
+import { checkEntitlement, recordUsage } from '../../shared/entitlementCheck.ts';
 
 Deno.serve(async (req) => {
   let base44;
@@ -14,8 +15,17 @@ Deno.serve(async (req) => {
     return Response.json({ error: 'Unauthorized' }, { status: 401 });
   }
   if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-  try {
 
+  // Server-side entitlement check — weekly_review is a metered feature
+  // (free: 1/month, plus: 4/month, premium: unlimited). The client-side
+  // canUse() check is only a UX pre-check; this is the authoritative gate.
+  const db = base44.asServiceRole;
+  const check = await checkEntitlement(db, user.id, 'weekly_review');
+  if (!check.allowed) {
+    return Response.json({ error: 'limit_reached', reason: check.reason }, { status: 403 });
+  }
+
+  try {
     // Fetch recent brain dumps and filter to past 7 days
     const dumps = await base44.entities.BrainDump.list('-created_date', 200);
     const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
@@ -45,7 +55,7 @@ Deno.serve(async (req) => {
 
     const firstName = (user.preferred_name || user.full_name || user.email || 'there').split(' ')[0];
 
-    const llmRes = await base44.integrations.Core.InvokeLLM({
+    const llmRes = await db.integrations.Core.InvokeLLM({
       prompt: `You are the CONNECT brain in a "Second Brain" app — your job is to find patterns and connections across the user's week that they might not see themselves.
 
 User's name: ${firstName}
@@ -83,6 +93,9 @@ Respond with JSON:
     } else {
       review = llmRes;
     }
+
+    // Record usage after a successful LLM call
+    await recordUsage(db, check.entitlement, 'weekly_review', 1);
 
     return Response.json({
       hasData: true,

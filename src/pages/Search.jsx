@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import BackButton from "@/components/BackButton";
 import { ArrowLeft, Search as SearchIcon, Sparkles, Loader2, Plus, Bookmark } from "lucide-react";
@@ -25,16 +25,8 @@ export default function Search() {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [acting, setActing] = useState(false);
-  const { canUse, trackUsage } = useEntitlements();
+  const { canUse } = useEntitlements();
   const [upgradeOpen, setUpgradeOpen] = useState(false);
-  const trackedQueryRef = useRef(null);
-
-  useEffect(() => {
-    if (synthesis && aiMode && trackedQueryRef.current !== query) {
-      trackedQueryRef.current = query;
-      trackUsage("smart_search");
-    }
-  }, [synthesis, aiMode, query, trackUsage]);
 
   const q = query.trim().toLowerCase();
   const baseList = (dumps || []).filter(

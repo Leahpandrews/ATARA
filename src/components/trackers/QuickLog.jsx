@@ -43,39 +43,8 @@ export default function QuickLog() {
     if (!text.trim()) return;
     setStatus("processing");
     try {
-      const res = await base44.integrations.Core.InvokeLLM({
-        prompt: `You are an assistant for a personal wellness tracker app. Parse the user's input and determine which tracker it belongs to.
-
-User's input: "${text}"
-
-Respond with JSON:
-- tracker: one of "mood", "symptom", or "habit"
-- For mood: { tracker: "mood", mood: string (label like "Great","Good","Okay","Low","Tough"), rating: number 1-5, notes: string }
-- For symptom: { tracker: "symptom", symptom: string, severity: number 1-5, notes: string }
-- For habit: { tracker: "habit", habit_name: string, action: "check" | "add" }
-
-Examples:
-- "I'm feeling great today" → mood, Great, 5
-- "I have a mild headache" → symptom, headache, 2
-- "I did my morning run" → habit check, morning run
-- "Add a habit called drink water" → habit add, drink water
-- "Feeling anxious, pretty strong" → symptom, anxiety, 4`,
-        response_json_schema: {
-          type: "object",
-          properties: {
-            tracker: { type: "string", enum: ["mood", "symptom", "habit"] },
-            mood: { type: "string" },
-            rating: { type: "number" },
-            notes: { type: "string" },
-            symptom: { type: "string" },
-            severity: { type: "number" },
-            habit_name: { type: "string" },
-            action: { type: "string", enum: ["check", "add"] },
-          },
-          required: ["tracker"],
-        },
-      });
-      const parsed = typeof res === "string" ? JSON.parse(res) : res;
+      const res = await base44.functions.invoke("parse-tracker-input", { text });
+      const parsed = res?.data?.parsed;
 
       let summary = "";
       if (parsed.tracker === "mood") {

@@ -7,10 +7,17 @@
 //    discounted product can only be reached after code validation — that enforces the code's
 //    redemption window, not the Wix product.
 //
+// Security:
+//  - The uses counter is incremented atomically via a conditional updateMany (exact value
+//    match + $inc) BEFORE granting, preventing TOCTOU race conditions under concurrent requests.
+//  - Per-user dedup: a user who already has a paid plan is rejected, preventing the same
+//    account from redeeming multiple codes.
+//  - Generic error messages for invalid/expired/exhausted codes prevent brute-forcing.
+//
 // The function runs as service role for PromoCode reads/updates and Entitlement writes.
 // PromoCode RLS is admin-only, so users can't enumerate codes from the client.
 
-import { createClientFromRequest } from "npm:@base44/sdk@0.8.31";
+import { createClientFromRequest } from "npm:@base44/sdk@0.8.49";
 
 const CONSTRUCT_URL = "https://www.wixapis.com/payments/platform/v1/checkout-sessions/construct";
 
@@ -40,6 +47,12 @@ function resolveAppUrl(req: Request): string {
   );
 }
 
+// Generic error response — same message for invalid/expired/exhausted to prevent brute-forcing.
+const GENERIC_ERROR = new Response(
+  JSON.stringify({ error: "That code isn't valid" }),
+  { status: 404, headers: { "Content-Type": "application/json" } }
+);
+
 Deno.serve(async (req: Request) => {
   try {
     if (req.method !== "POST") {
@@ -68,26 +81,52 @@ Deno.serve(async (req: Request) => {
     const db = base44.asServiceRole;
     const matches = await db.entities.PromoCode.filter({ code });
     const promo = matches?.[0];
+
+    // Generic error for invalid/inactive codes — don't reveal whether the code exists
     if (!promo || !promo.active) {
-      return new Response(JSON.stringify({ error: "That code isn't valid" }), { status: 404 });
+      return new Response(GENERIC_ERROR.body, { status: 404, headers: { "Content-Type": "application/json" } });
     }
 
-    // Redemption window.
+    // Per-user dedup: reject if the user already has a paid plan (plus or premium).
+    // This prevents the same account from redeeming multiple codes.
+    const existingEnt = await db.entities.Entitlement.filter({ user_id: user.id });
+    const ent = existingEnt?.[0];
+    if (ent && (ent.plan === "plus" || ent.plan === "premium")) {
+      return new Response(
+        JSON.stringify({ error: "You already have a paid plan." }),
+        { status: 400, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    // Redemption window — generic error (don't reveal whether the code is valid but expired)
     const now = new Date();
     if (promo.valid_from && new Date(promo.valid_from) > now) {
-      return new Response(JSON.stringify({ error: "This code isn't available yet" }), { status: 400 });
+      return new Response(GENERIC_ERROR.body, { status: 404, headers: { "Content-Type": "application/json" } });
     }
     if (promo.valid_until && new Date(promo.valid_until) < now) {
-      return new Response(JSON.stringify({ error: "This code has expired" }), { status: 400 });
+      return new Response(GENERIC_ERROR.body, { status: 404, headers: { "Content-Type": "application/json" } });
     }
+
+    // Early rejection for clearly exhausted codes
     if (promo.max_uses > 0 && (promo.uses || 0) >= promo.max_uses) {
-      return new Response(JSON.stringify({ error: "This code has been fully redeemed" }), { status: 400 });
+      return new Response(GENERIC_ERROR.body, { status: 404, headers: { "Content-Type": "application/json" } });
+    }
+
+    // Atomically claim a redemption slot — prevents TOCTOU race under concurrent requests.
+    // The filter matches only if `uses` is still the value we read; if a concurrent request
+    // already incremented, the filter won't match and nothing is updated.
+    const currentUses = promo.uses || 0;
+    const claim = await db.entities.PromoCode.updateMany(
+      { id: promo.id, uses: currentUses },
+      { $inc: { uses: 1 } }
+    );
+    if (!claim || !claim.updated || claim.updated === 0) {
+      // Race lost or code exhausted — generic error
+      return new Response(GENERIC_ERROR.body, { status: 404, headers: { "Content-Type": "application/json" } });
     }
 
     if (promo.kind === "free_forever") {
       const plan = promo.plan; // "plus" | "premium"
-      const existing = await db.entities.Entitlement.filter({ user_id: user.id });
-      const ent = existing?.[0];
       if (ent) {
         await db.entities.Entitlement.update(ent.id, {
           plan,
@@ -107,7 +146,6 @@ Deno.serve(async (req: Request) => {
           usage_smart_search: 0,
         });
       }
-      await db.entities.PromoCode.update(promo.id, { uses: (promo.uses || 0) + 1 });
       console.log("redeem-promo-code: granted free_forever", { code, plan, userId: user.id });
       return new Response(JSON.stringify({ granted: true, plan }), {
         status: 200,
@@ -118,6 +156,11 @@ Deno.serve(async (req: Request) => {
     if (promo.kind === "discounted_checkout") {
       const product = LAUNCH_PRODUCTS[promo.product_id];
       if (!product) {
+        // Release the claimed slot since the code is misconfigured
+        await db.entities.PromoCode.updateMany(
+          { id: promo.id, uses: currentUses + 1 },
+          { $inc: { uses: -1 } }
+        );
         console.error("redeem-promo-code: no launch product for code", { code, productId: promo.product_id });
         return new Response(JSON.stringify({ error: "This code isn't configured" }), { status: 400 });
       }
@@ -125,17 +168,29 @@ Deno.serve(async (req: Request) => {
       const WIX_API_KEY = Deno.env.get("WIX_CHECKOUT_API_KEY");
       const WIX_SITE_ID = Deno.env.get("WIX_CHECKOUT_SITE_ID");
       if (!WIX_API_KEY || !WIX_SITE_ID) {
+        await db.entities.PromoCode.updateMany(
+          { id: promo.id, uses: currentUses + 1 },
+          { $inc: { uses: -1 } }
+        );
         console.error("redeem-promo-code: Wix payment config not set");
         return new Response(JSON.stringify({ error: "Payments not configured" }), { status: 500 });
       }
       const appUrl = resolveAppUrl(req);
       if (!appUrl) {
+        await db.entities.PromoCode.updateMany(
+          { id: promo.id, uses: currentUses + 1 },
+          { $inc: { uses: -1 } }
+        );
         console.error("redeem-promo-code: no app URL");
         return new Response(JSON.stringify({ error: "Payments not configured" }), { status: 500 });
       }
 
       const total = parseFloat(product.price);
       if (!(total >= 0.5)) {
+        await db.entities.PromoCode.updateMany(
+          { id: promo.id, uses: currentUses + 1 },
+          { $inc: { uses: -1 } }
+        );
         return new Response(JSON.stringify({ error: "Amount must be at least 0.50" }), { status: 400 });
       }
 
@@ -175,6 +230,11 @@ Deno.serve(async (req: Request) => {
       });
 
       if (!wixRes.ok) {
+        // Release the claimed slot since checkout failed
+        await db.entities.PromoCode.updateMany(
+          { id: promo.id, uses: currentUses + 1 },
+          { $inc: { uses: -1 } }
+        );
         const errText = await wixRes.text();
         console.error("redeem-promo-code: Wix construct failed", { status: wixRes.status, errText });
         return new Response(JSON.stringify({ error: "Could not start checkout" }), { status: 502 });
@@ -184,6 +244,10 @@ Deno.serve(async (req: Request) => {
       const checkoutSessionId: string = checkoutSession?.id;
       const redirectUrl: string = checkoutSession?.redirectUrl;
       if (!checkoutSessionId || !redirectUrl) {
+        await db.entities.PromoCode.updateMany(
+          { id: promo.id, uses: currentUses + 1 },
+          { $inc: { uses: -1 } }
+        );
         console.error("redeem-promo-code: missing checkout session", checkoutSession);
         return new Response(JSON.stringify({ error: "Could not start checkout" }), { status: 502 });
       }
@@ -201,8 +265,6 @@ Deno.serve(async (req: Request) => {
         currency: product.currency,
       });
 
-      await db.entities.PromoCode.update(promo.id, { uses: (promo.uses || 0) + 1 });
-
       console.log("redeem-promo-code: started discounted checkout", { code, userId: user.id, checkoutSessionId });
       return new Response(JSON.stringify({ redirectUrl }), {
         status: 200,
@@ -210,6 +272,11 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    // Unknown kind — release the claimed slot
+    await db.entities.PromoCode.updateMany(
+      { id: promo.id, uses: currentUses + 1 },
+      { $inc: { uses: -1 } }
+    );
     return new Response(JSON.stringify({ error: "This code isn't configured" }), { status: 400 });
   } catch (err) {
     console.error("redeem-promo-code: unhandled error", err);

@@ -62,30 +62,11 @@ export default function AskAtara({ thought, autoOpen, onUpdate }) {
     setInput("");
     setAsking(true);
     try {
-      const actionsText = (thought.actions || "")
-        .split("|||")
-        .map((a) => a.trim())
-        .filter(Boolean)
-        .join("; ");
-      const res = await base44.integrations.Core.InvokeLLM({
-        prompt: `You are ATARA, a thoughtful assistant helping the user reflect on a thought they captured in their second-brain app.
-
-Thought title: ${thought.title || "(untitled)"}
-Place: ${thought.brain_type || "—"}
-Category: ${thought.category || "—"}
-Tags: ${thought.tags || "—"}
-Suggested actions: ${actionsText || "—"}
-Content:
-${thought.content || (thought.photo_url ? "(photo capture — no text)" : "(empty)")}
-
-The user asks: "${q}"
-
-Answer concisely and helpfully (2-4 sentences). If they ask for steps or a plan, use a short bulleted list. Only use information supported by the thought; don't invent facts.`,
+      const res = await base44.functions.invoke("ask-atara", {
+        thoughtId: thought.id,
+        question: q,
       });
-      const answer =
-        typeof res === "string"
-          ? res
-          : res?.answer || res?.text || JSON.stringify(res);
+      const answer = res?.data?.answer || "";
       const entry = {
         q,
         a: answer,
@@ -93,12 +74,13 @@ Answer concisely and helpfully (2-4 sentences). If they ask for steps or a plan,
         flags: {},
       };
       await persist([...qa, entry]);
-      trackUsage("ask_atara");
       setTimeout(
         () => bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }),
         60
       );
-    } catch (e) {}
+    } catch (e) {
+      if (e?.response?.status === 403) setUpgradeOpen(true);
+    }
     setAsking(false);
   };
 

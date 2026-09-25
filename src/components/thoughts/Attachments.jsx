@@ -11,9 +11,20 @@ import {
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import ReadAloudButton from "@/components/ReadAloudButton";
-import { isAudioFile, transcribeAudioUrl, getAudioDurationSeconds } from "@/lib/mediaFileUtils";
+import { isAudioFile, transcribeAudioUrl } from "@/lib/mediaFileUtils";
 import { useEntitlements } from "@/hooks/useEntitlements";
 import UpgradeSheet from "@/components/UpgradeSheet";
+
+// Only allow http/https URLs for link attachments — prevents javascript:/data: XSS
+function safeLinkUrl(url) {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") return url;
+    return "";
+  } catch {
+    return "";
+  }
+}
 
 function iconFor(name, contentType) {
   if (contentType?.startsWith("image/") || /\.(png|jpe?g|gif|webp|svg)$/i.test(name || ""))
@@ -85,7 +96,6 @@ export default function Attachments({ brainDumpId }) {
         } else {
           setTranscribing(created.id);
           try {
-            const duration = await getAudioDurationSeconds(file);
             const transcript = await transcribeAudioUrl(up.file_url);
             if (transcript) {
               await base44.entities.BrainDump.update(brainDumpId, {
@@ -94,8 +104,9 @@ export default function Attachments({ brainDumpId }) {
               });
               setAudioTranscripts((m) => ({ ...m, [created.id]: transcript }));
             }
-            trackUsage("voice_seconds", duration);
-          } catch (e) {}
+          } catch (e) {
+            if (e?.response?.status === 403) setUpgradeOpen(true);
+          }
           setTranscribing(null);
         }
       }
@@ -110,6 +121,13 @@ export default function Attachments({ brainDumpId }) {
   const saveLink = async () => {
     const url = linkUrl.trim();
     if (!url) return;
+    // Validate URL scheme — only allow http/https to prevent javascript:/data: XSS
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return;
+    } catch {
+      return;
+    }
     setSavingLink(true);
     try {
       let name = linkName.trim();
@@ -154,7 +172,9 @@ export default function Attachments({ brainDumpId }) {
         <div className="space-y-2 mb-3">
           {items.map((a) => {
             const Icon = a.kind === "link" ? Link2 : iconFor(a.name, a.content_type);
-            const href = a.kind === "link" ? a.link_url : a.file_url;
+            const rawHref = a.kind === "link" ? a.link_url : a.file_url;
+            // Sanitize link URLs to http/https only; file URLs come from the app's own upload service
+            const href = a.kind === "link" ? safeLinkUrl(rawHref) : rawHref;
             const isImage = a.kind === "file" && (a.content_type?.startsWith("image/") || /\.(png|jpe?g|gif|webp)$/i.test(a.name || ""));
             return (
               <div key={a.id} className="space-y-1.5">
@@ -172,17 +192,24 @@ export default function Attachments({ brainDumpId }) {
                     <Icon className="w-5 h-5 text-primary" />
                   </div>
                 )}
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 min-w-0"
-                >
-                  <p className="text-sm font-medium text-foreground truncate">{a.name}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {a.kind === "link" ? a.link_url : a.kind}
-                  </p>
-                </a>
+                {href ? (
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 min-w-0"
+                  >
+                    <p className="text-sm font-medium text-foreground truncate">{a.name}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {a.kind === "link" ? a.link_url : a.kind}
+                    </p>
+                  </a>
+                ) : (
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-foreground truncate">{a.name}</p>
+                    <p className="text-sm text-muted-foreground">Invalid link</p>
+                  </div>
+                )}
                 <button
                   onClick={() => remove(a.id)}
                   className="w-11 h-11 flex items-center justify-center text-muted-foreground hover:text-destructive shrink-0"

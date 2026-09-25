@@ -49,29 +49,18 @@ export function getAudioDurationSeconds(file) {
 }
 
 // Transcribe an uploaded audio file URL to text.
+// Transcribe an uploaded audio file URL to text.
+// Routes through the transcribe-audio backend function which checks the
+// user's voice_seconds entitlement and records usage server-side.
 export async function transcribeAudioUrl(audioUrl) {
-  const res = await base44.integrations.Core.TranscribeAudio({ audio_url: audioUrl });
-  return typeof res === "string" ? res : res?.text || res?.transcript || "";
+  const res = await base44.functions.invoke("transcribe-audio", { audioUrl });
+  return res?.data?.transcript || "";
 }
 
 // Extract readable text from an uploaded document (PDF, CSV, XLSX, JSON, HTML…).
+// Routes through the extract-file backend function which checks the user's
+// photo_doc entitlement and records usage server-side.
 export async function extractFileText(fileUrl) {
-  const res = await base44.integrations.Core.ExtractDataFromUploadedFile({
-    file_url: fileUrl,
-    json_schema: {
-      type: "object",
-      properties: { text: { type: "string" } },
-      required: ["text"],
-    },
-  });
-  if (!res || res.status !== "success") return "";
-  const out = res.output;
-  if (typeof out === "string") return out;
-  if (Array.isArray(out)) {
-    return out
-      .map((r) => (typeof r === "string" ? r : Object.values(r).join(" ")))
-      .join("\n");
-  }
-  if (out && typeof out === "object") return out.text || Object.values(out).join(" ");
-  return "";
+  const res = await base44.functions.invoke("extract-file", { fileUrl });
+  return res?.data?.text || "";
 }
