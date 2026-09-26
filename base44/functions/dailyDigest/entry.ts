@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
   </div>
 </body></html>`;
 
-    await base44.integrations.Core.SendEmail({
+    await base44.asServiceRole.integrations.Core.SendEmail({
       to: user.email,
       from_name: aiName ? `Your ATARA Assistant, ${aiName}` : 'Your ATARA Assistant',
       subject: `Your ATARA daily digest — ${todayStr}`,
