@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
-import { checkEntitlement, recordUsage } from '../../shared/entitlementCheck.ts';
+import { reserveUsage } from '../../shared/entitlementCheck.ts';
 
 Deno.serve(async (req) => {
   let base44;
@@ -20,9 +20,9 @@ Deno.serve(async (req) => {
   // (free: 1/month, plus: 4/month, premium: unlimited). The client-side
   // canUse() check is only a UX pre-check; this is the authoritative gate.
   const db = base44.asServiceRole;
-  const check = await checkEntitlement(db, user.id, 'weekly_review');
-  if (!check.allowed) {
-    return Response.json({ error: 'limit_reached', reason: check.reason }, { status: 403 });
+  const reservation = await reserveUsage(db, user.id, 'weekly_review', 1);
+  if (!reservation.reserved) {
+    return Response.json({ error: 'limit_reached', reason: reservation.reason }, { status: 403 });
   }
 
   try {
@@ -93,9 +93,6 @@ Respond with JSON:
     } else {
       review = llmRes;
     }
-
-    // Record usage after a successful LLM call
-    await recordUsage(db, check.entitlement, 'weekly_review', 1);
 
     return Response.json({
       hasData: true,

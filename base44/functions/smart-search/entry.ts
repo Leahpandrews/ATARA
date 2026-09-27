@@ -5,7 +5,7 @@
 // retrieval/synthesis), records usage, and returns the result.
 
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.49";
-import { checkEntitlement, recordUsage } from "../../shared/entitlementCheck.ts";
+import { reserveUsage } from "../../shared/entitlementCheck.ts";
 
 const MAX_CORPUS = 200;
 
@@ -38,9 +38,9 @@ export default async function (req: Request) {
     }));
 
     const db = base44.asServiceRole;
-    const check = await checkEntitlement(db, user.id, "smart_search");
-    if (!check.allowed) {
-      return Response.json({ error: "limit_reached", reason: check.reason }, { status: 403 });
+    const reservation = await reserveUsage(db, user.id, "smart_search", 1);
+    if (!reservation.reserved) {
+      return Response.json({ error: "limit_reached", reason: reservation.reason }, { status: 403 });
     }
 
     const res = await db.integrations.Core.InvokeLLM({
@@ -79,7 +79,6 @@ ${JSON.stringify(trimmedCorpus)}`,
     });
 
     const data = typeof res === "string" ? JSON.parse(res) : res;
-    await recordUsage(db, check.entitlement, "smart_search", 1);
 
     return Response.json({
       intent: data.intent || "retrieval",

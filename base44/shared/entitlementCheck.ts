@@ -96,23 +96,107 @@ export async function checkEntitlement(db: any, userId: string, feature: string)
   return { allowed: true, reason: "", entitlement: ent, usage: currentUsage, limit };
 }
 
-// Records usage after a successful AI operation. Handles period rollover.
+// Atomically reserves `amount` units of a metered feature BEFORE the AI call.
+// Uses a conditional updateMany (limit-aware filter + $inc) so the limit check
+// and the increment happen in one atomic document update — concurrent requests
+// cannot all pass the limit from a stale read. Mirrors the promo-code pattern.
+// Returns { reserved, reason, entitlement, usage, limit }.
+export async function reserveUsage(db: any, userId: string, feature: string, amount = 1) {
+  const ent = await getOrCreateEntitlement(db, userId);
+  const plan = ent.plan || "free";
+  const limits = PLAN_LIMITS[plan] || PLAN_LIMITS.free;
+
+  // Plus-only feature gate (hard gate by plan, not usage)
+  if (PLUS_ONLY_FEATURES.includes(feature) && plan === "free") {
+    return { reserved: false, reason: "upgrade_required", entitlement: ent, usage: 0, limit: 0 };
+  }
+
+  const limit = limits[feature];
+  if (limit === undefined || limit === Infinity) {
+    return { reserved: true, reason: "", entitlement: ent, usage: 0, limit: Infinity };
+  }
+
+  const now = new Date();
+  const periodStart = ent.period_start ? new Date(ent.period_start) : null;
+  const periodExpired = !periodStart || now.getTime() - periodStart.getTime() > PERIOD_MS;
+  const usageField = USAGE_FIELDS[feature];
+
+  // If the billing period rolled over, atomically reset all counters. Only one
+  // concurrent request succeeds (conditional on the stale period_start); others
+  // see the fresh values and skip the reset.
+  if (periodExpired) {
+    try {
+      await db.entities.Entitlement.updateMany(
+        { id: ent.id, period_start: ent.period_start || null },
+        {
+          $set: {
+            period_start: now.toISOString(),
+            usage_ask_atara: 0,
+            usage_voice_seconds: 0,
+            usage_photo_doc: 0,
+            usage_weekly_review: 0,
+            usage_smart_search: 0,
+          },
+        }
+      );
+    } catch (e) {
+      // non-fatal — the increment below still enforces the limit
+    }
+  }
+
+  // Atomically reserve `amount` units. The filter ensures current usage + amount
+  // does not exceed the limit; $inc applies the increment atomically. MongoDB
+  // serializes per-document updates, so each successful claim reflects an
+  // increment that was genuinely within the limit at apply time.
+  let claim;
+  try {
+    claim = await db.entities.Entitlement.updateMany(
+      { id: ent.id, [usageField]: { $lte: limit - amount } },
+      { $inc: { [usageField]: amount } }
+    );
+  } catch (e) {
+    return { reserved: false, reason: "limit_reached", entitlement: ent, usage: 0, limit };
+  }
+
+  if (!claim || !claim.updated || claim.updated === 0) {
+    return { reserved: false, reason: "limit_reached", entitlement: ent, usage: 0, limit };
+  }
+
+  return { reserved: true, reason: "", entitlement: ent, usage: 0, limit };
+}
+
+// Records usage after a successful AI operation. Atomic — uses $inc via
+// updateMany to prevent lost updates under concurrent requests. Handles period
+// rollover with a conditional reset. Prefer reserveUsage for metered features
+// that must enforce limits before the AI call.
 export async function recordUsage(db: any, ent: any, feature: string, amount = 1) {
   const now = new Date();
   const periodStart = ent.period_start ? new Date(ent.period_start) : null;
   const periodExpired = !periodStart || now.getTime() - periodStart.getTime() > PERIOD_MS;
-
   const usageField = USAGE_FIELDS[feature];
-  const update: Record<string, number | string> = {};
 
   if (periodExpired) {
-    update.period_start = now.toISOString();
-    Object.values(USAGE_FIELDS).forEach((f) => {
-      update[f] = f === usageField ? amount : 0;
-    });
-  } else {
-    update[usageField] = (ent[usageField] || 0) + amount;
+    try {
+      await db.entities.Entitlement.updateMany(
+        { id: ent.id, period_start: ent.period_start || null },
+        {
+          $set: {
+            period_start: now.toISOString(),
+            usage_ask_atara: 0,
+            usage_voice_seconds: 0,
+            usage_photo_doc: 0,
+            usage_weekly_review: 0,
+            usage_smart_search: 0,
+          },
+        }
+      );
+    } catch (e) {
+      // non-fatal
+    }
   }
 
-  await db.entities.Entitlement.update(ent.id, update);
+  await db.entities.Entitlement.updateMany(
+    { id: ent.id },
+    { $inc: { [usageField]: amount } }
+  );
 }

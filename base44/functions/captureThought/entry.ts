@@ -1,5 +1,6 @@
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.40";
 import { runCapturePipeline, CAPTURE_SOURCES } from "../../shared/capturePipeline.ts";
+import { reserveUsage } from "../../shared/entitlementCheck.ts";
 
 // Secure, user-authenticated entry point to the capture + interpretation
 // pipeline. Future integrations (Siri, share sheet, email forward, Plaud/Notion
@@ -46,6 +47,15 @@ export default async function (req) {
         { error: "Nothing to capture — provide text, photo_url, or file_url." },
         { status: 400 }
       );
+    }
+
+    // Photo/file analysis is metered under photo_doc; text-only is free.
+    // Reserve atomically before the pipeline to prevent concurrent over-limit.
+    if (photoUrl || fileUrl) {
+      const reservation = await reserveUsage(base44.asServiceRole, user.id, "photo_doc", 1);
+      if (!reservation.reserved) {
+        return Response.json({ error: "limit_reached", reason: reservation.reason }, { status: 403 });
+      }
     }
 
     const result = await runCapturePipeline(base44, {

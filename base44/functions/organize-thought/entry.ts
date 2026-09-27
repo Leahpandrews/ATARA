@@ -4,7 +4,7 @@
 // for the client's review/clarify steps. Usage is recorded server-side.
 
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.49";
-import { checkEntitlement, recordUsage } from "../../shared/entitlementCheck.ts";
+import { reserveUsage } from "../../shared/entitlementCheck.ts";
 import { buildCapturePrompt } from "../../shared/capturePipeline.ts";
 
 export default async function (req: Request) {
@@ -31,12 +31,13 @@ export default async function (req: Request) {
     const hasMedia = !!(photoUrl || fileUrl);
     const db = base44.asServiceRole;
 
-    // Photo/file analysis is metered under photo_doc; text-only is free
-    let check: any = null;
+    // Photo/file analysis is metered under photo_doc; text-only is free.
+    // Reserve atomically before the LLM call to prevent concurrent over-limit.
+    let reservation: any = null;
     if (hasMedia) {
-      check = await checkEntitlement(db, user.id, "photo_doc");
-      if (!check.allowed) {
-        return Response.json({ error: "limit_reached", reason: check.reason }, { status: 403 });
+      reservation = await reserveUsage(db, user.id, "photo_doc", 1);
+      if (!reservation.reserved) {
+        return Response.json({ error: "limit_reached", reason: reservation.reason }, { status: 403 });
       }
     }
 
@@ -57,10 +58,6 @@ export default async function (req: Request) {
     });
 
     const organized = typeof llmRes === "string" ? JSON.parse(llmRes) : llmRes;
-
-    if (hasMedia && check) {
-      await recordUsage(db, check.entitlement, "photo_doc", 1);
-    }
 
     return Response.json({ organized });
   } catch (error) {

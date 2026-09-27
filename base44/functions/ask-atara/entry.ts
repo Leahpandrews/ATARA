@@ -4,7 +4,7 @@
 // the authoritative enforcement layer.
 
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.49";
-import { checkEntitlement, recordUsage } from "../../shared/entitlementCheck.ts";
+import { reserveUsage } from "../../shared/entitlementCheck.ts";
 
 export default async function (req: Request) {
   try {
@@ -23,9 +23,9 @@ export default async function (req: Request) {
     if (!thought) return Response.json({ error: "Thought not found" }, { status: 404 });
 
     const db = base44.asServiceRole;
-    const check = await checkEntitlement(db, user.id, "ask_atara");
-    if (!check.allowed) {
-      return Response.json({ error: "limit_reached", reason: check.reason }, { status: 403 });
+    const reservation = await reserveUsage(db, user.id, "ask_atara", 1);
+    if (!reservation.reserved) {
+      return Response.json({ error: "limit_reached", reason: reservation.reason }, { status: 403 });
     }
 
     const actionsText = (thought.actions || "")
@@ -50,8 +50,6 @@ Answer concisely and helpfully (2-4 sentences). If they ask for steps or a plan,
 
     const res = await db.integrations.Core.InvokeLLM({ prompt });
     const answer = typeof res === "string" ? res : res?.answer || res?.text || JSON.stringify(res);
-
-    await recordUsage(db, check.entitlement, "ask_atara", 1);
 
     return Response.json({ answer });
   } catch (error) {

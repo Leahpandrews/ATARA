@@ -4,7 +4,7 @@
 // server-side (text extraction only) — the client cannot inject arbitrary schemas.
 
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.49";
-import { checkEntitlement, recordUsage } from "../../shared/entitlementCheck.ts";
+import { reserveUsage } from "../../shared/entitlementCheck.ts";
 
 export default async function (req: Request) {
   try {
@@ -19,9 +19,9 @@ export default async function (req: Request) {
     }
 
     const db = base44.asServiceRole;
-    const check = await checkEntitlement(db, user.id, "photo_doc");
-    if (!check.allowed) {
-      return Response.json({ error: "limit_reached", reason: check.reason }, { status: 403 });
+    const reservation = await reserveUsage(db, user.id, "photo_doc", 1);
+    if (!reservation.reserved) {
+      return Response.json({ error: "limit_reached", reason: reservation.reason }, { status: 403 });
     }
 
     const res = await db.integrations.Core.ExtractDataFromUploadedFile({
@@ -32,8 +32,6 @@ export default async function (req: Request) {
         required: ["text"],
       },
     });
-
-    await recordUsage(db, check.entitlement, "photo_doc", 1);
 
     if (!res || res.status !== "success") return Response.json({ text: "" });
 
