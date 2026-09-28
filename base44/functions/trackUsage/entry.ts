@@ -41,17 +41,30 @@ export default async function (req: Request) {
       });
     }
 
-    const update: Record<string, number | string> = {};
     if (periodExpired) {
-      update.period_start = now.toISOString();
-      FIELDS.forEach((f) => {
-        update[`usage_${f}`] = f === feature ? amount : 0;
-      });
-    } else {
-      update[`usage_${feature}`] = (ent[`usage_${feature}`] || 0) + amount;
+      // Atomically reset all counters and start a new period. Conditional on
+      // the stale period_start so only one concurrent request performs the reset.
+      await db.entities.Entitlement.updateMany(
+        { id: ent.id, period_start: ent.period_start || null },
+        {
+          $set: {
+            period_start: now.toISOString(),
+            usage_ask_atara: 0,
+            usage_voice_seconds: 0,
+            usage_photo_doc: 0,
+            usage_weekly_review: 0,
+            usage_smart_search: 0,
+          },
+        }
+      );
     }
 
-    await db.entities.Entitlement.update(ent.id, update);
+    // Atomically increment — $inc is serialized per-document, preventing lost
+    // updates under concurrent requests.
+    await db.entities.Entitlement.updateMany(
+      { id: ent.id },
+      { $inc: { [`usage_${feature}`]: amount } }
+    );
     return Response.json({ ok: true, reset: periodExpired });
   } catch (error) {
     console.error("trackUsage error", error);
