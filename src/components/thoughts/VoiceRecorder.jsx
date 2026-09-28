@@ -1,72 +1,41 @@
-import { useState, useRef } from "react";
-import { Mic, Square } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { useVoiceCapture } from "@/hooks/useVoiceCapture";
+import { Mic, Square, Loader2 } from "lucide-react";
 
+/**
+ * Voice recorder for assistant interactions — ChatGPT-style voice capture.
+ * Records audio, uploads, and transcribes + cleans via the transcribe-audio
+ * backend function (Whisper + LLM cleanup). Routes through the backend
+ * function so entitlement checks and usage tracking apply server-side.
+ */
 export default function VoiceRecorder({ onTranscript, disabled }) {
-  const [recording, setRecording] = useState(false);
-  const [processing, setProcessing] = useState(false);
-  const mediaRef = useRef(null);
-  const chunksRef = useRef([]);
-  const streamRef = useRef(null);
+  const { state, start, stop } = useVoiceCapture();
 
-  const start = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      streamRef.current = stream;
-      chunksRef.current = [];
-      // iOS Safari doesn't support audio/webm — detect best supported format
-      const mimeType = MediaRecorder.isTypeSupported("audio/webm")
-        ? "audio/webm"
-        : MediaRecorder.isTypeSupported("audio/mp4")
-        ? "audio/mp4"
-        : "";
-      const mr = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
-      mr.ondataavailable = (e) => {
-        if (e.data.size) chunksRef.current.push(e.data);
-      };
-      mr.onstop = async () => {
-        setProcessing(true);
-        try {
-          const type = mr.mimeType || "audio/webm";
-          const ext = type.includes("mp4") ? "m4a" : "webm";
-          const blob = new Blob(chunksRef.current, { type });
-          const file = new File([blob], `voice.${ext}`, { type });
-          const up = await base44.integrations.Core.UploadFile({ file });
-          const t = await base44.integrations.Core.TranscribeAudio({ audio_url: up.file_url });
-          onTranscript(typeof t === "string" ? t : (t?.text || ""));
-        } catch (e) {
-          // ignore transcription errors
-        } finally {
-          setProcessing(false);
-          if (streamRef.current) streamRef.current.getTracks().forEach((tr) => tr.stop());
-        }
-      };
-      mr.start();
-      mediaRef.current = mr;
-      setRecording(true);
-    } catch (e) {
-      setRecording(false);
+  const handleClick = async () => {
+    if (state === "idle") {
+      await start();
+    } else if (state === "recording") {
+      const transcript = await stop();
+      if (transcript) onTranscript?.(transcript);
     }
-  };
-
-  const stop = () => {
-    if (mediaRef.current && mediaRef.current.state !== "inactive") mediaRef.current.stop();
-    setRecording(false);
   };
 
   return (
     <button
       type="button"
-      disabled={disabled || processing}
-      onClick={recording ? stop : start}
+      disabled={disabled || state === "processing"}
+      onClick={handleClick}
       className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors ${
-        recording ? "bg-red-100 text-red-600" : "bg-muted/60 text-muted-foreground"
+        state === "recording"
+          ? "bg-red-100 text-red-600"
+          : state === "processing"
+          ? "bg-muted/60 text-muted-foreground"
+          : "bg-muted/60 text-muted-foreground"
       }`}
-      title={recording ? "Stop recording" : "Speak to your assistant"}
+      title={state === "recording" ? "Stop recording" : state === "processing" ? "Transcribing…" : "Speak to your assistant"}
     >
-      {processing ? (
-        <span className="w-4 h-4 border-2 border-muted-foreground border-t-transparent rounded-full animate-spin" />
-      ) : recording ? (
+      {state === "processing" ? (
+        <Loader2 className="w-4 h-4 animate-spin" />
+      ) : state === "recording" ? (
         <Square className="w-4 h-4" />
       ) : (
         <Mic className="w-4 h-4" />

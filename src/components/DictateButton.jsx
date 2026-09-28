@@ -1,82 +1,67 @@
-import { useRef, useState, useEffect } from "react";
-import { Mic } from "lucide-react";
+import { useRef, useEffect } from "react";
+import { Mic, Square, Loader2 } from "lucide-react";
+import { useVoiceCapture } from "@/hooks/useVoiceCapture";
 
 /**
- * Reusable dictation button.
+ * Reusable dictation button — ChatGPT-style voice capture.
+ * Tap to start recording, tap to stop. Audio is uploaded, transcribed with
+ * Whisper, and cleaned by an LLM (punctuation added, misspellings fixed,
+ * duplicate words removed — no need to speak punctuation). The cleaned text
+ * is appended to whatever is already in the bound field.
+ *
  * Controlled model: pass the current `value` and an `onChange` setter.
- * Dictated speech is appended to whatever is already in the bound field,
- * so you can drop this next to any input/textarea and name it whatever you like.
  */
 export default function DictateButton({ value, onChange, lang = "en-US", className = "", autoStart = false }) {
-  const [listening, setListening] = useState(false);
-  const recRef = useRef(null);
-  const baseRef = useRef("");
-  const finalRef = useRef("");
+  const { state, start, stop } = useVoiceCapture();
+  const valueRef = useRef(value);
+  valueRef.current = value;
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
   const autoStartRef = useRef(autoStart);
 
+  // autoStart: attempt to begin recording on mount (may fail without a user
+  // gesture in some browsers — falls back to idle so the user can tap instead).
   useEffect(() => {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) return;
-    const rec = new SR();
-    rec.continuous = false;
-    rec.interimResults = true;
-    rec.lang = lang;
-    rec.onresult = (e) => {
-      let interim = "";
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const t = e.results[i][0].transcript;
-        if (e.results[i].isFinal) finalRef.current += t;
-        else interim += t;
-      }
-      const merged = (baseRef.current + " " + finalRef.current + " " + interim).replace(/\s+/g, " ").trim();
-      onChangeRef.current?.(merged);
-    };
-    rec.onerror = () => setListening(false);
-    rec.onend = () => setListening(false);
-    recRef.current = rec;
     if (autoStartRef.current) {
-      baseRef.current = value || "";
-      finalRef.current = "";
-      try {
-        rec.start();
-        setListening(true);
-      } catch (e) {}
+      start();
     }
-    return () => {
-      try {
-        rec.stop();
-      } catch (e) {}
-    };
-  }, [lang]);
+  }, [start]);
 
-  const toggle = () => {
-    const rec = recRef.current;
-    if (!rec) return;
-    if (listening) {
-      rec.stop();
-      setListening(false);
-      return;
+  const toggle = async () => {
+    if (state === "idle") {
+      await start();
+    } else if (state === "recording") {
+      const transcript = await stop();
+      if (transcript) {
+        const current = valueRef.current || "";
+        const merged = (current + " " + transcript).replace(/\s+/g, " ").trim();
+        onChangeRef.current?.(merged);
+      }
     }
-    baseRef.current = value || "";
-    finalRef.current = "";
-    try {
-      rec.start();
-      setListening(true);
-    } catch (e) {}
+    // processing: button is disabled, no action
   };
 
   return (
     <button
       type="button"
       onClick={toggle}
-      title="Dictate"
+      disabled={state === "processing"}
+      title={state === "recording" ? "Stop recording" : state === "processing" ? "Transcribing…" : "Dictate"}
       className={`shrink-0 rounded-full flex items-center justify-center transition-colors ${
-        listening ? "bg-destructive/15 text-destructive animate-pulse" : "text-muted-foreground hover:text-foreground"
+        state === "recording"
+          ? "bg-destructive/15 text-destructive animate-pulse"
+          : state === "processing"
+          ? "text-muted-foreground"
+          : "text-muted-foreground hover:text-foreground"
       } ${className}`}
     >
-      <Mic className="w-4 h-4" />
+      {state === "processing" ? (
+        <Loader2 className="w-4 h-4 animate-spin" />
+      ) : state === "recording" ? (
+        <Square className="w-4 h-4" />
+      ) : (
+        <Mic className="w-4 h-4" />
+      )}
     </button>
   );
 }

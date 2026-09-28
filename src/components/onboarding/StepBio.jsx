@@ -1,14 +1,14 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Mic, MicOff } from "lucide-react";
+import { Mic, MicOff, Loader2 } from "lucide-react";
 import OnboardingActions from "./OnboardingActions";
+import { useVoiceCapture } from "@/hooks/useVoiceCapture";
 
 const MAX_WORDS = 1000;
 
 export default function StepBio({ value, onChange, onNext, onSkip }) {
-  const [listening, setListening] = useState(false);
-  const recRef = useRef(null);
+  const { state, start, stop } = useVoiceCapture();
   const words = value.trim() ? value.trim().split(/\s+/).filter(Boolean).length : 0;
 
   const enforce = (text) => {
@@ -17,33 +17,19 @@ export default function StepBio({ value, onChange, onNext, onSkip }) {
     return text;
   };
 
-  const toggleListen = () => {
-    if (listening) {
-      recRef.current?.stop();
-      setListening(false);
-      return;
-    }
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) {
-      alert("Voice dictation isn't supported in this browser. You can type instead.");
-      return;
-    }
-    const rec = new SR();
-    rec.continuous = true;
-    rec.interimResults = false;
-    rec.lang = "en-US";
-    rec.onresult = (e) => {
-      let t = "";
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        t += e.results[i][0].transcript + " ";
+  const toggleListen = async () => {
+    if (state === "idle") {
+      await start();
+    } else if (state === "recording") {
+      const transcript = await stop();
+      if (transcript) {
+        onChange(enforce((value ? value + " " : "") + transcript.trim()));
       }
-      onChange(enforce((value ? value + " " : "") + t.trim()));
-    };
-    rec.onend = () => setListening(false);
-    rec.start();
-    setListening(true);
-    recRef.current = rec;
+    }
   };
+
+  const isListening = state === "recording";
+  const isProcessing = state === "processing";
 
   return (
     <div className="flex flex-col h-full">
@@ -57,11 +43,16 @@ export default function StepBio({ value, onChange, onNext, onSkip }) {
         <Button
           type="button"
           size="sm"
-          variant={listening ? "destructive" : "outline"}
+          variant={isListening ? "destructive" : "outline"}
           onClick={toggleListen}
+          disabled={isProcessing}
           className="absolute right-2 bottom-2 rounded-full"
         >
-          {listening ? (
+          {isProcessing ? (
+            <>
+              <Loader2 className="w-4 h-4 mr-1 animate-spin" /> Transcribing…
+            </>
+          ) : isListening ? (
             <>
               <MicOff className="w-4 h-4 mr-1" /> Stop
             </>
