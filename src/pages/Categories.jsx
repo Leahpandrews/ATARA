@@ -37,17 +37,23 @@ export default function Categories() {
   // with none yet, so the app always starts with a set list to work from.
   useEffect(() => {
     if (!isSuccess || seeded.current) return;
-    if (categories.length === 0) {
+    // Seed any starter categories the user doesn't already have, so we never
+    // create duplicates even if onboarding already created some.
+    const existing = new Set(categories.map((c) => c.name.toLowerCase()));
+    const toSeed = DEFAULT_CATEGORIES.filter(
+      (c, i, arr) => !existing.has(c.name.toLowerCase()) && arr.findIndex((x) => x.name.toLowerCase() === c.name.toLowerCase()) === i
+    );
+    if (toSeed.length === 0) {
+      seeded.current = true;
+    } else {
       seeded.current = true;
       setSeeding(true);
       base44.entities.ThoughtCategory.bulkCreate(
-        DEFAULT_CATEGORIES.map((c) => ({ name: c.name, emoji: c.emoji || "", count: 0 }))
+        toSeed.map((c) => ({ name: c.name, emoji: c.emoji || "", count: 0 }))
       )
         .then(() => queryClient.invalidateQueries({ queryKey: ["thoughtCategories"] }))
         .catch(() => { seeded.current = false; })
         .finally(() => setSeeding(false));
-    } else {
-      seeded.current = true;
     }
   }, [isSuccess, categories.length, queryClient]);
 

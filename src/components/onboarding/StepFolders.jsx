@@ -7,7 +7,7 @@ import FolderGraphic from "@/components/FolderGraphic";
 import FolderIconPicker from "@/components/FolderIconPicker";
 import DictateButton from "@/components/DictateButton";
 
-const MAX = 15;
+const MAX = 20;
 
 export default function StepFolders({ folders, setFolders, onNext, onSkip }) {
   const [editingIndex, setEditingIndex] = useState(null);
@@ -119,7 +119,7 @@ export default function StepFolders({ folders, setFolders, onNext, onSkip }) {
           type="button"
         >
           <Plus className="w-4 h-4 mr-2" />
-          {folders.length >= MAX ? "Maximum 15 categories" : "Add a category"}
+          {folders.length >= MAX ? "Maximum 20 categories" : "Add a category"}
         </Button>
       </div>
       <p className="text-xs text-muted-foreground mt-3 leading-relaxed">

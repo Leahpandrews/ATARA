@@ -19,7 +19,7 @@ const META = [
   {
     title: "Your categories",
     subtitle:
-      "Set up folders for your thoughts — like Family, Work, or Projects. I'll automatically file each thought into the right place. Add up to 15.",
+      "Set up folders for your thoughts — like Family, Work, or Projects. I'll automatically file each thought into the right place. Add up to 20.",
   },
   {
     title: "Tell me about you",
@@ -76,13 +76,23 @@ export default function Onboarding() {
         onboarding_complete: true,
       });
       if (folders.length) {
-        await base44.entities.ThoughtCategory.bulkCreate(
-          folders.map((f) => ({
-            name: f.name,
-            emoji: f.emoji || "",
-            count: 0,
-          }))
+        // Skip folders that already exist (by name) so onboarding never
+        // creates duplicate categories on top of an auto-seeded set.
+        let existing = [];
+        try {
+          existing = await base44.entities.ThoughtCategory.list();
+        } catch {}
+        const existingNames = new Set(existing.map((c) => (c.name || "").toLowerCase()));
+        const toCreate = folders.filter(
+          (f, i, arr) =>
+            !existingNames.has(f.name.toLowerCase()) &&
+            arr.findIndex((x) => x.name.toLowerCase() === f.name.toLowerCase()) === i
         );
+        if (toCreate.length) {
+          await base44.entities.ThoughtCategory.bulkCreate(
+            toCreate.map((f) => ({ name: f.name, emoji: f.emoji || "", count: 0 }))
+          );
+        }
       }
     } catch {
       // non-blocking

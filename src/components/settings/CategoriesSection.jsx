@@ -10,7 +10,7 @@ import FolderIconPicker from "@/components/FolderIconPicker";
 import DictateButton from "@/components/DictateButton";
 import { categoryPalette } from "@/components/dashboard/brainMeta";
 
-const MAX = 15;
+const MAX = 20;
 
 export default function CategoriesSection() {
   const { data: categories = [] } = useCategories();
@@ -160,7 +160,7 @@ export default function CategoriesSection() {
           type="button"
         >
           <Plus className="w-4 h-4 mr-2" />
-          {categories.length >= MAX ? "Maximum 15 categories" : "Add a category"}
+          {categories.length >= MAX ? "Maximum 20 categories" : "Add a category"}
         </Button>
       )}
     </div>
