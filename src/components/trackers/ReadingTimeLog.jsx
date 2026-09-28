@@ -5,6 +5,7 @@ import { useOptimisticMutation, tempEntry } from "@/hooks/useOptimisticMutation"
 import moment from "moment";
 import { Plus, Clock, Trash2 } from "lucide-react";
 import SheetSelect from "@/components/SheetSelect";
+import DictateButton from "@/components/DictateButton";
 
 export default function ReadingTimeLog() {
   const createReadingLog = useOptimisticMutation({
@@ -100,12 +101,15 @@ export default function ReadingTimeLog() {
             triggerClassName="w-full rounded-2xl bg-card border border-border/30 px-3 text-sm text-foreground"
           />
         )}
-        <input
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          placeholder="Add a note (optional)..."
-          className="w-full h-11 rounded-2xl bg-card border border-border/30 px-4 text-sm outline-none"
-        />
+        <div className="relative">
+          <input
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="Add a note (optional)..."
+            className="w-full h-11 rounded-2xl bg-card border border-border/30 px-4 pr-11 text-sm outline-none"
+          />
+          <DictateButton value={note} onChange={setNote} className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9" />
+        </div>
         <button
           onClick={handleAdd}
           disabled={saving || !minutes}

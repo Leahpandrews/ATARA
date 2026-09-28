@@ -5,6 +5,7 @@ import { Pencil, Trash2, Plus, Check } from "lucide-react";
 import OnboardingActions from "./OnboardingActions";
 import FolderGraphic from "@/components/FolderGraphic";
 import FolderIconPicker from "@/components/FolderIconPicker";
+import DictateButton from "@/components/DictateButton";
 
 const MAX = 15;
 
@@ -55,13 +56,16 @@ export default function StepFolders({ folders, setFolders, onNext, onSkip }) {
               />
               {editingIndex === i ? (
                 <>
-                  <Input
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && saveEdit()}
-                    className="h-9"
-                    autoFocus
-                  />
+                  <div className="relative flex-1">
+                    <Input
+                      value={draft}
+                      onChange={(e) => setDraft(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && saveEdit()}
+                      className="h-9 pr-10"
+                      autoFocus
+                    />
+                    <DictateButton value={draft} onChange={setDraft} className="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8" />
+                  </div>
                   <Button size="icon" variant="ghost" onClick={saveEdit} type="button">
                     <Check className="w-4 h-4 text-primary" />
                   </Button>

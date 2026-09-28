@@ -8,6 +8,7 @@ import { suggestionsFor } from "@/lib/askSuggestions";
 import ReadAloudButton from "@/components/ReadAloudButton";
 import { useEntitlements } from "@/hooks/useEntitlements";
 import UpgradeSheet from "@/components/UpgradeSheet";
+import DictateButton from "@/components/DictateButton";
 
 const ACTIONS = [
   { key: "addToThought", label: "Add to Thought", icon: Check, doneLabel: "Added", doneFlag: "addedToThought" },
@@ -313,6 +314,7 @@ export default function AskAtara({ thought, autoOpen, onUpdate }) {
               placeholder="Ask ATARA about this thought…"
               className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground/60 outline-none"
             />
+            <DictateButton value={input} onChange={setInput} className="w-8 h-8 shrink-0" />
             <button
               type="button"
               onClick={() => handleAsk()}

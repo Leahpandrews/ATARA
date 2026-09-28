@@ -4,6 +4,7 @@ import { useSymptomEntries } from "@/hooks/useTrackerData";
 import { useOptimisticMutation, tempEntry } from "@/hooks/useOptimisticMutation";
 import moment from "moment";
 import { Send } from "lucide-react";
+import DictateButton from "@/components/DictateButton";
 
 const severityLabels = ["Mild", "Mild", "Moderate", "Strong", "Severe"];
 
@@ -39,12 +40,15 @@ export default function SymptomTracker() {
   return (
     <div className="space-y-4">
       <div className="space-y-3">
-        <input
-          value={symptom}
-          onChange={(e) => setSymptom(e.target.value)}
-          placeholder="What symptom? (e.g. headache)"
-          className="w-full h-11 rounded-2xl bg-muted/40 border border-border/30 px-4 text-sm outline-none"
-        />
+        <div className="relative">
+          <input
+            value={symptom}
+            onChange={(e) => setSymptom(e.target.value)}
+            placeholder="What symptom? (e.g. headache)"
+            className="w-full h-11 rounded-2xl bg-muted/40 border border-border/30 px-4 pr-11 text-sm outline-none"
+          />
+          <DictateButton value={symptom} onChange={setSymptom} className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9" />
+        </div>
         <div>
           <div className="flex justify-between text-sm text-muted-foreground mb-1">
             <span>Severity</span>
@@ -64,12 +68,15 @@ export default function SymptomTracker() {
             ))}
           </div>
         </div>
-        <input
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          placeholder="Add a note (optional)..."
-          className="w-full h-11 rounded-2xl bg-muted/40 border border-border/30 px-4 text-sm outline-none"
-        />
+        <div className="relative">
+          <input
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="Add a note (optional)..."
+            className="w-full h-11 rounded-2xl bg-muted/40 border border-border/30 px-4 pr-11 text-sm outline-none"
+          />
+          <DictateButton value={note} onChange={setNote} className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9" />
+        </div>
         <button
           onClick={handleSave}
           disabled={saving || !symptom.trim()}

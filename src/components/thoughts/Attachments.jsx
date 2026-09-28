@@ -14,6 +14,7 @@ import ReadAloudButton from "@/components/ReadAloudButton";
 import { isAudioFile, transcribeAudioUrl } from "@/lib/mediaFileUtils";
 import { useEntitlements } from "@/hooks/useEntitlements";
 import UpgradeSheet from "@/components/UpgradeSheet";
+import DictateButton from "@/components/DictateButton";
 
 // Only allow http/https URLs for link attachments — prevents javascript:/data: XSS
 function safeLinkUrl(url) {
@@ -250,12 +251,15 @@ export default function Attachments({ brainDumpId }) {
             className="w-full h-11 rounded-xl bg-card border border-border/30 px-3 text-sm outline-none focus:ring-1 focus:ring-primary"
             autoFocus
           />
-          <input
-            value={linkName}
-            onChange={(e) => setLinkName(e.target.value)}
-            placeholder="Label (optional)"
-            className="w-full h-11 rounded-xl bg-card border border-border/30 px-3 text-sm outline-none focus:ring-1 focus:ring-primary"
-          />
+          <div className="relative">
+            <input
+              value={linkName}
+              onChange={(e) => setLinkName(e.target.value)}
+              placeholder="Label (optional)"
+              className="w-full h-11 rounded-xl bg-card border border-border/30 px-3 pr-11 text-sm outline-none focus:ring-1 focus:ring-primary"
+            />
+            <DictateButton value={linkName} onChange={setLinkName} className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9" />
+          </div>
           <div className="flex gap-2">
             <button
               onClick={() => setShowLink(false)}

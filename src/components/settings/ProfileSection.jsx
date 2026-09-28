@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import DictateButton from "@/components/DictateButton";
 
 export default function ProfileSection() {
   const [profile, setProfile] = useState(null);
@@ -109,7 +110,10 @@ export default function ProfileSection() {
 
       <div>
         <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5 block">About You</label>
-        <Textarea value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Tell your AI about yourself..." className="min-h-[100px] rounded-2xl resize-none" />
+        <div className="relative">
+          <Textarea value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Tell your AI about yourself..." className="min-h-[100px] rounded-2xl resize-none pr-11" />
+          <DictateButton value={bio} onChange={setBio} className="absolute top-2 right-2 w-8 h-8" />
+        </div>
         <p className="text-xs text-muted-foreground/70 mt-1">Helps your AI give better suggestions.</p>
       </div>
 

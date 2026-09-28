@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { X, Trash2 } from "lucide-react";
 import FolderIconPicker from "@/components/FolderIconPicker";
+import DictateButton from "@/components/DictateButton";
 
 /**
  * Create or edit a category.
@@ -73,16 +74,19 @@ export default function CreateCategoryModal({ onClose, category }) {
         <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5 block">
           Name
         </label>
-        <input
-          autoFocus
-          value={name}
-          onChange={(e) => {
-            setName(e.target.value);
-            setError("");
-          }}
-          placeholder="e.g. Reading list"
-          className="w-full h-12 rounded-2xl bg-background border border-border/40 px-4 text-sm outline-none focus:ring-1 focus:ring-primary"
-        />
+        <div className="relative">
+          <input
+            autoFocus
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              setError("");
+            }}
+            placeholder="e.g. Reading list"
+            className="w-full h-12 rounded-2xl bg-background border border-border/40 px-4 pr-11 text-sm outline-none focus:ring-1 focus:ring-primary"
+          />
+          <DictateButton value={name} onChange={(v) => { setName(v); setError(""); }} className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9" />
+        </div>
 
         <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mt-4 mb-1.5 block">
           Icon

@@ -4,6 +4,7 @@ import { useHabits } from "@/hooks/useTrackerData";
 import { useOptimisticMutation, tempEntry } from "@/hooks/useOptimisticMutation";
 import moment from "moment";
 import { Plus, Flame, Check, Trash2 } from "lucide-react";
+import DictateButton from "@/components/DictateButton";
 
 export default function HabitTracker() {
   const [name, setName] = useState("");
@@ -62,12 +63,15 @@ export default function HabitTracker() {
   return (
     <div className="space-y-4">
       <div className="flex gap-2">
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="New habit name..."
-          className="flex-1 h-11 rounded-2xl bg-muted/40 border border-border/30 px-4 text-sm outline-none"
-        />
+        <div className="relative flex-1">
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="New habit name..."
+            className="w-full h-11 rounded-2xl bg-muted/40 border border-border/30 px-4 pr-11 text-sm outline-none"
+          />
+          <DictateButton value={name} onChange={setName} className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9" />
+        </div>
         <button
           onClick={handleAdd}
           disabled={saving || !name.trim()}

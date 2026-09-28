@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Bot } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import DictateButton from "@/components/DictateButton";
 import OnboardingActions from "./OnboardingActions";
 
 export default function StepAiName({ value, onChange, onNext, onSkip }) {
@@ -52,8 +53,9 @@ export default function StepAiName({ value, onChange, onNext, onSkip }) {
             setError("");
           }}
           onKeyDown={(e) => e.key === "Enter" && handleContinue()}
-          className="pl-10 h-14 text-base rounded-2xl"
+          className="pl-10 pr-11 h-14 text-base rounded-2xl"
         />
+        <DictateButton value={value} onChange={onChange} className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9" />
       </div>
       {error && (
         <p className="text-sm text-destructive mt-3 leading-relaxed">{error}</p>

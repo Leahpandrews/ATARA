@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { X, Plus, Trash2 } from "lucide-react";
 import FolderIconPicker from "@/components/FolderIconPicker";
 import SheetSelect from "@/components/SheetSelect";
+import DictateButton from "@/components/DictateButton";
 
 const COLORS = ["#747343", "#D7895A", "#E4B762", "#8A939F", "#c47a6a", "#a6841f"];
 
@@ -49,13 +50,16 @@ export default function CreateTrackerSheet({ onClose }) {
         </div>
 
         <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5 block">Name</label>
-        <input
-          autoFocus
-          value={name}
-          onChange={(e) => { setName(e.target.value); setError(""); }}
-          placeholder="e.g. Water intake"
-          className="w-full h-12 rounded-2xl bg-background border border-border/40 px-4 text-sm outline-none focus:ring-1 focus:ring-primary mb-4"
-        />
+        <div className="relative mb-4">
+          <input
+            autoFocus
+            value={name}
+            onChange={(e) => { setName(e.target.value); setError(""); }}
+            placeholder="e.g. Water intake"
+            className="w-full h-12 rounded-2xl bg-background border border-border/40 px-4 pr-11 text-sm outline-none focus:ring-1 focus:ring-primary"
+          />
+          <DictateButton value={name} onChange={(v) => { setName(v); setError(""); }} className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9" />
+        </div>
 
         <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5 block">Icon</label>
         <FolderIconPicker value={emoji} onChange={setEmoji} />

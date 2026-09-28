@@ -4,6 +4,7 @@ import { useMoodEntries } from "@/hooks/useTrackerData";
 import { useOptimisticMutation, tempEntry } from "@/hooks/useOptimisticMutation";
 import moment from "moment";
 import { Send } from "lucide-react";
+import DictateButton from "@/components/DictateButton";
 
 const moods = [
   { emoji: "😊", label: "Great", rating: 5 },
@@ -57,12 +58,15 @@ export default function MoodTracker() {
         ))}
       </div>
       <div className="flex gap-2">
-        <input
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          placeholder="Add a note (optional)..."
-          className="flex-1 h-11 rounded-2xl bg-muted/40 border border-border/30 px-4 text-sm outline-none"
-        />
+        <div className="relative flex-1">
+          <input
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="Add a note (optional)..."
+            className="w-full h-11 rounded-2xl bg-muted/40 border border-border/30 px-4 pr-11 text-sm outline-none"
+          />
+          <DictateButton value={note} onChange={setNote} className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9" />
+        </div>
         <button
           onClick={handleSave}
           disabled={saving || !selected}

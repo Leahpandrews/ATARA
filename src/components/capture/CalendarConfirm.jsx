@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import DictateButton from "@/components/DictateButton";
 
 function toDateStr(iso) {
   if (!iso) return "";
@@ -156,14 +157,18 @@ export default function CalendarConfirm({ result, calendarEvent, brainDumpId, on
             </div>
           )}
           <div className="flex gap-2">
-            <Input
-              value={customTask}
-              onChange={(e) => setCustomTask(e.target.value)}
-              placeholder="Add your own..."
-              onKeyDown={(e) => {
-                if (e.key === "Enter") addCustom();
-              }}
-            />
+            <div className="relative flex-1">
+              <Input
+                value={customTask}
+                onChange={(e) => setCustomTask(e.target.value)}
+                placeholder="Add your own..."
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") addCustom();
+                }}
+                className="pr-11"
+              />
+              <DictateButton value={customTask} onChange={setCustomTask} className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9" />
+            </div>
             <Button type="button" variant="outline" onClick={addCustom}>
               <Plus className="w-4 h-4" />
             </Button>

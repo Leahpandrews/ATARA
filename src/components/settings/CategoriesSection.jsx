@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useCategories } from "@/hooks/useBrainData";
 import FolderGraphic from "@/components/FolderGraphic";
 import FolderIconPicker from "@/components/FolderIconPicker";
+import DictateButton from "@/components/DictateButton";
 import { categoryPalette } from "@/components/dashboard/brainMeta";
 
 const MAX = 15;
@@ -85,13 +86,16 @@ export default function CategoriesSection() {
             />
             {editingId === cat.id ? (
               <>
-                <Input
-                  value={draftName}
-                  onChange={(e) => setDraftName(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && saveEdit()}
-                  className="h-9"
-                  autoFocus
-                />
+                <div className="relative flex-1">
+                  <Input
+                    value={draftName}
+                    onChange={(e) => setDraftName(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && saveEdit()}
+                    className="h-9 pr-10"
+                    autoFocus
+                  />
+                  <DictateButton value={draftName} onChange={setDraftName} className="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8" />
+                </div>
                 <Button size="icon" variant="ghost" onClick={saveEdit} disabled={busy} type="button">
                   {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4 text-primary" />}
                 </Button>
@@ -127,14 +131,17 @@ export default function CategoriesSection() {
               emojiClass="text-lg leading-none"
               iconClass="w-4 h-4"
             />
-            <Input
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && add()}
-              placeholder="Category name"
-              className="h-9"
-              autoFocus
-            />
+            <div className="relative flex-1">
+              <Input
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && add()}
+                placeholder="Category name"
+                className="h-9 pr-10"
+                autoFocus
+              />
+              <DictateButton value={newName} onChange={setNewName} className="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8" />
+            </div>
             <Button size="icon" variant="ghost" onClick={add} disabled={busy} type="button">
               {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4 text-primary" />}
             </Button>

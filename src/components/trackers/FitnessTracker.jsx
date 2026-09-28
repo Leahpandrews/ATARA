@@ -4,6 +4,7 @@ import { useFitnessEntries } from "@/hooks/useTrackerData";
 import { useOptimisticMutation, tempEntry } from "@/hooks/useOptimisticMutation";
 import moment from "moment";
 import { Plus, Dumbbell, Trash2, Flame } from "lucide-react";
+import DictateButton from "@/components/DictateButton";
 
 const parseMins = (time) => {
   const m = String(time || "").match(/(\d+)/);
@@ -86,10 +87,22 @@ export default function FitnessTracker() {
 
       <div className="rounded-2xl bg-muted/30 p-3 space-y-2">
         <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Log a workout</p>
-        <input value={type} onChange={(e) => setType(e.target.value)} placeholder="Type (e.g. Run, Walk, Yoga)" className="w-full h-11 rounded-2xl bg-card border border-border/30 px-4 text-sm outline-none" />
-        <input value={time} onChange={(e) => setTime(e.target.value)} placeholder="Time (e.g. 30 min)" className="w-full h-11 rounded-2xl bg-card border border-border/30 px-4 text-sm outline-none" />
-        <input value={intensity} onChange={(e) => setIntensity(e.target.value)} placeholder="Intensity (e.g. easy, moderate, hard)" className="w-full h-11 rounded-2xl bg-card border border-border/30 px-4 text-sm outline-none" />
-        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note (optional)" className="w-full h-11 rounded-2xl bg-card border border-border/30 px-4 text-sm outline-none" />
+        <div className="relative">
+          <input value={type} onChange={(e) => setType(e.target.value)} placeholder="Type (e.g. Run, Walk, Yoga)" className="w-full h-11 rounded-2xl bg-card border border-border/30 px-4 pr-11 text-sm outline-none" />
+          <DictateButton value={type} onChange={setType} className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9" />
+        </div>
+        <div className="relative">
+          <input value={time} onChange={(e) => setTime(e.target.value)} placeholder="Time (e.g. 30 min)" className="w-full h-11 rounded-2xl bg-card border border-border/30 px-4 pr-11 text-sm outline-none" />
+          <DictateButton value={time} onChange={setTime} className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9" />
+        </div>
+        <div className="relative">
+          <input value={intensity} onChange={(e) => setIntensity(e.target.value)} placeholder="Intensity (e.g. easy, moderate, hard)" className="w-full h-11 rounded-2xl bg-card border border-border/30 px-4 pr-11 text-sm outline-none" />
+          <DictateButton value={intensity} onChange={setIntensity} className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9" />
+        </div>
+        <div className="relative">
+          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note (optional)" className="w-full h-11 rounded-2xl bg-card border border-border/30 px-4 pr-11 text-sm outline-none" />
+          <DictateButton value={note} onChange={setNote} className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9" />
+        </div>
         <button onClick={handleAdd} disabled={saving || !type || !time} className="w-full h-11 rounded-2xl bg-primary text-primary-foreground font-medium flex items-center justify-center gap-2 disabled:opacity-50">
           <Plus className="w-4 h-4" /> Log workout
         </button>

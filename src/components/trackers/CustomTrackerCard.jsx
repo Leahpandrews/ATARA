@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTrackerEntries } from "@/hooks/useTrackerData";
 import moment from "moment";
 import { Plus, Trash2, ChevronDown, ChevronUp } from "lucide-react";
+import DictateButton from "@/components/DictateButton";
 
 export default function CustomTrackerCard({ tracker }) {
   const queryClient = useQueryClient();
@@ -76,24 +77,30 @@ export default function CustomTrackerCard({ tracker }) {
                     ))}
                   </div>
                 ) : (
-                  <input
-                    type={f.type === "number" ? "number" : "text"}
-                    inputMode={f.type === "number" ? "numeric" : undefined}
-                    value={values[f.name] ?? ""}
-                    onChange={(e) => setField(f.name, e.target.value)}
-                    className="w-full h-11 rounded-2xl bg-muted/40 border border-border/30 px-4 text-sm outline-none"
-                  />
+                  <div className="relative">
+                    <input
+                      type={f.type === "number" ? "number" : "text"}
+                      inputMode={f.type === "number" ? "numeric" : undefined}
+                      value={values[f.name] ?? ""}
+                      onChange={(e) => setField(f.name, e.target.value)}
+                      className="w-full h-11 rounded-2xl bg-muted/40 border border-border/30 px-4 pr-11 text-sm outline-none"
+                    />
+                    <DictateButton value={values[f.name] ?? ""} onChange={(v) => setField(f.name, v)} className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9" />
+                  </div>
                 )}
               </div>
             ))}
             <div>
               <label className="text-xs font-semibold text-muted-foreground mb-1 block">Note</label>
-              <input
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Add a note (optional)..."
-                className="w-full h-11 rounded-2xl bg-muted/40 border border-border/30 px-4 text-sm outline-none"
-              />
+              <div className="relative">
+                <input
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Add a note (optional)..."
+                  className="w-full h-11 rounded-2xl bg-muted/40 border border-border/30 px-4 pr-11 text-sm outline-none"
+                />
+                <DictateButton value={notes} onChange={setNotes} className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9" />
+              </div>
             </div>
           </div>
           <button

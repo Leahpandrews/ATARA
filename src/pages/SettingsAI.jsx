@@ -8,6 +8,7 @@ import SettingsSubHeader from "@/components/settings/SettingsSubHeader";
 import PersonaSelector from "@/components/settings/PersonaSelector";
 import PersonalitySliders from "@/components/settings/PersonalitySliders";
 import VoicePreviewButton from "@/components/settings/VoicePreviewButton";
+import DictateButton from "@/components/DictateButton";
 import { personas, voiceOptions, getPersona, sliderConfigs } from "@/components/settings/aiPersonas";
 
 const defaultSliders = Object.fromEntries(sliderConfigs.map((s) => [s.key, 50]));
@@ -110,8 +111,9 @@ export default function SettingsAI() {
               value={aiName}
               onChange={(e) => setAiName(e.target.value)}
               placeholder="e.g. Jarvis, Pixie..."
-              className="pl-10 h-12 rounded-2xl"
+              className="pl-10 pr-11 h-12 rounded-2xl"
             />
+            <DictateButton value={aiName} onChange={setAiName} className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9" />
           </div>
         </div>
 
