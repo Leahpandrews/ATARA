@@ -3,6 +3,12 @@ import { base44 } from "@/api/base44Client";
 import { Loader2, Sparkles, Check } from "lucide-react";
 import OnboardingActions from "./OnboardingActions";
 
+const FALLBACK_SUGGESTIONS = [
+  "Nice to meet you! I can't wait to help you organize your life.",
+  "Capture your first thought — just type, speak, or snap a photo and I'll sort it into the right place.",
+  "Set a reminder on any thought so it nudges you at the right time.",
+];
+
 export default function StepSuggestions({ bio, folders, onNext, onSkip }) {
   const [loading, setLoading] = useState(true);
   const [suggestions, setSuggestions] = useState([]);
@@ -13,9 +19,9 @@ export default function StepSuggestions({ bio, folders, onNext, onSkip }) {
     (async () => {
       try {
         const res = await base44.integrations.Core.InvokeLLM({
-          prompt: `A user just set up their BrainDump second-brain app. They described themselves as: "${bio || "(no details provided yet)"}". They created these folders: ${folders
+          prompt: `A user just set up their ATARA second-brain app. They described themselves as: "${bio || "(no details provided yet)"}". They created these folders: ${folders
             .map((f) => f.name)
-            .join(", ")}. Suggest 3 to 5 specific, actionable ways the AI assistant could organize their content or which features would help them most, given what they shared. Keep each suggestion to one short, friendly sentence.`,
+            .join(", ") || "(none yet)"}. Based on what they shared, suggest 3 to 5 specific, actionable ways the AI assistant could organize their content or which features would help them most. You MUST always return at least 2 suggestions — never return an empty array. If the user gave little detail, suggest broadly useful starting points (e.g. capturing a first thought, setting up a reminder, trying voice capture). Keep each suggestion to one short, friendly sentence. Start with a warm tone in the first suggestion (e.g. "Nice to meet you! I can't wait to help you organize your life.").`,
           response_json_schema: {
             type: "object",
             properties: {
@@ -27,9 +33,12 @@ export default function StepSuggestions({ bio, folders, onNext, onSkip }) {
             required: ["suggestions"],
           },
         });
-        if (active) setSuggestions(res?.suggestions || []);
+        if (active) {
+          const list = (res?.suggestions || []).filter((s) => typeof s === "string" && s.trim());
+          setSuggestions(list.length ? list : FALLBACK_SUGGESTIONS);
+        }
       } catch {
-        if (active) setSuggestions([]);
+        if (active) setSuggestions(FALLBACK_SUGGESTIONS);
       } finally {
         if (active) setLoading(false);
       }
