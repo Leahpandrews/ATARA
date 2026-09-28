@@ -5,10 +5,12 @@ import { MosaicImg } from "@/components/brand/BrandLogos";
 import { base44 } from "@/api/base44Client";
 import { useBrainDumps } from "@/hooks/useBrainData";
 
-const achievements = [
-  { title: "First Thought Captured", desc: "Captured your first thought", icon: Award, bg: "bg-mustard-100", color: "text-mustard-600" },
-  { title: "Week Warrior", desc: "7-day streak achieved", icon: TrendingUp, bg: "bg-coral-100", color: "text-coral-600" },
-  { title: "Idea Machine", desc: "50+ ideas captured", icon: MosaicImg, bg: "bg-navy-100", color: "text-navy-600" },
+const ACHIEVEMENT_DEFS = [
+  { title: "First Thought Captured", desc: "Captured your first thought", icon: Award, bg: "bg-mustard-100", color: "text-mustard-600", check: (s) => s.total >= 1 },
+  { title: "Week Warrior", desc: "7-day streak achieved", icon: TrendingUp, bg: "bg-coral-100", color: "text-coral-600", check: (s) => s.streak >= 7 },
+  { title: "Idea Machine", desc: "50+ ideas captured", icon: MosaicImg, bg: "bg-navy-100", color: "text-navy-600", check: (s) => s.total >= 50 },
+  { title: "Getting Organized", desc: "10 thoughts organized", icon: CheckCircle, bg: "bg-[#747343]/15", color: "text-[#747343]", check: (s) => s.total >= 10 },
+  { title: "Doer", desc: "5 tasks in your Do Brain", icon: CheckCircle, bg: "bg-[#747343]/15", color: "text-[#747343]", check: (s) => s.done >= 5 },
 ];
 
 export default function Profile() {
@@ -40,7 +42,7 @@ export default function Profile() {
     if (fileRef.current) fileRef.current.value = "";
   };
 
-  const stats = useMemo(() => {
+  const statsRaw = useMemo(() => {
     const total = dumps.length;
     const done = dumps.filter((d) => d.brain_type === "DO").length;
 
@@ -64,12 +66,19 @@ export default function Profile() {
       cursor.setDate(cursor.getDate() - 1);
     }
 
-    return [
-      { label: "Thoughts Captured", value: String(total), icon: MosaicImg, color: "text-primary" },
-      { label: "Do Tasks", value: String(done), icon: CheckCircle, color: "text-[#747343]" },
-      { label: "Days Streak", value: `${streak}`, icon: Flame, color: "text-coral-600" },
-    ];
+    return { total, done, streak };
   }, [dumps]);
+
+  const stats = useMemo(() => [
+    { label: "Thoughts Captured", value: String(statsRaw.total), icon: MosaicImg, color: "text-primary" },
+    { label: "Do Tasks", value: String(statsRaw.done), icon: CheckCircle, color: "text-[#747343]" },
+    { label: "Days Streak", value: `${statsRaw.streak}`, icon: Flame, color: "text-coral-600" },
+  ], [statsRaw]);
+
+  const achievements = useMemo(
+    () => ACHIEVEMENT_DEFS.filter((a) => a.check(statsRaw)),
+    [statsRaw]
+  );
 
   const displayName = profile?.preferred_name || profile?.full_name || (profile?.email ? profile.email.split("@")[0] : "there");
   const initial = (displayName || "U").charAt(0).toUpperCase();
@@ -126,17 +135,25 @@ export default function Profile() {
 
         <h2 className="text-lg font-bold text-foreground mb-3">Recent Achievements</h2>
         <div className="space-y-3 mb-8">
-          {achievements.map((ach) => (
-            <div key={ach.title} className="flex items-center gap-4 p-4 rounded-3xl bg-card border border-border/30 shadow-sm">
-              <div className={`w-12 h-12 rounded-2xl ${ach.bg} flex items-center justify-center shrink-0`}>
-                <ach.icon className={`w-6 h-6 ${ach.color}`} />
+          {achievements.length ? (
+            achievements.map((ach) => (
+              <div key={ach.title} className="flex items-center gap-4 p-4 rounded-3xl bg-card border border-border/30 shadow-sm">
+                <div className={`w-12 h-12 rounded-2xl ${ach.bg} flex items-center justify-center shrink-0`}>
+                  <ach.icon className={`w-6 h-6 ${ach.color}`} />
+                </div>
+                <div>
+                  <p className="font-semibold text-sm text-foreground">{ach.title}</p>
+                  <p className="text-xs text-muted-foreground">{ach.desc}</p>
+                </div>
               </div>
-              <div>
-                <p className="font-semibold text-sm text-foreground">{ach.title}</p>
-                <p className="text-xs text-muted-foreground">{ach.desc}</p>
-              </div>
+            ))
+          ) : (
+            <div className="p-4 rounded-3xl bg-card border border-border/30 shadow-sm">
+              <p className="text-sm text-muted-foreground text-center">
+                No achievements yet — capture your first thought to start earning!
+              </p>
             </div>
-          ))}
+          )}
         </div>
 
         <h2 className="text-lg font-bold text-foreground mb-3">Settings</h2>
