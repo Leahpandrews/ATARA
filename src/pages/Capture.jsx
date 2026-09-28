@@ -6,6 +6,7 @@ import { MosaicImg } from "@/components/brand/BrandLogos";
 import { base44 } from "@/api/base44Client";
 import { motion, AnimatePresence } from "framer-motion";
 import DictateButton from "@/components/DictateButton";
+import VoiceModeButton from "@/components/VoiceModeButton";
 import { isAudioFile, isDocumentFile, transcribeAudioUrl, extractFileText, getAudioDurationSeconds } from "@/lib/mediaFileUtils";
 import ReviewStep from "@/components/capture/ReviewStep";
 import CalendarConfirm from "@/components/capture/CalendarConfirm";
@@ -157,6 +158,7 @@ export default function Capture() {
           haptic: me.capture_haptic ?? true,
           sound: me.capture_sound ?? false,
           quick_default: me.capture_quick_default || "voice",
+          voice_mode: me.ai_voice_mode ?? false,
         };
         setAiName(me.ai_name || "your AI assistant");
         setCaptureSettings(s);
@@ -693,6 +695,14 @@ export default function Capture() {
               </div>
               <h3 className="text-xl font-bold text-foreground text-center mb-2">{result.title}</h3>
               <p className="text-sm text-muted-foreground text-center mb-5">{result.summary}</p>
+
+              <div className="flex justify-center mb-5">
+                <VoiceModeButton
+                  text={`${result.title}. ${result.summary}`}
+                  autoPlay={captureSettings.voice_mode && canUse("voice_mode")}
+                  onUpgrade={() => setUpgrade({ open: true, feature: "voice_mode" })}
+                />
+              </div>
 
               <div className="flex justify-center flex-wrap gap-2 mb-4">
                 <span className={`px-4 py-2 rounded-full text-sm font-bold ${cfg.bg} ${cfg.color}`}>

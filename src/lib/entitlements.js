@@ -33,6 +33,7 @@ export const PLUS_ONLY_FEATURES = [
   "premium_themes",
   "multiple_integrations",
   "today_focus_ai",
+  "voice_mode",
 ];
 
 export const FEATURE_LABELS = {
@@ -45,6 +46,7 @@ export const FEATURE_LABELS = {
   premium_themes: "Premium themes",
   multiple_integrations: "Multiple integrations",
   today_focus_ai: "AI Today's Focus",
+  voice_mode: "Voice Mode",
 };
 
 export const METERED_FEATURES = ["ask_atara", "voice_seconds", "photo_doc", "weekly_review", "smart_search"];

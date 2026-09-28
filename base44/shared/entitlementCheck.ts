@@ -33,6 +33,7 @@ export const PLUS_ONLY_FEATURES = [
   "premium_themes",
   "multiple_integrations",
   "today_focus_ai",
+  "voice_mode",
 ];
 
 const PERIOD_MS = 30 * 24 * 60 * 60 * 1000;

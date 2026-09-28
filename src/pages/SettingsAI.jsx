@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
-import { Loader2, Check, Bot, Volume2, RotateCcw, Gauge } from "lucide-react";
+import { Loader2, Check, Bot, Volume2, RotateCcw, Gauge, Sparkles } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
 import SettingsSubHeader from "@/components/settings/SettingsSubHeader";
 import PersonaSelector from "@/components/settings/PersonaSelector";
 import PersonalitySliders from "@/components/settings/PersonalitySliders";
@@ -22,6 +23,7 @@ export default function SettingsAI() {
   const [personaId, setPersonaId] = useState("");
   const [voice, setVoice] = useState("river");
   const [speechSpeed, setSpeechSpeed] = useState(1);
+  const [voiceMode, setVoiceMode] = useState(false);
   const [sliders, setSliders] = useState(defaultSliders);
   const [customized, setCustomized] = useState(false);
 
@@ -33,6 +35,7 @@ export default function SettingsAI() {
         setPersonaId(me.ai_persona || "");
         setVoice(me.ai_voice || "river");
         setSpeechSpeed(me.ai_speech_speed ?? 1);
+        setVoiceMode(me.ai_voice_mode ?? false);
         if (me.ai_personality_sliders) {
           setSliders({ ...defaultSliders, ...me.ai_personality_sliders });
         } else if (me.ai_persona) {
@@ -80,6 +83,7 @@ export default function SettingsAI() {
         ai_persona: personaId,
         ai_voice: voice,
         ai_speech_speed: speechSpeed,
+        ai_voice_mode: voiceMode,
         ai_personality_sliders: sliders,
       });
       setSaved(true);
@@ -178,6 +182,24 @@ export default function SettingsAI() {
                 </button>
               ))}
             </div>
+          </div>
+        </div>
+
+        {/* Voice Mode */}
+        <div>
+          <div className="flex items-center gap-2 mb-1 px-1">
+            <Sparkles className="w-4 h-4 text-muted-foreground" />
+            <h3 className="text-base font-bold text-foreground">Voice Mode</h3>
+          </div>
+          <p className="text-sm text-muted-foreground mb-3 px-1">
+            Let {aiName || "ATARA"} read your organized thoughts aloud in a natural, high-quality voice after each capture.
+          </p>
+          <div className="p-4 rounded-2xl bg-card border border-border/30 shadow-sm flex items-center justify-between">
+            <div>
+              <p className="text-sm font-semibold text-foreground">Auto-read after capture</p>
+              <p className="text-sm text-muted-foreground">Premium high-quality voice · Plus & Premium</p>
+            </div>
+            <Switch checked={voiceMode} onCheckedChange={setVoiceMode} />
           </div>
         </div>
 
