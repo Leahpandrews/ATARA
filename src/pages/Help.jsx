@@ -32,7 +32,7 @@ export default function Help() {
             <h2 className="text-lg font-bold mb-2">Contact Us</h2>
             <p>
               Questions, feedback, or need a hand? Email us at{" "}
-              <a className="text-primary underline" href="mailto:hello@atara.app">hello@atara.app</a>.
+              <a className="text-primary underline" href="mailto:contact@ataraapp.com">contact@ataraapp.com</a>.
             </p>
           </section>
           <section>

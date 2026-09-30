@@ -123,7 +123,7 @@ export default function Terms() {
             <h2 className="text-lg font-bold mb-2">11. Contact</h2>
             <p>
               Questions about these Terms? Contact us at{" "}
-              <a className="text-primary underline" href="mailto:hello@atara.app">hello@atara.app</a>.
+              <a className="text-primary underline" href="mailto:contact@ataraapp.com">contact@ataraapp.com</a>.
             </p>
           </section>
         </div>

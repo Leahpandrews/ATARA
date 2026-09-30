@@ -151,7 +151,7 @@ export default function Privacy() {
             <h2 className="text-lg font-bold mb-2">Contact</h2>
             <p>
               If you have questions about this Privacy Policy or your data, contact us at{" "}
-              <a className="text-primary underline" href="mailto:hello@atara.app">hello@atara.app</a>.
+              <a className="text-primary underline" href="mailto:contact@ataraapp.com">contact@ataraapp.com</a>.
             </p>
           </section>
         </div>
