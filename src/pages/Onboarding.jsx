@@ -22,6 +22,11 @@ const META = [
       "Set up folders for your thoughts — like Family, Work, or Projects. I'll automatically file each thought into the right place. Add up to 20.",
   },
   {
+    title: "Voice & dictation",
+    subtitle:
+      "Let me listen when you'd rather talk than type — we'll ask for microphone access once.",
+  },
+  {
     title: "Tell me about you",
     subtitle: "Your job, family, anything that'll help me help you.",
   },
@@ -30,11 +35,6 @@ const META = [
     subtitle: "Based on what you shared, here's how I'd set things up.",
   },
   { title: "Connect your drives", subtitle: "Bring your files into one place." },
-  {
-    title: "Voice & dictation",
-    subtitle:
-      "Let me listen when you'd rather talk than type — we'll ask for microphone access once.",
-  },
   { title: "You're all set!", subtitle: "Here's everything we just set up." },
 ];
 
@@ -143,6 +143,17 @@ export default function Onboarding() {
         );
       case 3:
         return (
+          <StepVoice
+            dictationEnabled={dictationEnabled}
+            setDictationEnabled={setDictationEnabled}
+            language={voiceLanguage}
+            setLanguage={setVoiceLanguage}
+            onNext={next}
+            onSkip={skipToHome}
+          />
+        );
+      case 4:
+        return (
           <StepBio
             value={bio}
             onChange={setBio}
@@ -150,7 +161,7 @@ export default function Onboarding() {
             onSkip={skipToHome}
           />
         );
-      case 4:
+      case 5:
         return (
           <StepSuggestions
             bio={bio}
@@ -159,22 +170,11 @@ export default function Onboarding() {
             onSkip={skipToHome}
           />
         );
-      case 5:
+      case 6:
         return (
           <StepDrives
             selected={drives}
             setSelected={setDrives}
-            onNext={next}
-            onSkip={skipToHome}
-          />
-        );
-      case 6:
-        return (
-          <StepVoice
-            dictationEnabled={dictationEnabled}
-            setDictationEnabled={setDictationEnabled}
-            language={voiceLanguage}
-            setLanguage={setVoiceLanguage}
             onNext={next}
             onSkip={skipToHome}
           />
