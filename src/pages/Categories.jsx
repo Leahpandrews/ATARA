@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import { Plus } from "lucide-react";
+import { Plus, Lock } from "lucide-react";
 import { useCategories, useBrainDumps } from "@/hooks/useBrainData";
 import { useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -114,11 +114,11 @@ export default function Categories() {
               className="aspect-square p-4 rounded-3xl bg-muted/20 border border-dashed border-border/50 flex flex-col justify-between cursor-pointer hover:bg-muted/40 transition-colors text-left"
             >
               <div className="w-10 h-10 rounded-xl bg-muted/40 flex items-center justify-center">
-                <Plus className="w-5 h-5 text-muted-foreground" />
+                {isPaid ? <Plus className="w-5 h-5 text-muted-foreground" /> : <Lock className="w-4 h-4 text-muted-foreground" />}
               </div>
               <div>
-                <p className="font-semibold text-sm text-muted-foreground">Add</p>
-                <p className="text-xs text-muted-foreground/60">New category</p>
+                <p className="font-semibold text-sm text-muted-foreground">{isPaid ? "Add" : "Locked"}</p>
+                <p className="text-xs text-muted-foreground/60">{isPaid ? "New category" : "Plus feature"}</p>
               </div>
             </button>
           </div>

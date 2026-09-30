@@ -65,8 +65,8 @@ export default function TodayFocusReview() {
   const [insight, setInsight] = useState("");
   const [insightLoading, setInsightLoading] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
-  const { canUse } = useEntitlements();
-  const canAiFocus = canUse("today_focus_ai");
+  const { isPaid } = useEntitlements();
+  const canAiFocus = isPaid;
 
   useEffect(() => {
     (async () => {

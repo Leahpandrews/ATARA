@@ -61,7 +61,7 @@ export function useEntitlements() {
       if (limit === Infinity) return true;
       return (usage[feature] || 0) < limit;
     },
-    [isPlus, limits, usage]
+    [isPaid, limits, usage]
   );
 
   const remaining = useCallback(

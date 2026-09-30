@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { ArrowLeft, Pencil } from "lucide-react";
+import { ArrowLeft, Pencil, Lock } from "lucide-react";
 import moment from "moment";
 import { useBrainDumps, useCategories } from "@/hooks/useBrainData";
 import { getBrainMeta } from "@/components/dashboard/brainMeta";
@@ -36,10 +36,10 @@ export default function CategoryView() {
               setShowEdit(true);
             }}
             className="w-10 h-10 flex items-center justify-center"
-            aria-label="Edit category"
+            aria-label={isPaid ? "Edit category" : "Unlock category editing"}
           >
-            <Pencil className="w-5 h-5 text-foreground" />
-          </button>
+            {isPaid ? <Pencil className="w-5 h-5 text-foreground" /> : <Lock className="w-4 h-4 text-muted-foreground" />}
+            </button>
         ) : (
           <div className="w-10" />
         )}
