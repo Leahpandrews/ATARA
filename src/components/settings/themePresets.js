@@ -4,11 +4,13 @@ export const colorSchemes = [
     name: "ATARA",
     description: "Warm earthy brand",
     swatch: "hsl(18, 42%, 64%)",
+    premium: false,
     light: { primary: "18 42% 64%", accent: "44 56% 45%", ring: "18 42% 64%" },
     dark: { primary: "18 45% 66%", accent: "44 56% 52%", ring: "18 45% 66%" },
   },
   {
     id: "ocean",
+    premium: true,
     name: "Ocean",
     description: "Deep blue",
     swatch: "hsl(210, 80%, 50%)",
@@ -18,6 +20,7 @@ export const colorSchemes = [
   {
     id: "coral",
     name: "Coral",
+    premium: true,
     description: "Warm orange-red",
     swatch: "hsl(12, 76%, 56%)",
     light: { primary: "12 76% 56%", accent: "18 70% 52%", ring: "18 70% 52%" },
@@ -26,6 +29,7 @@ export const colorSchemes = [
   {
     id: "lavender",
     name: "Lavender",
+    premium: true,
     description: "Soft purple",
     swatch: "hsl(265, 60%, 58%)",
     light: { primary: "265 60% 58%", accent: "255 55% 55%", ring: "255 55% 55%" },
@@ -34,6 +38,7 @@ export const colorSchemes = [
   {
     id: "sunset",
     name: "Sunset",
+    premium: true,
     description: "Rosy pink",
     swatch: "hsl(340, 75%, 56%)",
     light: { primary: "340 75% 56%", accent: "330 70% 55%", ring: "330 70% 55%" },
@@ -42,6 +47,7 @@ export const colorSchemes = [
   {
     id: "forest",
     name: "Forest",
+    premium: true,
     description: "Deep green",
     swatch: "hsl(145, 50%, 38%)",
     light: { primary: "145 50% 38%", accent: "140 45% 42%", ring: "140 45% 42%" },
@@ -51,6 +57,7 @@ export const colorSchemes = [
     id: "mono",
     name: "Mono",
     description: "Minimal grayscale",
+    premium: false,
     swatch: "hsl(0, 0%, 35%)",
     light: { primary: "0 0% 35%", accent: "0 0% 40%", ring: "0 0% 40%" },
     dark: { primary: "0 0% 55%", accent: "0 0% 60%", ring: "0 0% 60%" },

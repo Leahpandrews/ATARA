@@ -11,6 +11,8 @@ import CreateCategoryModal from "@/components/categories/CreateCategoryModal";
 import { useTrackers } from "@/hooks/useTrackerData";
 import CreateTrackerSheet from "@/components/trackers/CreateTrackerSheet";
 import { STANDARD_TRACKERS } from "@/lib/standardTrackers";
+import { useEntitlements } from "@/hooks/useEntitlements";
+import UpgradeSheet from "@/components/UpgradeSheet";
 
 export default function Categories() {
   const { data: categories = [], isSuccess } = useCategories();
@@ -22,6 +24,8 @@ export default function Categories() {
   const [showCreate, setShowCreate] = useState(false);
   const [showCreateTracker, setShowCreateTracker] = useState(false);
   const [seeding, setSeeding] = useState(false);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const { isPaid } = useEntitlements();
 
   const queryClient = useQueryClient();
   const seeded = useRef(false);
@@ -100,7 +104,13 @@ export default function Categories() {
             ))}
             <button
               type="button"
-              onClick={() => setShowCreate(true)}
+              onClick={() => {
+                if (!isPaid) {
+                  setUpgradeOpen(true);
+                  return;
+                }
+                setShowCreate(true);
+              }}
               className="aspect-square p-4 rounded-3xl bg-muted/20 border border-dashed border-border/50 flex flex-col justify-between cursor-pointer hover:bg-muted/40 transition-colors text-left"
             >
               <div className="w-10 h-10 rounded-xl bg-muted/40 flex items-center justify-center">
@@ -145,6 +155,7 @@ export default function Categories() {
       {showCreateTracker && <CreateTrackerSheet onClose={() => setShowCreateTracker(false)} />}
 
       {showCreate && <CreateCategoryModal onClose={() => setShowCreate(false)} />}
+      <UpgradeSheet open={upgradeOpen} onClose={() => setUpgradeOpen(false)} feature="custom_folders" />
     </div>
   );
 }

@@ -34,6 +34,7 @@ export const PLUS_ONLY_FEATURES = [
   "multiple_integrations",
   "today_focus_ai",
   "voice_mode",
+  "custom_folders",
 ];
 
 const PERIOD_MS = 30 * 24 * 60 * 60 * 1000;

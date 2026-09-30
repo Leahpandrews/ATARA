@@ -6,6 +6,7 @@ import {
   Cloud,
   Box,
   Inbox,
+  Lock,
 } from "lucide-react";
 import SettingsSubHeader from "@/components/settings/SettingsSubHeader";
 import ConnectButton from "@/components/integrations/ConnectButton";
@@ -15,6 +16,8 @@ import {
   GMAIL_CONNECTOR_ID,
 } from "@/lib/connectorIds";
 import { base44 } from "@/api/base44Client";
+import { useEntitlements } from "@/hooks/useEntitlements";
+import UpgradeSheet from "@/components/UpgradeSheet";
 
 const LIVE = [
   {
@@ -48,6 +51,8 @@ const COMING_LATER = [
 
 export default function SettingsIntegrations() {
   const [status, setStatus] = useState(null);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const { isPaid } = useEntitlements();
 
   useEffect(() => {
     base44.functions
@@ -55,6 +60,9 @@ export default function SettingsIntegrations() {
       .then((res) => setStatus(res?.data || res))
       .catch(() => setStatus({}));
   }, []);
+
+  const connectedCount = LIVE.filter((c) => status?.[c.key]?.connected).length;
+  const limitReached = !isPaid && connectedCount >= 1;
 
   return (
     <div className="min-h-screen pb-6">
@@ -69,20 +77,34 @@ export default function SettingsIntegrations() {
           {LIVE.map((c) => {
             const Icon = c.icon;
             const connected = !!status?.[c.key]?.connected;
+            const locked = limitReached && !connected;
             return (
               <div key={c.name} className="flex items-center gap-4 px-4 py-4">
                 <div className="w-9 h-9 rounded-xl bg-muted/40 flex items-center justify-center shrink-0">
                   <Icon className="w-5 h-5 text-foreground" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-foreground">{c.name}</p>
+                  <p className="text-sm font-medium text-foreground flex items-center gap-1.5">
+                    {c.name}
+                    {locked && <Lock className="w-3 h-3 text-muted-foreground" />}
+                  </p>
                   <p className="text-sm text-muted-foreground">{c.note}</p>
                 </div>
-                <ConnectButton
-                  connectorId={c.id}
-                  initialConnected={connected}
-                  className="shrink-0"
-                />
+                {locked ? (
+                  <button
+                    type="button"
+                    onClick={() => setUpgradeOpen(true)}
+                    className="shrink-0 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium"
+                  >
+                    Upgrade
+                  </button>
+                ) : (
+                  <ConnectButton
+                    connectorId={c.id}
+                    initialConnected={connected}
+                    className="shrink-0"
+                  />
+                )}
               </div>
             );
           })}
@@ -116,6 +138,7 @@ export default function SettingsIntegrations() {
           onto any thought.
         </p>
       </div>
+      <UpgradeSheet open={upgradeOpen} onClose={() => setUpgradeOpen(false)} feature="multiple_integrations" />
     </div>
   );
 }

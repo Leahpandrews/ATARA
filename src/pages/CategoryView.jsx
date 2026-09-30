@@ -5,6 +5,8 @@ import moment from "moment";
 import { useBrainDumps, useCategories } from "@/hooks/useBrainData";
 import { getBrainMeta } from "@/components/dashboard/brainMeta";
 import CreateCategoryModal from "@/components/categories/CreateCategoryModal";
+import { useEntitlements } from "@/hooks/useEntitlements";
+import UpgradeSheet from "@/components/UpgradeSheet";
 
 export default function CategoryView() {
   const { name } = useParams();
@@ -12,6 +14,8 @@ export default function CategoryView() {
   const { data: dumps = [], isLoading } = useBrainDumps();
   const { data: categories = [] } = useCategories();
   const [showEdit, setShowEdit] = useState(false);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const { isPaid } = useEntitlements();
   const items = (dumps || []).filter((d) => d.category === name);
   const category = (categories || []).find((c) => c.name === name);
 
@@ -24,7 +28,13 @@ export default function CategoryView() {
         <h2 className="font-semibold text-foreground">{name}</h2>
         {category ? (
           <button
-            onClick={() => setShowEdit(true)}
+            onClick={() => {
+              if (!isPaid) {
+                setUpgradeOpen(true);
+                return;
+              }
+              setShowEdit(true);
+            }}
             className="w-10 h-10 flex items-center justify-center"
             aria-label="Edit category"
           >
@@ -90,6 +100,7 @@ export default function CategoryView() {
           }}
         />
       )}
+      <UpgradeSheet open={upgradeOpen} onClose={() => setUpgradeOpen(false)} feature="custom_folders" />
     </div>
   );
 }

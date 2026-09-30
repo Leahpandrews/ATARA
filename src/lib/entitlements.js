@@ -34,6 +34,7 @@ export const PLUS_ONLY_FEATURES = [
   "multiple_integrations",
   "today_focus_ai",
   "voice_mode",
+  "custom_folders",
 ];
 
 export const FEATURE_LABELS = {
@@ -47,6 +48,7 @@ export const FEATURE_LABELS = {
   multiple_integrations: "Multiple integrations",
   today_focus_ai: "AI Today's Focus",
   voice_mode: "Voice Mode",
+  custom_folders: "Custom folders",
 };
 
 export const METERED_FEATURES = ["ask_atara", "voice_seconds", "photo_doc", "weekly_review", "smart_search"];

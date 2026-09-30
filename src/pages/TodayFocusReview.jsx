@@ -2,9 +2,11 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import BackButton from "@/components/BackButton";
 import { motion } from "framer-motion";
-import { CheckCircle, Heart, CalendarDays, Sparkles, Link2 } from "lucide-react";
+import { CheckCircle, Heart, CalendarDays, Sparkles, Link2, Lock } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import ReadAloudButton from "@/components/ReadAloudButton";
+import { useEntitlements } from "@/hooks/useEntitlements";
+import UpgradeSheet from "@/components/UpgradeSheet";
 
 const isToday = (iso) => {
   if (!iso) return false;
@@ -62,6 +64,9 @@ export default function TodayFocusReview() {
   const [loading, setLoading] = useState(true);
   const [insight, setInsight] = useState("");
   const [insightLoading, setInsightLoading] = useState(false);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const { canUse } = useEntitlements();
+  const canAiFocus = canUse("today_focus_ai");
 
   useEffect(() => {
     (async () => {
@@ -81,7 +86,7 @@ export default function TodayFocusReview() {
   }, []);
 
   useEffect(() => {
-    if (loading) return;
+    if (loading || !canAiFocus) return;
     const todos = dumps.filter((d) => d.brain_type === "DO");
     const remember = dumps.filter((d) => d.brain_type === "REMEMBER");
     if (todos.length + remember.length + events.length === 0) return;
@@ -116,7 +121,7 @@ Respond with JSON: { insight: string }`,
     return () => {
       active = false;
     };
-  }, [loading, dumps, events]);
+  }, [loading, dumps, events, canAiFocus]);
 
   const todos = dumps.filter((d) => d.brain_type === "DO");
   const remember = dumps.filter((d) => d.brain_type === "REMEMBER");
@@ -156,6 +161,29 @@ Respond with JSON: { insight: string }`,
               {todos.length} to-do · {remember.length} to remember · {events.length} calendar event{events.length === 1 ? "" : "s"}
             </p>
           </motion.div>
+
+          {!canAiFocus && (todos.length + remember.length + events.length > 0) && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="p-5 rounded-3xl bg-gradient-to-br from-[#E4B762]/20 to-primary/5 border border-[#E4B762]/20"
+            >
+              <div className="flex items-center gap-2 mb-2">
+                <Lock className="w-4 h-4 text-[#E4B762]" />
+                <span className="text-xs font-semibold text-[#E4B762] uppercase tracking-wide">Connect Insight</span>
+              </div>
+              <p className="text-sm text-foreground leading-relaxed mb-3">
+                ATARA can find patterns and connections across your day — a genuine "aha" tying your to-dos, reminders, and events together.
+              </p>
+              <button
+                type="button"
+                onClick={() => setUpgradeOpen(true)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#E4B762] text-white text-sm font-medium"
+              >
+                <Sparkles className="w-4 h-4" /> Unlock with ATARA Plus
+              </button>
+            </motion.div>
+          )}
 
           {(insightLoading || insight) && (
             <motion.div
@@ -242,6 +270,7 @@ Respond with JSON: { insight: string }`,
           </Link>
         </div>
       )}
+      <UpgradeSheet open={upgradeOpen} onClose={() => setUpgradeOpen(false)} feature="today_focus_ai" />
     </div>
   );
 }

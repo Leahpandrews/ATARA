@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
-import { Loader2, Check, Sun, Moon, Monitor, Palette } from "lucide-react";
+import { Loader2, Check, Sun, Moon, Monitor, Palette, Lock } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import SettingsSubHeader from "@/components/settings/SettingsSubHeader";
 import SettingCard from "@/components/settings/SettingCard";
 import { colorSchemes } from "@/components/settings/themePresets";
+import { useEntitlements } from "@/hooks/useEntitlements";
+import UpgradeSheet from "@/components/UpgradeSheet";
 
 const modeOptions = [
   { value: "light", label: "Light", icon: Sun },
@@ -19,6 +21,9 @@ export default function SettingsThemes() {
   const [mode, setMode] = useState("light");
   const [colorId, setColorId] = useState("sage");
   const [fontSize, setFontSize] = useState("normal");
+  const { canUse } = useEntitlements();
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const canPremiumThemes = canUse("premium_themes");
 
   useEffect(() => {
     (async () => {
@@ -104,29 +109,42 @@ export default function SettingsThemes() {
         {/* Color Scheme */}
         <SettingCard title="Color Scheme" description="Pick the accent color that feels right.">
           <div className="grid grid-cols-2 gap-3">
-            {colorSchemes.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => setColorId(c.id)}
-                className={`flex items-center gap-3 p-3 rounded-2xl border transition-all text-left ${
-                  colorId === c.id
-                    ? "border-primary bg-primary/5 ring-1 ring-primary"
-                    : "border-border/40 bg-card hover:bg-muted/30"
-                }`}
-              >
-                <div
-                  className="w-10 h-10 rounded-full shrink-0 flex items-center justify-center"
-                  style={{ backgroundColor: c.swatch }}
+            {colorSchemes.map((c) => {
+              const locked = c.premium && !canPremiumThemes;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => {
+                    if (locked) {
+                      setUpgradeOpen(true);
+                      return;
+                    }
+                    setColorId(c.id);
+                  }}
+                  className={`flex items-center gap-3 p-3 rounded-2xl border transition-all text-left ${
+                    colorId === c.id && !locked
+                      ? "border-primary bg-primary/5 ring-1 ring-primary"
+                      : "border-border/40 bg-card hover:bg-muted/30"
+                  } ${locked ? "opacity-60" : ""}`}
                 >
-                  {colorId === c.id && <Check className="w-5 h-5 text-white" />}
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-foreground truncate">{c.name}</p>
-                  <p className="text-xs text-muted-foreground truncate">{c.description}</p>
-                </div>
-              </button>
-            ))}
+                  <div
+                    className="w-10 h-10 rounded-full shrink-0 flex items-center justify-center relative"
+                    style={{ backgroundColor: c.swatch }}
+                  >
+                    {colorId === c.id && !locked && <Check className="w-5 h-5 text-white" />}
+                    {locked && <Lock className="w-4 h-4 text-white absolute" />}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-foreground truncate flex items-center gap-1">
+                      {c.name}
+                      {locked && <span className="text-xs text-primary font-medium">Plus</span>}
+                    </p>
+                    <p className="text-xs text-muted-foreground truncate">{c.description}</p>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </SettingCard>
 
@@ -160,6 +178,7 @@ export default function SettingsThemes() {
           {saving ? "Saving..." : saved ? "Saved!" : "Save Theme"}
         </Button>
       </div>
+      <UpgradeSheet open={upgradeOpen} onClose={() => setUpgradeOpen(false)} feature="premium_themes" />
     </div>
   );
 }
