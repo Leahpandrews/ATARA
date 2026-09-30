@@ -10,7 +10,7 @@ const ACHIEVEMENT_DEFS = [
   { title: "Week Warrior", desc: "7-day streak achieved", icon: TrendingUp, bg: "bg-coral-100", color: "text-coral-600", check: (s) => s.streak >= 7 },
   { title: "Idea Machine", desc: "50+ ideas captured", icon: MosaicImg, bg: "bg-navy-100", color: "text-navy-600", check: (s) => s.total >= 50 },
   { title: "Getting Organized", desc: "10 thoughts organized", icon: CheckCircle, bg: "bg-[#747343]/15", color: "text-[#747343]", check: (s) => s.total >= 10 },
-  { title: "Doer", desc: "5 tasks in your Do Brain", icon: CheckCircle, bg: "bg-[#747343]/15", color: "text-[#747343]", check: (s) => s.done >= 5 },
+  { title: "Doer", desc: "5 tasks in your Do list", icon: CheckCircle, bg: "bg-[#747343]/15", color: "text-[#747343]", check: (s) => s.done >= 5 },
 ];
 
 export default function Profile() {

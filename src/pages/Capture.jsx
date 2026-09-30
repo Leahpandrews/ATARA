@@ -68,10 +68,10 @@ const playConfirmSound = () => {
 };
 
 const brainConfig = {
-  THINK: { color: "text-[#8A939F]", bg: "bg-[#8A939F]/20", label: "Think Brain" },
-  DO: { color: "text-[#747343]", bg: "bg-[#747343]/20", label: "Do Brain" },
-  REMEMBER: { color: "text-[#D7895A]", bg: "bg-[#D7895A]/20", label: "Remember Brain" },
-  TRACK: { color: "text-[#E4B762]", bg: "bg-[#E4B762]/20", label: "Track Brain" }
+  THINK: { color: "text-[#8A939F]", bg: "bg-[#8A939F]/20", label: "Think" },
+  DO: { color: "text-[#747343]", bg: "bg-[#747343]/20", label: "Do" },
+  REMEMBER: { color: "text-[#D7895A]", bg: "bg-[#D7895A]/20", label: "Remember" },
+  TRACK: { color: "text-[#E4B762]", bg: "bg-[#E4B762]/20", label: "Track" }
 };
 
 const modeToCaptureSource = {
