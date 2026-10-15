@@ -11,6 +11,7 @@ import AnimatedOutlet from './components/AnimatedOutlet';
 import ThemeScope from './components/ThemeScope';
 import About from './pages/About';
 import Help from './pages/Help';
+import Support from './pages/Support';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
 import ProtectedRoute from '@/components/ProtectedRoute';
@@ -62,6 +63,7 @@ const AuthenticatedApp = () => {
   if (path === '/terms') return <Terms />;
   if (path === '/about') return <About />;
   if (path === '/help') return <Help />;
+  if (path === '/support') return <Support />;
 
   if (isLoadingPublicSettings || isLoadingAuth) {
     return <BrandLoading />;

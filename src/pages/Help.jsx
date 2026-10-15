@@ -31,7 +31,9 @@ export default function Help() {
           <section>
             <h2 className="text-lg font-bold mb-2">Contact Us</h2>
             <p>
-              Questions, feedback, or need a hand? Email us at{" "}
+              Questions, feedback, or need a hand?{" "}
+              <Link to="/support" className="text-primary underline">Fill out our support form</Link>
+              {" "}or email us at{" "}
               <a className="text-primary underline" href="mailto:contact@ataraapp.com">contact@ataraapp.com</a>.
             </p>
           </section>
