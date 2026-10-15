@@ -17,23 +17,17 @@ export default function Support() {
   const [category, setCategory] = useState("");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
-  const [email, setEmail] = useState("");
-  const [userEmail, setUserEmail] = useState(null);
+  const [userEmail, setUserEmail] = useState("");
   const [status, setStatus] = useState("idle"); // idle | submitting | success | error
   const [error, setError] = useState("");
 
   useEffect(() => {
-    base44.auth.isAuthenticated().then(async (authed) => {
-      if (authed) {
-        try {
-          const me = await base44.auth.me();
-          if (me?.email) {
-            setUserEmail(me.email);
-            setEmail(me.email);
-          }
-        } catch (e) {}
-      }
-    });
+    (async () => {
+      try {
+        const me = await base44.auth.me();
+        if (me?.email) setUserEmail(me.email);
+      } catch (e) {}
+    })();
   }, []);
 
   const handleSubmit = async (e) => {
@@ -45,7 +39,6 @@ export default function Support() {
 
     try {
       const res = await base44.functions.invoke("send-support-email", {
-        email,
         category,
         subject,
         message,
@@ -74,7 +67,7 @@ export default function Support() {
             </div>
             <h1 className="text-2xl font-bold font-heading mb-2">Message sent!</h1>
             <p className="text-sm text-muted-foreground max-w-sm mb-8">
-              Thanks for reaching out. We'll get back to you at {email || "your email"} as soon as possible.
+              Thanks for reaching out. We'll get back to you at {userEmail || "your email"} as soon as possible.
             </p>
             <Link
               to="/"
@@ -144,23 +137,9 @@ export default function Support() {
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-foreground mb-1.5">
-              Your email <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              disabled={!!userEmail}
-              placeholder="your@email.com"
-              className="w-full h-12 px-4 rounded-xl bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-60"
-            />
-            {userEmail && (
-              <p className="text-xs text-muted-foreground mt-1">Signed in as {userEmail}</p>
-            )}
-          </div>
+          {userEmail && (
+            <p className="text-xs text-muted-foreground -mt-1">Submitting as {userEmail}</p>
+          )}
 
           <div>
             <label className="block text-sm font-medium text-foreground mb-1.5">

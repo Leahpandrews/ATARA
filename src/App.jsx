@@ -63,7 +63,6 @@ const AuthenticatedApp = () => {
   if (path === '/terms') return <Terms />;
   if (path === '/about') return <About />;
   if (path === '/help') return <Help />;
-  if (path === '/support') return <Support />;
 
   if (isLoadingPublicSettings || isLoadingAuth) {
     return <BrandLoading />;
@@ -125,6 +124,7 @@ const AuthenticatedApp = () => {
         <Route path="/settings/quick-capture" element={<SettingsQuickCapture />} />
         <Route path="/add-atara-everywhere" element={<AddAtaraEverywhere />} />
         <Route path="/import-ai" element={<ImportAI />} />
+        <Route path="/support" element={<Support />} />
         {/* Add your page Route elements here */}
       </Route>
       </Route>

@@ -1,6 +1,6 @@
 // Support form handler — sends the submitted form data to contact@ataraapp.com.
-// Public (no auth required) so both logged-in and anonymous users can submit.
-// POST body: { email?, category, subject?, message }
+// Requires authentication so the sender's email is trusted (prevents the function
+// from being used as an open email relay). POST body: { category, subject?, message }
 
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.52";
 
@@ -10,29 +10,15 @@ export default async function (req: Request) {
   try {
     const base44 = createClientFromRequest(req);
 
-    // Try to get the current user (optional — form is public).
-    let userEmail = null;
-    let userName = null;
-    let userId = null;
-    try {
-      const user = await base44.auth.me();
-      if (user) {
-        userEmail = user.email;
-        userName = user.full_name || user.email;
-        userId = user.id;
-      }
-    } catch (e) {
-      // not logged in — that's OK
-    }
+    const user = await base44.auth.me();
+    if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+
+    const userEmail = user.email;
+    const userName = user.full_name || user.email;
+    const userId = user.id;
 
     const body = await req.json().catch(() => ({}));
-    const { email, category, subject, message } = body;
-
-    // Use provided email or logged-in user's email.
-    const fromEmail = (email || userEmail || "").trim();
-    if (!fromEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fromEmail)) {
-      return Response.json({ error: "Please provide a valid email address." }, { status: 400 });
-    }
+    const { category, subject, message } = body;
 
     const cat = (category || "").trim();
     const msg = (message || "").trim();
@@ -44,18 +30,20 @@ export default async function (req: Request) {
     if (msg.length < 10) {
       return Response.json({ error: "Please enter a message (at least 10 characters)." }, { status: 400 });
     }
+    if (msg.length > 5000) {
+      return Response.json({ error: "Message is too long (max 5000 characters)." }, { status: 400 });
+    }
 
-    const isLoggedIn = !!userId;
     const emailSubject = `[ATARA Support] ${cat}${subj ? ": " + subj : ""}`;
 
     const textBody = [
       "New support request from ATARA",
       "",
-      `Name: ${userName || fromEmail}`,
-      `Email: ${fromEmail}`,
+      `Name: ${userName}`,
+      `Email: ${userEmail}`,
       `Category: ${cat}`,
       `Subject: ${subj || "N/A"}`,
-      `Account: ${isLoggedIn ? "Logged in (user ID: " + userId + ")" : "Not logged in"}`,
+      `Account: Logged in (user ID: ${userId})`,
       "",
       "Message:",
       msg,
@@ -70,11 +58,11 @@ export default async function (req: Request) {
   </div>
   <div style="background:#faf6f0;padding:24px 28px;border:1px solid #e2d8cb;border-top:none;border-radius:0 0 16px 16px;">
     <table style="width:100%;border-collapse:collapse;font-size:15px;line-height:1.6;">
-      <tr><td style="padding:6px 0;font-weight:600;width:90px;vertical-align:top;">Name:</td><td style="padding:6px 0;">${escapeHtml(userName || fromEmail)}</td></tr>
-      <tr><td style="padding:6px 0;font-weight:600;vertical-align:top;">Email:</td><td style="padding:6px 0;"><a href="mailto:${escapeHtml(fromEmail)}" style="color:#ca947d;">${escapeHtml(fromEmail)}</a></td></tr>
+      <tr><td style="padding:6px 0;font-weight:600;width:90px;vertical-align:top;">Name:</td><td style="padding:6px 0;">${escapeHtml(userName)}</td></tr>
+      <tr><td style="padding:6px 0;font-weight:600;vertical-align:top;">Email:</td><td style="padding:6px 0;"><a href="mailto:${escapeHtml(userEmail)}" style="color:#ca947d;">${escapeHtml(userEmail)}</a></td></tr>
       <tr><td style="padding:6px 0;font-weight:600;vertical-align:top;">Category:</td><td style="padding:6px 0;">${escapeHtml(cat)}</td></tr>
       <tr><td style="padding:6px 0;font-weight:600;vertical-align:top;">Subject:</td><td style="padding:6px 0;">${escapeHtml(subj || "N/A")}</td></tr>
-      <tr><td style="padding:6px 0;font-weight:600;vertical-align:top;">Account:</td><td style="padding:6px 0;">${isLoggedIn ? "Logged in (ID: " + escapeHtml(userId) + ")" : "Not logged in"}</td></tr>
+      <tr><td style="padding:6px 0;font-weight:600;vertical-align:top;">Account:</td><td style="padding:6px 0;">Logged in (ID: ${escapeHtml(userId)})</td></tr>
     </table>
     <h3 style="margin:24px 0 8px;font-size:16px;">Message</h3>
     <div style="padding:16px;background:#fff;border:1px solid #e2d8cb;border-radius:12px;white-space:pre-wrap;font-size:15px;line-height:1.6;">${escapeHtml(msg)}</div>
