@@ -837,6 +837,11 @@ export default function Capture() {
           </div>
         </div>
 
+        <Link to="/import-ai" className="flex items-center gap-2 text-sm text-primary mt-1 mb-3 px-1 hover:underline">
+          <Sparkles className="w-4 h-4" />
+          Import from ChatGPT, Claude & other AI tools
+        </Link>
+
         <input ref={fileInputRef} type="file" accept="image/*" capture="environment" onChange={handlePhotoPick} className="hidden" />
         <input ref={fileAttachRef} type="file" onChange={handleFilePick} className="hidden" />
 

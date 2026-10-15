@@ -49,6 +49,7 @@ const Pricing = lazy(() => import('./pages/Pricing'));
 const Usage = lazy(() => import('./pages/Usage'));
 const ThankYou = lazy(() => import('./pages/ThankYou'));
 const Landing = lazy(() => import('./pages/Landing'));
+const ImportAI = lazy(() => import('./pages/ImportAI'));
 
 const AuthenticatedApp = () => {
   const { isAuthenticated, isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -121,6 +122,7 @@ const AuthenticatedApp = () => {
         <Route path="/drafts" element={<DraftsReview />} />
         <Route path="/settings/quick-capture" element={<SettingsQuickCapture />} />
         <Route path="/add-atara-everywhere" element={<AddAtaraEverywhere />} />
+        <Route path="/import-ai" element={<ImportAI />} />
         {/* Add your page Route elements here */}
       </Route>
       </Route>
