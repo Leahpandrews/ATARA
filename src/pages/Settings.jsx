@@ -19,6 +19,8 @@ import {
   Info,
   Trash2,
   BarChart3,
+  LogOut,
+  KeyRound,
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { colorSchemes } from "@/components/settings/themePresets";
@@ -66,6 +68,13 @@ export default function Settings() {
     ],
   },
   {
+    title: "Account",
+    items: [
+      { label: "Change Password", icon: KeyRound, to: "/forgot-password" },
+      { label: "Sign Out", icon: LogOut, action: "sign-out" },
+    ],
+  },
+  {
     title: "Other",
     items: [
       { label: "Help & Support", icon: HelpCircle, to: "/help" },
@@ -91,7 +100,10 @@ export default function Settings() {
                 item.action ? (
                   <button
                     key={item.label}
-                    onClick={() => item.action === "delete-account" && setDeleteOpen(true)}
+                    onClick={async () => {
+                      if (item.action === "delete-account") setDeleteOpen(true);
+                      if (item.action === "sign-out") await base44.auth.logout("/login");
+                    }}
                     className="w-full flex items-center gap-4 px-4 py-4 hover:bg-muted/40 transition-colors text-left"
                   >
                     <div className="w-9 h-9 rounded-xl bg-destructive/10 flex items-center justify-center shrink-0">
