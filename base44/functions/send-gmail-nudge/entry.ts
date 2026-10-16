@@ -8,7 +8,7 @@
 
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.52";
 
-const GMAIL_ID = "6a58f58a64e3db9369daf8cf";
+const GMAIL_ID = "6ad26fdafaa101d7612e2549";
 
 export default async function (req: Request): Promise<Response> {
   try {

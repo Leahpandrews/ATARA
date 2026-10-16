@@ -7,7 +7,7 @@
 
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.52";
 
-const GMAIL_ID = "6a58f58a64e3db9369daf8cf";
+const GMAIL_ID = "6ad26fdafaa101d7612e2549";
 const MAX_MESSAGES = 20;
 const CONTENT_LIMIT = 5000;
 
