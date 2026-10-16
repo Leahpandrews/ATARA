@@ -59,12 +59,26 @@ export const AuthProvider = ({ children }) => {
         // Self-heal: drop the stale token once and reload as a guest.
         if (appError.status === 403 && appParams.token && !retriedAfterTokenClear) {
           retriedAfterTokenClear = true;
+          // The public-settings call rejected the token, but it might still be
+          // valid (transient 403, endpoint hiccup). Verify directly with me()
+          // before wiping the token — otherwise a valid session is lost on refresh.
           try {
-            window.localStorage.removeItem('base44_access_token');
-            window.localStorage.removeItem('token');
-          } catch (e) {}
-          window.location.reload();
-          return;
+            const currentUser = await base44.auth.me();
+            setUser(currentUser);
+            setIsAuthenticated(true);
+            setIsLoadingAuth(false);
+            setAuthChecked(true);
+            setIsLoadingPublicSettings(false);
+            return;
+          } catch (meError) {
+            // Token is truly invalid/foreign — clear it and reload as a guest.
+            try {
+              window.localStorage.removeItem('base44_access_token');
+              window.localStorage.removeItem('token');
+            } catch (e) {}
+            window.location.reload();
+            return;
+          }
         }
 
         // Handle app-level errors
