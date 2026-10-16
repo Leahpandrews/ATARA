@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Loader2, Check } from "lucide-react";
+import { Loader2, Check, Mic, CheckCircle2, AlertCircle } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -12,14 +12,6 @@ const modeOptions = [
   { value: "type", label: "Type" },
   { value: "voice", label: "Voice" },
   { value: "photo", label: "Photo" },
-];
-
-const brainOptions = [
-  { value: "auto", label: "Let AI decide" },
-  { value: "THINK", label: "Think" },
-  { value: "DO", label: "Do" },
-  { value: "REMEMBER", label: "Remember" },
-  { value: "TRACK", label: "Track" },
 ];
 
 const languageOptions = [
@@ -51,14 +43,12 @@ const defaults = {
   default_mode: "type",
   auto_organize: false,
   skip_review: false,
-  default_brain: "auto",
-  auto_calendar: true,
-  tag_count: 3,
   default_category: "",
   voice_language: "en-US",
   photo_quality: "compressed",
   auto_archive_days: 0,
   draft_autosave: true,
+  dictation_enabled: false,
 };
 
 export default function SettingsCapture() {
@@ -66,6 +56,8 @@ export default function SettingsCapture() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [settings, setSettings] = useState(defaults);
+  const [micStatus, setMicStatus] = useState("idle"); // idle | granted | blocked
+  const [checking, setChecking] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -75,21 +67,39 @@ export default function SettingsCapture() {
           default_mode: me.capture_default_mode || "type",
           auto_organize: me.capture_auto_organize ?? false,
           skip_review: me.capture_skip_review ?? false,
-          default_brain: me.capture_default_brain || "auto",
-          auto_calendar: me.capture_auto_calendar ?? true,
-          tag_count: me.capture_tag_count ?? 3,
           default_category: me.capture_default_category || "",
           voice_language: me.capture_voice_language || "en-US",
           photo_quality: me.capture_photo_quality || "compressed",
           auto_archive_days: me.capture_auto_archive_days ?? 0,
           draft_autosave: me.capture_draft_autosave ?? true,
+          dictation_enabled: me.dictation_enabled ?? false,
         });
+      } catch (e) {}
+      try {
+        if (navigator.permissions?.query) {
+          const p = await navigator.permissions.query({ name: "microphone" });
+          setMicStatus(
+            p.state === "granted" ? "granted" : p.state === "denied" ? "blocked" : "idle"
+          );
+        }
       } catch (e) {}
       setLoading(false);
     })();
   }, []);
 
   const update = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
+
+  const requestMic = async () => {
+    setChecking(true);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((t) => t.stop());
+      setMicStatus("granted");
+    } catch (e) {
+      setMicStatus("blocked");
+    }
+    setChecking(false);
+  };
 
   const handleSave = async () => {
     setSaving(true);
@@ -99,14 +109,12 @@ export default function SettingsCapture() {
         capture_default_mode: settings.default_mode,
         capture_auto_organize: settings.auto_organize,
         capture_skip_review: settings.skip_review,
-        capture_default_brain: settings.default_brain,
-        capture_auto_calendar: settings.auto_calendar,
-        capture_tag_count: settings.tag_count,
         capture_default_category: settings.default_category,
         capture_voice_language: settings.voice_language,
         capture_photo_quality: settings.photo_quality,
         capture_auto_archive_days: settings.auto_archive_days,
         capture_draft_autosave: settings.draft_autosave,
+        dictation_enabled: settings.dictation_enabled,
       });
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
@@ -164,61 +172,78 @@ export default function SettingsCapture() {
           />
         </SettingCard>
 
-        {/* AI Processing */}
-        <SettingCard title="AI Processing" description="Control how the AI sorts and tags your thoughts.">
-          <div className="space-y-2">
-            <p className="text-sm font-semibold text-foreground">Default Place</p>
-            <p className="text-xs text-muted-foreground">Force captures to a specific place, or let AI decide.</p>
-            <div className="grid grid-cols-1 gap-1.5 pt-1">
-              {brainOptions.map((b) => (
-                <button
-                  key={b.value}
-                  type="button"
-                  onClick={() => update("default_brain", b.value)}
-                  className={`flex items-center justify-between py-2.5 px-3 rounded-xl text-sm font-medium transition-all ${
-                    settings.default_brain === b.value
-                      ? "bg-primary/10 text-primary ring-1 ring-primary"
-                      : "bg-muted/30 text-muted-foreground hover:bg-muted/50"
-                  }`}
-                >
-                  {b.label}
-                  {settings.default_brain === b.value && <Check className="w-4 h-4" />}
-                </button>
-              ))}
+        {/* Microphone */}
+        <SettingCard
+          title="Microphone"
+          description="Grant access once so dictation works in a single tap."
+        >
+          <div className="flex flex-col items-center text-center py-2">
+            <div
+              className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-3 ${
+                micStatus === "granted"
+                  ? "bg-primary/15 text-primary"
+                  : micStatus === "blocked"
+                  ? "bg-destructive/15 text-destructive"
+                  : "bg-muted text-muted-foreground"
+              }`}
+            >
+              {micStatus === "granted" ? (
+                <CheckCircle2 className="w-7 h-7" />
+              ) : micStatus === "blocked" ? (
+                <AlertCircle className="w-7 h-7" />
+              ) : (
+                <Mic className="w-7 h-7" />
+              )}
             </div>
-          </div>
-
-          <SettingToggleRow
-            title="Auto-Create Calendar Events"
-            description="Automatically add 'DO' items to your calendar."
-            checked={settings.auto_calendar}
-            onChange={(v) => update("auto_calendar", v)}
-          />
-
-          <div className="space-y-3 pt-1">
-            <div>
-              <p className="text-sm font-semibold text-foreground">Tag Suggestions</p>
-              <p className="text-xs text-muted-foreground">How many tags the AI generates per capture.</p>
-            </div>
-            <div className="flex items-center gap-4">
-              <Slider
-                value={[settings.tag_count]}
-                onValueChange={(v) => update("tag_count", v[0])}
-                min={0}
-                max={5}
-                step={1}
-                className="flex-1"
-              />
-              <span className="text-lg font-bold text-primary tabular-nums w-8 text-right">{settings.tag_count}</span>
-            </div>
+            <p className="text-sm font-semibold text-foreground">
+              {micStatus === "granted"
+                ? "Microphone allowed"
+                : micStatus === "blocked"
+                ? "Microphone blocked"
+                : "Microphone not set up"}
+            </p>
+            <p className="text-xs text-muted-foreground mt-1 leading-relaxed max-w-xs">
+              {micStatus === "granted"
+                ? "You're ready to dictate."
+                : micStatus === "blocked"
+                ? "Allow microphone in your browser or site settings, then retry."
+                : "Tap below to allow access once. We'll remember it."}
+            </p>
+            {micStatus !== "granted" && (
+              <button
+                type="button"
+                onClick={requestMic}
+                disabled={checking}
+                className="mt-4 px-5 h-11 rounded-full bg-primary text-primary-foreground text-sm font-medium flex items-center gap-2 disabled:opacity-60"
+              >
+                {checking ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Mic className="w-4 h-4" />
+                )}
+                {checking
+                  ? "Checking..."
+                  : micStatus === "blocked"
+                  ? "Try again"
+                  : "Enable microphone"}
+              </button>
+            )}
           </div>
         </SettingCard>
 
-        {/* Input Preferences */}
-        <SettingCard title="Input Preferences" description="Voice and photo capture defaults.">
-          <div className="space-y-2">
+        {/* Dictation */}
+        <SettingCard title="Dictation" description="Choose how voice capture behaves.">
+          <SettingToggleRow
+            title="Enable Dictation"
+            description="Show the mic button on capture and search."
+            checked={settings.dictation_enabled}
+            onChange={(v) => update("dictation_enabled", v)}
+          />
+          <div className="space-y-2 pt-1">
             <p className="text-sm font-semibold text-foreground">Voice Language</p>
-            <p className="text-xs text-muted-foreground">Language used for speech-to-text dictation.</p>
+            <p className="text-xs text-muted-foreground">
+              Language used for speech-to-text dictation.
+            </p>
             <SheetSelect
               value={settings.voice_language}
               onChange={(v) => update("voice_language", v)}
@@ -226,8 +251,11 @@ export default function SettingsCapture() {
               triggerClassName="w-full rounded-xl bg-muted/30 border border-border/40 px-3 text-sm text-foreground"
             />
           </div>
+        </SettingCard>
 
-          <div className="space-y-2 pt-1">
+        {/* Input Preferences */}
+        <SettingCard title="Input Preferences" description="Photo capture defaults.">
+          <div className="space-y-2">
             <p className="text-sm font-semibold text-foreground">Photo Quality</p>
             <p className="text-xs text-muted-foreground">Compressed saves storage; full preserves detail.</p>
             <div className="grid grid-cols-2 gap-2 pt-1">
@@ -279,6 +307,15 @@ export default function SettingsCapture() {
             onChange={(v) => update("draft_autosave", v)}
           />
         </SettingCard>
+
+        <div className="p-4 rounded-2xl bg-muted/30 border border-border/20">
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            <span className="font-semibold text-foreground">On iPhone/iOS:</span> in-app
+            dictation relies on the browser speech engine, which isn't available in Safari. For
+            now, use your iPhone keyboard's mic key to dictate into any text field. A
+            cross-platform voice option is coming soon.
+          </p>
+        </div>
 
         {/* Save */}
         <Button onClick={handleSave} disabled={saving} className="w-full h-12 rounded-2xl">

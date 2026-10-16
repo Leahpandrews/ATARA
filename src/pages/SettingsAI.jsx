@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import SettingsSubHeader from "@/components/settings/SettingsSubHeader";
+import SettingCard from "@/components/settings/SettingCard";
+import SettingToggleRow from "@/components/settings/SettingToggleRow";
 import PersonaSelector from "@/components/settings/PersonaSelector";
 import PersonalitySliders from "@/components/settings/PersonalitySliders";
 import VoicePreviewButton from "@/components/settings/VoicePreviewButton";
@@ -13,6 +15,14 @@ import DictateButton from "@/components/DictateButton";
 import { personas, voiceOptions, getPersona, sliderConfigs } from "@/components/settings/aiPersonas";
 
 const defaultSliders = Object.fromEntries(sliderConfigs.map((s) => [s.key, 50]));
+
+const brainOptions = [
+  { value: "auto", label: "Let AI decide" },
+  { value: "THINK", label: "Think" },
+  { value: "DO", label: "Do" },
+  { value: "REMEMBER", label: "Remember" },
+  { value: "TRACK", label: "Track" },
+];
 
 export default function SettingsAI() {
   const [loading, setLoading] = useState(true);
@@ -26,6 +36,9 @@ export default function SettingsAI() {
   const [voiceMode, setVoiceMode] = useState(false);
   const [sliders, setSliders] = useState(defaultSliders);
   const [customized, setCustomized] = useState(false);
+  const [defaultBrain, setDefaultBrain] = useState("auto");
+  const [autoCalendar, setAutoCalendar] = useState(true);
+  const [tagCount, setTagCount] = useState(3);
 
   useEffect(() => {
     (async () => {
@@ -42,6 +55,9 @@ export default function SettingsAI() {
           const p = getPersona(me.ai_persona);
           if (p) setSliders({ ...p.sliders });
         }
+        setDefaultBrain(me.capture_default_brain || "auto");
+        setAutoCalendar(me.capture_auto_calendar ?? true);
+        setTagCount(me.capture_tag_count ?? 3);
       } catch (e) {}
       setLoading(false);
     })();
@@ -85,6 +101,9 @@ export default function SettingsAI() {
         ai_speech_speed: speechSpeed,
         ai_voice_mode: voiceMode,
         ai_personality_sliders: sliders,
+        capture_default_brain: defaultBrain,
+        capture_auto_calendar: autoCalendar,
+        capture_tag_count: tagCount,
       });
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
@@ -106,6 +125,56 @@ export default function SettingsAI() {
     <div className="min-h-screen pb-6">
       <SettingsSubHeader title="AI Preferences" />
       <div className="px-5 space-y-8">
+        {/* AI Processing */}
+        <SettingCard title="AI Processing" description="Control how the AI sorts and tags your thoughts.">
+          <div className="space-y-2">
+            <p className="text-sm font-semibold text-foreground">Default Place</p>
+            <p className="text-xs text-muted-foreground">Force captures to a specific place, or let AI decide.</p>
+            <div className="grid grid-cols-1 gap-1.5 pt-1">
+              {brainOptions.map((b) => (
+                <button
+                  key={b.value}
+                  type="button"
+                  onClick={() => setDefaultBrain(b.value)}
+                  className={`flex items-center justify-between py-2.5 px-3 rounded-xl text-sm font-medium transition-all ${
+                    defaultBrain === b.value
+                      ? "bg-primary/10 text-primary ring-1 ring-primary"
+                      : "bg-muted/30 text-muted-foreground hover:bg-muted/50"
+                  }`}
+                >
+                  {b.label}
+                  {defaultBrain === b.value && <Check className="w-4 h-4" />}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <SettingToggleRow
+            title="Auto-Create Calendar Events"
+            description="Automatically add 'DO' items to your calendar."
+            checked={autoCalendar}
+            onChange={setAutoCalendar}
+          />
+
+          <div className="space-y-3 pt-1">
+            <div>
+              <p className="text-sm font-semibold text-foreground">Tag Suggestions</p>
+              <p className="text-xs text-muted-foreground">How many tags the AI generates per capture.</p>
+            </div>
+            <div className="flex items-center gap-4">
+              <Slider
+                value={[tagCount]}
+                onValueChange={(v) => setTagCount(v[0])}
+                min={0}
+                max={5}
+                step={1}
+                className="flex-1"
+              />
+              <span className="text-lg font-bold text-primary tabular-nums w-8 text-right">{tagCount}</span>
+            </div>
+          </div>
+        </SettingCard>
+
         {/* Name */}
         <div>
           <h3 className="text-base font-bold text-foreground mb-3 px-1">Assistant Name</h3>

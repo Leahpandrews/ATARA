@@ -41,7 +41,6 @@ const SettingsQuickCapture = lazy(() => import('./pages/SettingsQuickCapture'));
 const AddAtaraEverywhere = lazy(() => import('./pages/AddAtaraEverywhere'));
 const SettingsAI = lazy(() => import('./pages/SettingsAI'));
 const SettingsCapture = lazy(() => import('./pages/SettingsCapture'));
-const SettingsVoice = lazy(() => import('./pages/SettingsVoice'));
 const SettingsIntegrations = lazy(() => import('./pages/SettingsIntegrations'));
 const SettingsThemes = lazy(() => import('./pages/SettingsThemes'));
 const SettingsStorage = lazy(() => import('./pages/SettingsStorage'));
@@ -116,7 +115,6 @@ const AuthenticatedApp = () => {
         <Route path="/settings/general" element={<SettingsGeneral />} />
         <Route path="/settings/notifications" element={<SettingsNotifications />} />
         <Route path="/settings/capture" element={<SettingsCapture />} />
-        <Route path="/settings/voice" element={<SettingsVoice />} />
         <Route path="/settings/integrations" element={<SettingsIntegrations />} />
         <Route path="/settings/ai" element={<SettingsAI />} />
         <Route path="/settings/themes" element={<SettingsThemes />} />
