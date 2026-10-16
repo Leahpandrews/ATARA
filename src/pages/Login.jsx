@@ -17,7 +17,10 @@ export default function Login() {
   const { isAuthenticated } = useAuth();
 
   useEffect(() => {
-    if (isAuthenticated) window.location.href = "/home";
+    if (isAuthenticated) {
+      const params = new URLSearchParams(window.location.search);
+      window.location.href = params.get("returnTo") || "/home";
+    }
   }, [isAuthenticated]);
 
   const handleSubmit = async (e) => {
@@ -25,11 +28,11 @@ export default function Login() {
     setError("");
     setLoading(true);
     try {
+      // loginViaEmailPassword sets the token and does a hard redirect to the
+      // returnTo param (or "/") on its own — no manual redirect needed here.
       await base44.auth.loginViaEmailPassword(email, password);
-      window.location.href = "/home";
     } catch (err) {
       setError(err.message || "Invalid email or password");
-    } finally {
       setLoading(false);
     }
   };
