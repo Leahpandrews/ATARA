@@ -12,6 +12,7 @@ import {
   HardDrive,
   Download,
   Inbox,
+  Link2,
   Zap,
   Share2,
   HelpCircle,
@@ -62,6 +63,7 @@ export default function Settings() {
   {
     title: "Data & Sync",
     items: [
+      { label: "Connected Accounts", icon: Link2, to: "/settings/integrations", kw: ["gmail", "google calendar", "google drive", "integrations", "google", "external", "sync"] },
       { label: "Storage", icon: HardDrive, to: "/settings/storage", kw: ["google drive", "cloud", "attachments", "files"] },
       { label: "Export", icon: Download, to: "/settings/export", kw: ["backup", "download", "pdf", "csv"] },
       { label: "Drafts & Review", icon: Inbox, to: "/drafts", kw: ["pending", "review", "unconfirmed", "processing"] },
