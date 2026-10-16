@@ -18,6 +18,7 @@ import {
 import { base44 } from "@/api/base44Client";
 import { useEntitlements } from "@/hooks/useEntitlements";
 import UpgradeSheet from "@/components/UpgradeSheet";
+import GmailImportCard from "@/components/integrations/GmailImportCard";
 
 const LIVE = [
   {
@@ -132,6 +133,12 @@ export default function SettingsIntegrations() {
             );
           })}
         </div>
+
+        {status?.gmail?.connected && (
+          <div className="pt-1">
+            <GmailImportCard connected={true} />
+          </div>
+        )}
 
         <p className="text-sm text-muted-foreground/70 px-1 leading-relaxed pt-1">
           In the meantime, you can upload files and paste cloud-storage links directly
