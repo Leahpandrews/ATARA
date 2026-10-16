@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.38';
 
-const DRIVE_ID = "6a58f678edae0ac85b8f0cd0";
-const CALENDAR_ID = "6a58f7239b9f119afcee6f96";
+const DRIVE_ID = "6ad271ebdea90528f56eca33";
+const CALENDAR_ID = "6ad2717a93ec1cd952d42638";
 const GMAIL_ID = "6ad26fdafaa101d7612e2549";
 
 Deno.serve(async (req) => {
