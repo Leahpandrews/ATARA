@@ -103,6 +103,7 @@ export default function Capture() {
   const [draftBrainDumpId, setDraftBrainDumpId] = useState(null);
   const draftSavedRef = useRef(false);
   const [ready, setReady] = useState(false);
+  const [sharedContent, setSharedContent] = useState(false);
   const [pendingAuto, setPendingAuto] = useState(false);
   const autoListenDoneRef = useRef(false);
   const [aiName, setAiName] = useState("your AI assistant");
@@ -171,9 +172,18 @@ export default function Capture() {
         } else {
           const params = new URLSearchParams(window.location.search);
           const textParam = params.get("text");
-          if (textParam != null) setText(textParam);
-          if (params.get("auto") === "1" && textParam) setPendingAuto(true);
-          else if (s.draft_autosave) {
+          const urlParam = params.get("url");
+          const titleParam = params.get("title");
+          if (textParam != null || urlParam != null || titleParam != null) {
+            const parts = [];
+            if (titleParam) parts.push(titleParam);
+            if (textParam) parts.push(textParam);
+            if (urlParam) parts.push(urlParam);
+            const combined = parts.join("\n\n");
+            setText(combined);
+            setSharedContent(true);
+            if (params.get("auto") === "1" && combined) setPendingAuto(true);
+          } else if (s.draft_autosave) {
             const draft = localStorage.getItem("capture_draft");
             if (draft) setText(draft);
           }
@@ -295,7 +305,7 @@ export default function Capture() {
       actions: (organized.actions || []).join("|||"),
       ai_summary: organized.summary,
       photo_url: photoUrl || "",
-      capture_source: modeToCaptureSource[mode] || "web_text",
+      capture_source: sharedContent ? "share_sheet" : (modeToCaptureSource[mode] || "web_text"),
       processing_status: "needs_review",
       original_content: inputText || text,
       last_saved_at: new Date().toISOString(),
@@ -334,7 +344,7 @@ export default function Capture() {
         title: text.slice(0, 50) || (photoUrl ? "Photo draft" : fileUrl ? "File draft" : "Untitled draft"),
         content: text,
         brain_type: "THINK",
-        capture_source: modeToCaptureSource[mode] || "web_text",
+        capture_source: sharedContent ? "share_sheet" : (modeToCaptureSource[mode] || "web_text"),
         processing_status: "draft",
         original_content: text,
         photo_url: photoUrl || "",
@@ -430,7 +440,7 @@ export default function Capture() {
         actions: (r.actions || []).join("|||"),
         ai_summary: r.summary,
         photo_url: photoUrl || "",
-        capture_source: modeToCaptureSource[mode] || "web_text",
+        capture_source: sharedContent ? "share_sheet" : (modeToCaptureSource[mode] || "web_text"),
         original_content: contentFallback || text,
         last_saved_at: new Date().toISOString(),
       };
