@@ -2,12 +2,14 @@ import { useNavigate } from "react-router-dom";
 import { Sparkles, X } from "lucide-react";
 import { FEATURE_LABELS } from "@/lib/entitlements";
 import { useEntitlements } from "@/hooks/useEntitlements";
+import isNativeApp from "@/lib/isNativeApp";
 
 // Modal shown when a free user hits a metered limit or tries a Plus-only feature.
 // Routes them to the pricing page to upgrade.
 export default function UpgradeSheet({ open, onClose, feature }) {
   const navigate = useNavigate();
   const { isPlus } = useEntitlements();
+  const native = isNativeApp();
   if (!open) return null;
   const label = FEATURE_LABELS[feature] || "this feature";
 
@@ -38,19 +40,25 @@ export default function UpgradeSheet({ open, onClose, feature }) {
             : "You've reached your free limit"}
         </h3>
         <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
-          {isPlus
+          {native
+            ? isPlus
+              ? `You've reached your monthly ${label} allowance on ATARA Plus.`
+              : `Your free plan includes a monthly allowance for ${label}. ATARA Plus and Premium include higher allowances.`
+            : isPlus
             ? `Your Plus plan includes a monthly allowance for ${label}. Upgrade to ATARA Premium for unlimited use.`
             : `Your free plan includes a monthly allowance for ${label}. Upgrade to ATARA Plus or Premium for more.`}
         </p>
-        <button
-          onClick={() => {
-            onClose();
-            navigate("/pricing");
-          }}
-          className="w-full h-12 rounded-full bg-primary text-primary-foreground font-medium text-sm mt-5"
-        >
-          {isPlus ? "Upgrade to ATARA Premium" : "See plans & upgrade"}
-        </button>
+        {!native && (
+          <button
+            onClick={() => {
+              onClose();
+              navigate("/pricing");
+            }}
+            className="w-full h-12 rounded-full bg-primary text-primary-foreground font-medium text-sm mt-5"
+          >
+            {isPlus ? "Upgrade to ATARA Premium" : "See plans & upgrade"}
+          </button>
+        )}
         <button
           onClick={onClose}
           className="w-full h-11 rounded-full text-sm text-muted-foreground mt-2"

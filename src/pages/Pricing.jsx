@@ -63,10 +63,6 @@ export default function Pricing() {
   };
 
   const subscribe = async (productId) => {
-    if (native) {
-      window.open("https://ataraapp.com/pricing", "_blank", "noopener,noreferrer");
-      return;
-    }
     setCheckingOut(productId);
     try {
       const res = await base44.functions.invoke("create-checkout", { productId });
@@ -82,10 +78,6 @@ export default function Pricing() {
   const redeemCode = async () => {
     const code = promoCode.trim();
     if (!code) return;
-    if (native) {
-      window.open("https://ataraapp.com/pricing", "_blank", "noopener,noreferrer");
-      return;
-    }
     setRedeeming(true);
     try {
       const res = await base44.functions.invoke("redeem-promo-code", { code });
@@ -133,13 +125,10 @@ export default function Pricing() {
           <div className="rounded-2xl bg-primary/10 border border-primary/30 p-4 flex gap-3 items-start">
             <Sparkles className="w-5 h-5 text-primary shrink-0 mt-0.5" />
             <div className="text-sm text-foreground leading-relaxed">
-              <p className="font-semibold">Subscriptions are managed on our website</p>
+              <p className="font-semibold">ATARA Plus &amp; Premium</p>
               <p className="text-muted-foreground mt-1">
-                To comply with App Store rules, plans are purchased outside the app. Visit{" "}
-                <a href="https://ataraapp.com/pricing" target="_blank" rel="noopener noreferrer" className="text-primary font-medium underline">
-                  ataraapp.com/pricing
-                </a>{" "}
-                in your browser, subscribe, then log back in here — your access carries over.
+                Higher AI allowances and unlimited features are available with ATARA Plus and
+                Premium plans. If you already subscribe, your access carries over automatically.
               </p>
             </div>
           </div>
@@ -200,6 +189,10 @@ export default function Pricing() {
                 <div className="w-full h-11 rounded-full bg-primary/15 text-primary text-sm font-semibold flex items-center justify-center gap-1.5">
                   <Check className="w-4 h-4" /> Included in your plan
                 </div>
+              ) : native ? (
+                <div className="w-full h-11 rounded-full bg-primary/10 text-primary text-sm font-semibold flex items-center justify-center">
+                  ATARA Plus
+                </div>
               ) : (
                 <>
                   <button
@@ -254,6 +247,10 @@ export default function Pricing() {
               {isPremium ? (
                 <div className="w-full h-11 rounded-full bg-accent/20 text-accent text-sm font-semibold flex items-center justify-center gap-1.5">
                   <Check className="w-4 h-4" /> You're on ATARA Premium
+                </div>
+              ) : native ? (
+                <div className="w-full h-11 rounded-full bg-accent/15 text-accent text-sm font-semibold flex items-center justify-center">
+                  ATARA Premium
                 </div>
               ) : isPlus ? (
                 <>
@@ -371,29 +368,31 @@ export default function Pricing() {
           </div>
         )}
 
-        {/* Promo code redemption */}
-        <div className="rounded-3xl bg-card border border-border/30 p-5">
-          <h3 className="text-base font-bold text-foreground mb-1">Have a promo code?</h3>
-          <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
-            Beta tester or launch promo? Enter your code to unlock ATARA Plus or Premium.
-          </p>
-          <div className="mt-4 flex gap-2">
-            <input
-              type="text"
-              value={promoCode}
-              onChange={(e) => setPromoCode(e.target.value)}
-              placeholder="Enter code"
-              className="flex-1 h-11 rounded-full border border-border/40 bg-background px-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-            />
-            <button
-              onClick={redeemCode}
-              disabled={redeeming || !promoCode.trim()}
-              className="h-11 px-5 rounded-full bg-primary text-primary-foreground font-medium text-sm flex items-center justify-center gap-2 disabled:opacity-60"
-            >
-              {redeeming ? <Loader2 className="w-4 h-4 animate-spin" /> : "Redeem"}
-            </button>
+        {/* Promo code redemption — hidden in native app (no purchase links) */}
+        {!native && (
+          <div className="rounded-3xl bg-card border border-border/30 p-5">
+            <h3 className="text-base font-bold text-foreground mb-1">Have a promo code?</h3>
+            <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
+              Beta tester or launch promo? Enter your code to unlock ATARA Plus or Premium.
+            </p>
+            <div className="mt-4 flex gap-2">
+              <input
+                type="text"
+                value={promoCode}
+                onChange={(e) => setPromoCode(e.target.value)}
+                placeholder="Enter code"
+                className="flex-1 h-11 rounded-full border border-border/40 bg-background px-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              />
+              <button
+                onClick={redeemCode}
+                disabled={redeeming || !promoCode.trim()}
+                className="h-11 px-5 rounded-full bg-primary text-primary-foreground font-medium text-sm flex items-center justify-center gap-2 disabled:opacity-60"
+              >
+                {redeeming ? <Loader2 className="w-4 h-4 animate-spin" /> : "Redeem"}
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Full comparison — desktop grid */}
         <div className="hidden lg:block rounded-3xl bg-card border border-border/30 overflow-hidden">
