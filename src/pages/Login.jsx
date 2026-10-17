@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Mail, Lock, Loader2 } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
 import GoogleIcon from "@/components/GoogleIcon";
+import AppleIcon from "@/components/AppleIcon";
 import { useAuth } from "@/lib/AuthContext";
 
 export default function Login() {
@@ -39,6 +40,10 @@ export default function Login() {
 
   const handleGoogle = () => {
     base44.auth.loginWithProvider("google", "/home");
+  };
+
+  const handleApple = () => {
+    base44.auth.loginWithProvider("apple", "/home");
   };
 
   return (
@@ -149,8 +154,17 @@ export default function Login() {
         Continue with Google
       </Button>
 
+      <Button
+        variant="outline"
+        className="w-full h-12 text-sm font-medium mt-3"
+        onClick={handleApple}
+      >
+        <AppleIcon className="w-5 h-5 mr-2" />
+        Sign in with Apple
+      </Button>
+
       <p className="text-xs text-muted-foreground text-center mt-3 leading-relaxed">
-        Google sign-in creates your account. Additional Google services are connected separately and only with your permission.
+        Google or Apple sign-in creates your account. Additional Google services are connected separately and only with your permission.
       </p>
     </AuthLayout>
   );

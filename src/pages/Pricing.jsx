@@ -3,6 +3,7 @@ import BackButton from "@/components/BackButton";
 import { useEntitlements } from "@/hooks/useEntitlements";
 import { useToast } from "@/components/ui/use-toast";
 import { base44 } from "@/api/base44Client";
+import isNativeApp from "@/lib/isNativeApp";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -35,6 +36,7 @@ const COMPARISON = [
 export default function Pricing() {
   const { entitlement, isPlus, isPremium, isPaid, reload } = useEntitlements();
   const { toast } = useToast();
+  const native = isNativeApp();
   const [checkingOut, setCheckingOut] = useState(null);
   const [canceling, setCanceling] = useState(false);
   const [promoCode, setPromoCode] = useState("");
@@ -61,6 +63,10 @@ export default function Pricing() {
   };
 
   const subscribe = async (productId) => {
+    if (native) {
+      window.open("https://ataraapp.com/pricing", "_blank", "noopener,noreferrer");
+      return;
+    }
     setCheckingOut(productId);
     try {
       const res = await base44.functions.invoke("create-checkout", { productId });
@@ -76,6 +82,10 @@ export default function Pricing() {
   const redeemCode = async () => {
     const code = promoCode.trim();
     if (!code) return;
+    if (native) {
+      window.open("https://ataraapp.com/pricing", "_blank", "noopener,noreferrer");
+      return;
+    }
     setRedeeming(true);
     try {
       const res = await base44.functions.invoke("redeem-promo-code", { code });
@@ -118,6 +128,22 @@ export default function Pricing() {
             makes it all unlimited.
           </p>
         </div>
+
+        {native && (
+          <div className="rounded-2xl bg-primary/10 border border-primary/30 p-4 flex gap-3 items-start">
+            <Sparkles className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+            <div className="text-sm text-foreground leading-relaxed">
+              <p className="font-semibold">Subscriptions are managed on our website</p>
+              <p className="text-muted-foreground mt-1">
+                To comply with App Store rules, plans are purchased outside the app. Visit{" "}
+                <a href="https://ataraapp.com/pricing" target="_blank" rel="noopener noreferrer" className="text-primary font-medium underline">
+                  ataraapp.com/pricing
+                </a>{" "}
+                in your browser, subscribe, then log back in here — your access carries over.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Plan cards */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">

@@ -49,7 +49,7 @@ export default function Footer() {
               <li><a href="#" className="text-background/60 hover:text-background text-sm transition-colors duration-200">The Four Brains</a></li>
               <li><a href="#" className="text-background/60 hover:text-background text-sm transition-colors duration-200">AI Features</a></li>
               <li><a href="#" className="text-background/60 hover:text-background text-sm transition-colors duration-200">Roadmap</a></li>
-              <li><a href="#" className="text-background/60 hover:text-background text-sm transition-colors duration-200">Pricing</a></li>
+              <li><Link to="/pricing" className="text-background/60 hover:text-background text-sm transition-colors duration-200">Pricing</Link></li>
             </ul>
           </div>
 
@@ -57,7 +57,7 @@ export default function Footer() {
           <div>
             <h4 className="font-semibold text-background text-sm mb-5 uppercase tracking-wider">Company</h4>
             <ul className="space-y-3">
-              <li><a href="#" className="text-background/60 hover:text-background text-sm transition-colors duration-200">About</a></li>
+              <li><Link to="/about" className="text-background/60 hover:text-background text-sm transition-colors duration-200">About</Link></li>
               <li><a href="#" className="text-background/60 hover:text-background text-sm transition-colors duration-200">Blog</a></li>
               <li><a href="#" className="text-background/60 hover:text-background text-sm transition-colors duration-200">Careers</a></li>
               <li><a href="#" className="text-background/60 hover:text-background text-sm transition-colors duration-200">Press</a></li>
@@ -91,9 +91,9 @@ export default function Footer() {
             Made with <Heart className="w-3.5 h-3.5 text-primary fill-primary" /> for busy minds. © 2024 BrainDump. All rights reserved.
           </p>
           <div className="flex items-center gap-5 text-sm text-background/40">
-            <a href="#" className="hover:text-background transition-colors">Privacy</a>
-            <a href="#" className="hover:text-background transition-colors">Terms</a>
-            <a href="#" className="hover:text-background transition-colors">Security</a>
+            <Link to="/privacy" className="hover:text-background transition-colors">Privacy</Link>
+            <Link to="/terms" className="hover:text-background transition-colors">Terms</Link>
+            <Link to="/privacy" className="hover:text-background transition-colors">Security</Link>
           </div>
         </div>
       </div>
