@@ -9,6 +9,7 @@ import AuthLayout from "@/components/AuthLayout";
 import GoogleIcon from "@/components/GoogleIcon";
 import AppleIcon from "@/components/AppleIcon";
 import { useAuth } from "@/lib/AuthContext";
+import { safeReturnTo } from "@/lib/authReturnTo";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -19,8 +20,10 @@ export default function Login() {
 
   useEffect(() => {
     if (isAuthenticated) {
-      const params = new URLSearchParams(window.location.search);
-      window.location.href = params.get("returnTo") || "/home";
+      // Validate returnTo before navigating: the raw param is an open redirect, and
+      // assigning a javascript: URL to location.href would execute it in the app's origin.
+      const dest = safeReturnTo();
+      window.location.href = dest === "/" ? "/home" : dest;
     }
   }, [isAuthenticated]);
 

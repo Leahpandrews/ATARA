@@ -13,6 +13,8 @@
 //  - Per-user dedup: a user who already has a paid plan is rejected, preventing the same
 //    account from redeeming multiple codes.
 //  - Generic error messages for invalid/expired/exhausted codes prevent brute-forcing.
+//  - Failed guesses are rate-limited per user (PromoAttempt): 10 failures in an hour locks
+//    redemption for an hour, so codes can't be enumerated by brute force from one account.
 //
 // The function runs as service role for PromoCode reads/updates and Entitlement writes.
 // PromoCode RLS is admin-only, so users can't enumerate codes from the client.
@@ -53,6 +55,58 @@ const GENERIC_ERROR = new Response(
   { status: 404, headers: { "Content-Type": "application/json" } }
 );
 
+// --- Brute-force protection -------------------------------------------------
+// Failed guesses are counted per user in PromoAttempt, written with the service role.
+// PromoAttempt is admin-only RLS, so a client can neither read nor reset its own counter.
+const MAX_FAILED_ATTEMPTS = 10;
+const ATTEMPT_WINDOW_MS = 60 * 60 * 1000; // guesses are counted over a rolling hour
+const LOCKOUT_MS = 60 * 60 * 1000; // lockout applied once the cap is reached
+
+const THROTTLED = new Response(
+  JSON.stringify({ error: "Too many attempts. Please try again later." }),
+  { status: 429, headers: { "Content-Type": "application/json" } }
+);
+
+function isLockedOut(row: any, now: Date): boolean {
+  return !!(row?.blocked_until && new Date(row.blocked_until).getTime() > now.getTime());
+}
+
+// Counts one failed guess and locks the user out once the window cap is reached.
+async function recordFailedAttempt(db: any, row: any, userId: string, now: Date) {
+  const windowExpired =
+    !row?.window_start || now.getTime() - new Date(row.window_start).getTime() > ATTEMPT_WINDOW_MS;
+  const attempts = (windowExpired ? 0 : row?.attempts || 0) + 1;
+  const payload = {
+    attempts,
+    window_start: windowExpired ? now.toISOString() : row.window_start,
+    blocked_until:
+      attempts >= MAX_FAILED_ATTEMPTS ? new Date(now.getTime() + LOCKOUT_MS).toISOString() : null,
+  };
+  if (row) await db.entities.PromoAttempt.update(row.id, payload);
+  else await db.entities.PromoAttempt.create({ user_id: userId, ...payload });
+}
+
+// Records a failed guess, then returns the caller's response — a throttle-write failure
+// must never mask the redemption error itself.
+async function failAttempt(db: any, row: any, userId: string, now: Date, response: Response) {
+  try {
+    await recordFailedAttempt(db, row, userId, now);
+  } catch (e) {
+    console.error("redeem-promo-code: could not record failed attempt", e);
+  }
+  return response;
+}
+
+// Clears the counter after a valid redemption.
+async function clearAttempts(db: any, row: any) {
+  if (!row) return;
+  try {
+    await db.entities.PromoAttempt.update(row.id, { attempts: 0, blocked_until: null });
+  } catch (e) {
+    console.error("redeem-promo-code: could not clear attempts", e);
+  }
+}
+
 Deno.serve(async (req: Request) => {
   try {
     if (req.method !== "POST") {
@@ -79,12 +133,25 @@ Deno.serve(async (req: Request) => {
     }
 
     const db = base44.asServiceRole;
+    const now = new Date();
+
+    // Brute-force protection: per-user failed-guess counter, persisted server-side.
+    const attemptRows = await db.entities.PromoAttempt.filter({ user_id: user.id });
+    const attempt = attemptRows?.[0] ?? null;
+    if (isLockedOut(attempt, now)) {
+      console.log("redeem-promo-code: throttled", {
+        userId: user.id,
+        blocked_until: attempt?.blocked_until,
+      });
+      return THROTTLED;
+    }
+
     const matches = await db.entities.PromoCode.filter({ code });
     const promo = matches?.[0];
 
     // Generic error for invalid/inactive codes — don't reveal whether the code exists
     if (!promo || !promo.active) {
-      return new Response(GENERIC_ERROR.body, { status: 404, headers: { "Content-Type": "application/json" } });
+      return failAttempt(db, attempt, user.id, now, GENERIC_ERROR);
     }
 
     // Per-user dedup: reject if the user already has a paid plan (plus or premium).
@@ -99,17 +166,16 @@ Deno.serve(async (req: Request) => {
     }
 
     // Redemption window — generic error (don't reveal whether the code is valid but expired)
-    const now = new Date();
     if (promo.valid_from && new Date(promo.valid_from) > now) {
-      return new Response(GENERIC_ERROR.body, { status: 404, headers: { "Content-Type": "application/json" } });
+      return failAttempt(db, attempt, user.id, now, GENERIC_ERROR);
     }
     if (promo.valid_until && new Date(promo.valid_until) < now) {
-      return new Response(GENERIC_ERROR.body, { status: 404, headers: { "Content-Type": "application/json" } });
+      return failAttempt(db, attempt, user.id, now, GENERIC_ERROR);
     }
 
     // Early rejection for clearly exhausted codes
     if (promo.max_uses > 0 && (promo.uses || 0) >= promo.max_uses) {
-      return new Response(GENERIC_ERROR.body, { status: 404, headers: { "Content-Type": "application/json" } });
+      return failAttempt(db, attempt, user.id, now, GENERIC_ERROR);
     }
 
     // Atomically claim a redemption slot — prevents TOCTOU race under concurrent requests.
@@ -122,7 +188,7 @@ Deno.serve(async (req: Request) => {
     );
     if (!claim || !claim.updated || claim.updated === 0) {
       // Race lost or code exhausted — generic error
-      return new Response(GENERIC_ERROR.body, { status: 404, headers: { "Content-Type": "application/json" } });
+      return failAttempt(db, attempt, user.id, now, GENERIC_ERROR);
     }
 
     if (promo.kind === "free_forever") {
@@ -146,6 +212,7 @@ Deno.serve(async (req: Request) => {
           usage_smart_search: 0,
         });
       }
+      await clearAttempts(db, attempt);
       console.log("redeem-promo-code: granted free_forever", { code, plan, userId: user.id });
       return new Response(JSON.stringify({ granted: true, plan }), {
         status: 200,
@@ -265,6 +332,7 @@ Deno.serve(async (req: Request) => {
         currency: product.currency,
       });
 
+      await clearAttempts(db, attempt);
       console.log("redeem-promo-code: started discounted checkout", { code, userId: user.id, checkoutSessionId });
       return new Response(JSON.stringify({ redirectUrl }), {
         status: 200,

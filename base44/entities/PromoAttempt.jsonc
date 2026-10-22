@@ -1,0 +1,50 @@
+{
+  "name": "PromoAttempt",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "The app user whose promo-code guesses are being counted."
+    },
+    "attempts": {
+      "type": "number",
+      "default": 0,
+      "description": "Failed redemption guesses inside the current window."
+    },
+    "window_start": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the current attempt-counting window began."
+    },
+    "blocked_until": {
+      "type": "string",
+      "format": "date-time",
+      "description": "While in the future, further redemption attempts are refused. Null = not locked out."
+    }
+  },
+  "required": [
+    "user_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
