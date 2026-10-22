@@ -4,6 +4,7 @@ import { useEntitlements } from "@/hooks/useEntitlements";
 import { useToast } from "@/components/ui/use-toast";
 import { base44 } from "@/api/base44Client";
 import isNativeApp from "@/lib/isNativeApp";
+import { isIOSExternalUpgradeEnabled, openInBrowser } from "@/lib/nativePlatform";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -37,6 +38,7 @@ export default function Pricing() {
   const { entitlement, isPlus, isPremium, isPaid, reload } = useEntitlements();
   const { toast } = useToast();
   const native = isNativeApp();
+  const iosExternal = isIOSExternalUpgradeEnabled();
   const [checkingOut, setCheckingOut] = useState(null);
   const [canceling, setCanceling] = useState(false);
   const [promoCode, setPromoCode] = useState("");
@@ -68,7 +70,13 @@ export default function Pricing() {
       const res = await base44.functions.invoke("create-checkout", { productId });
       const redirectUrl = res?.data?.redirectUrl;
       if (!redirectUrl) throw new Error("No checkout URL returned");
-      window.location.href = redirectUrl;
+      if (iosExternal) {
+        // U.S. iOS: the purchase must complete outside the app, in the device browser.
+        openInBrowser(redirectUrl);
+        setCheckingOut(null);
+      } else {
+        window.location.href = redirectUrl;
+      }
     } catch (e) {
       toast({ description: "Couldn't start checkout. Please try again." });
       setCheckingOut(null);
@@ -189,7 +197,7 @@ export default function Pricing() {
                 <div className="w-full h-11 rounded-full bg-primary/15 text-primary text-sm font-semibold flex items-center justify-center gap-1.5">
                   <Check className="w-4 h-4" /> Included in your plan
                 </div>
-              ) : native ? (
+              ) : native && !iosExternal ? (
                 <div className="w-full h-11 rounded-full bg-primary/10 text-primary text-sm font-semibold flex items-center justify-center">
                   ATARA Plus
                 </div>
@@ -248,7 +256,7 @@ export default function Pricing() {
                 <div className="w-full h-11 rounded-full bg-accent/20 text-accent text-sm font-semibold flex items-center justify-center gap-1.5">
                   <Check className="w-4 h-4" /> You're on ATARA Premium
                 </div>
-              ) : native ? (
+              ) : native && !iosExternal ? (
                 <div className="w-full h-11 rounded-full bg-accent/15 text-accent text-sm font-semibold flex items-center justify-center">
                   ATARA Premium
                 </div>

@@ -3,6 +3,7 @@ import { Sparkles, X } from "lucide-react";
 import { FEATURE_LABELS } from "@/lib/entitlements";
 import { useEntitlements } from "@/hooks/useEntitlements";
 import isNativeApp from "@/lib/isNativeApp";
+import { isIOSExternalUpgradeEnabled } from "@/lib/nativePlatform";
 
 // Modal shown when a free user hits a metered limit or tries a Plus-only feature.
 // Routes them to the pricing page to upgrade.
@@ -10,6 +11,7 @@ export default function UpgradeSheet({ open, onClose, feature }) {
   const navigate = useNavigate();
   const { isPlus } = useEntitlements();
   const native = isNativeApp();
+  const iosExternal = isIOSExternalUpgradeEnabled();
   if (!open) return null;
   const label = FEATURE_LABELS[feature] || "this feature";
 
@@ -48,7 +50,7 @@ export default function UpgradeSheet({ open, onClose, feature }) {
             ? `Your Plus plan includes a monthly allowance for ${label}. Upgrade to ATARA Premium for unlimited use.`
             : `Your free plan includes a monthly allowance for ${label}. Upgrade to ATARA Plus or Premium for more.`}
         </p>
-        {!native && (
+        {(!native || iosExternal) && (
           <button
             onClick={() => {
               onClose();
