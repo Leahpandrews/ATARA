@@ -10,6 +10,15 @@ import { createClientFromRequest } from "npm:@base44/sdk@0.8.52";
 
 const GMAIL_ID = "6ad26fdafaa101d7612e2549";
 
+// Collapses user-supplied text to one header-safe line: strips CR/LF and control
+// characters so a reminder title or assistant name can't inject extra RFC822 headers.
+function headerSafe(value: unknown): string {
+  return String(value ?? "")
+    .replace(/[\r\n]+/g, " ")
+    .replace(/[\u0000-\u001f\u007f]/g, "")
+    .trim();
+}
+
 export default async function (req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
@@ -75,10 +84,12 @@ export default async function (req: Request): Promise<Response> {
 </div>
 </body></html>`;
 
+        const safeTitle = headerSafe(reminder.title) || "Reminder";
+        const safeSender = headerSafe(senderName) || "Your ATARA Assistant";
         const rawEmail = [
           `To: ${gmailAddress}`,
-          `From: ${senderName} <${gmailAddress}>`,
-          `Subject: Your ATARA reminder: ${reminder.title}`,
+          `From: ${safeSender} <${gmailAddress}>`,
+          `Subject: Your ATARA reminder: ${safeTitle}`,
           "MIME-Version: 1.0",
           "Content-Type: text/html; charset=UTF-8",
           "",

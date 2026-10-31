@@ -174,8 +174,8 @@ export default function Attachments({ brainDumpId }) {
           {items.map((a) => {
             const Icon = a.kind === "link" ? Link2 : iconFor(a.name, a.content_type);
             const rawHref = a.kind === "link" ? a.link_url : a.file_url;
-            // Sanitize link URLs to http/https only; file URLs come from the app's own upload service
-            const href = a.kind === "link" ? safeLinkUrl(rawHref) : rawHref;
+            // Every anchor is validated to http/https — a stored record can't inject javascript:/data:
+            const href = safeLinkUrl(rawHref);
             const isImage = a.kind === "file" && (a.content_type?.startsWith("image/") || /\.(png|jpe?g|gif|webp)$/i.test(a.name || ""));
             return (
               <div key={a.id} className="space-y-1.5">
