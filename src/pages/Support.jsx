@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, LifeBuoy, Loader2, CheckCircle, AlertCircle, Send } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import SheetSelect from "@/components/SheetSelect";
 
 const CATEGORIES = [
   "General Question",
@@ -33,6 +34,12 @@ export default function Support() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (status === "submitting") return;
+    // Category is required — the sheet picker can't use native form validation.
+    if (!category) {
+      setError("Please choose a category.");
+      setStatus("error");
+      return;
+    }
 
     setStatus("submitting");
     setError("");
@@ -110,19 +117,13 @@ export default function Support() {
             <label className="block text-sm font-medium text-foreground mb-1.5">
               Category <span className="text-red-500">*</span>
             </label>
-            <select
+            <SheetSelect
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              required
-              className="w-full h-12 px-3 rounded-xl bg-card border border-border text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-            >
-              <option value="">Select a category…</option>
-              {CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
+              onChange={setCategory}
+              options={CATEGORIES.map((c) => ({ value: c, label: c }))}
+              placeholder="Select a category…"
+              triggerClassName="w-full rounded-xl bg-card border border-border text-sm text-foreground"
+            />
           </div>
 
           <div>

@@ -134,10 +134,11 @@ input, textarea {
   min-height: 100dvh;
 }
 
-nav, button, [role="button"], [role="tab"], img, svg {
+/* Selection is disabled only on the controls themselves. Text, images and nav areas
+   keep the system long-press menu and copy behavior. */
+button, [role="button"], [role="tab"] {
   -webkit-user-select: none;
   user-select: none;
-  -webkit-touch-callout: none;
 }
 
 .select-text, .select-text * {
