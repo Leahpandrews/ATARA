@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { Home, CalendarDays, LayoutGrid, User } from "lucide-react";
-import { getTabFromPath, getTabPath } from "@/lib/tabStack";
+import { getTabFromPath } from "@/lib/tabStack";
 
 const TABS = [
   { id: "home", label: "Home", icon: Home, rootPath: "/home" },
@@ -21,7 +21,7 @@ export default function BottomNav() {
           return (
             <Link
               key={tab.id}
-              to={isActive ? tab.rootPath : getTabPath(tab.id)}
+              to={tab.rootPath}
               aria-label={tab.label}
               className={`flex items-center justify-center w-11 h-11 rounded-xl ${
                 isActive ? "text-primary" : "text-muted-foreground"

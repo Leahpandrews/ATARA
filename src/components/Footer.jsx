@@ -44,8 +44,8 @@ export default function Footer() {
           <div>
             <h4 className="font-semibold text-background text-sm mb-5 uppercase tracking-wider">Product</h4>
             <ul className="space-y-3">
-              <li><Link to="/Features" className="text-background/60 hover:text-background text-sm transition-colors duration-200">Features</Link></li>
-              <li><Link to="/Capture" className="text-background/60 hover:text-background text-sm transition-colors duration-200">Brain Dump</Link></li>
+              <li><Link to="/" className="text-background/60 hover:text-background text-sm transition-colors duration-200">Features</Link></li>
+              <li><Link to="/capture" className="text-background/60 hover:text-background text-sm transition-colors duration-200">Brain Dump</Link></li>
               <li><a href="#" className="text-background/60 hover:text-background text-sm transition-colors duration-200">The Four Brains</a></li>
               <li><a href="#" className="text-background/60 hover:text-background text-sm transition-colors duration-200">AI Features</a></li>
               <li><a href="#" className="text-background/60 hover:text-background text-sm transition-colors duration-200">Roadmap</a></li>

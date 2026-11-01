@@ -1,13 +1,6 @@
-// Per-tab navigation state — remembers each bottom-nav tab's last path so
-// switching tabs restores the previous screen instead of always going to root.
-// Re-selecting the active tab navigates to its root (handled in BottomNav).
-
-const tabPaths = {
-  home: "/home",
-  calendar: "/calendar",
-  categories: "/categories",
-  profile: "/profile",
-};
+// Which bottom-nav tab owns a given path — used only to highlight the active tab.
+// Tab buttons always navigate to their own root path, so a remembered "last screen"
+// can never send a tab to an unrelated page (e.g. Home -> /capture).
 
 export function getTabFromPath(pathname) {
   if (pathname.startsWith("/calendar")) return "calendar";
@@ -16,16 +9,9 @@ export function getTabFromPath(pathname) {
   if (
     pathname.startsWith("/profile") ||
     pathname.startsWith("/settings") ||
-    pathname.startsWith("/pricing")
+    pathname.startsWith("/pricing") ||
+    pathname.startsWith("/usage")
   )
     return "profile";
   return "home";
-}
-
-export function getTabPath(tab) {
-  return tabPaths[tab] || `/${tab}`;
-}
-
-export function setTabPath(tab, path) {
-  tabPaths[tab] = path;
 }
