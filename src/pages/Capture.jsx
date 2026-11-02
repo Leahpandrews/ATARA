@@ -119,6 +119,7 @@ export default function Capture() {
     drive_photo_storage: false,
     default_mode: "type",
     skip_review: false,
+    enter_to_submit: false,
     default_brain: "auto",
     auto_calendar: true,
     tag_count: 3,
@@ -145,6 +146,7 @@ export default function Capture() {
           default_mode: me.capture_default_mode || "type",
           auto_organize: me.capture_auto_organize ?? false,
           skip_review: me.capture_skip_review ?? false,
+          enter_to_submit: me.capture_enter_to_submit ?? false,
           default_brain: me.capture_default_brain || "auto",
           auto_calendar: me.capture_auto_calendar ?? true,
           tag_count: me.capture_tag_count ?? 3,
@@ -549,6 +551,14 @@ export default function Capture() {
     await handleOrganize(combined);
   };
 
+  // Optional: Enter captures the thought, Shift+Enter adds a new line.
+  const handleTextKeyDown = (e) => {
+    if (!captureSettings.enter_to_submit) return;
+    if (e.key !== "Enter" || e.shiftKey || e.nativeEvent?.isComposing) return;
+    e.preventDefault();
+    handleOrganize();
+  };
+
   if (status === "processing") {
     return (
       <div className="fixed inset-0 bg-gradient-to-b from-[#fdf9ff] to-[#fbfaf7] flex flex-col items-center justify-center z-50 px-6 overflow-hidden">
@@ -890,6 +900,7 @@ export default function Capture() {
                 ref={textAreaRef}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
+                onKeyDown={handleTextKeyDown}
                 placeholder="Add a note about this photo (optional)..."
                 className="w-full h-20 bg-transparent text-foreground text-base placeholder:text-muted-foreground/50 resize-none outline-none leading-relaxed pr-10"
               />
@@ -943,6 +954,7 @@ export default function Capture() {
                 ref={textAreaRef}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
+                onKeyDown={handleTextKeyDown}
                 placeholder="Add a note about this file (optional)..."
                 className="w-full h-20 bg-transparent text-foreground text-base placeholder:text-muted-foreground/50 resize-none outline-none leading-relaxed pr-10"
               />
@@ -955,6 +967,7 @@ export default function Capture() {
               ref={textAreaRef}
               value={text}
               onChange={(e) => setText(e.target.value)}
+              onKeyDown={handleTextKeyDown}
               placeholder="Whatever's taking up space in your brain right now... an idea, a reminder, a funny thing your kid said, a project you want to start..."
               className="w-full h-48 bg-transparent text-foreground text-lg placeholder:text-muted-foreground/50 resize-none outline-none leading-relaxed pr-10"
               autoFocus

@@ -41,6 +41,7 @@ const archiveOptions = [
 
 const defaults = {
   default_mode: "type",
+  enter_to_submit: false,
   auto_organize: false,
   skip_review: false,
   default_category: "",
@@ -67,6 +68,7 @@ export default function SettingsCapture() {
           default_mode: me.capture_default_mode || "type",
           auto_organize: me.capture_auto_organize ?? false,
           skip_review: me.capture_skip_review ?? false,
+          enter_to_submit: me.capture_enter_to_submit ?? false,
           default_category: me.capture_default_category || "",
           voice_language: me.capture_voice_language || "en-US",
           photo_quality: me.capture_photo_quality || "compressed",
@@ -109,6 +111,7 @@ export default function SettingsCapture() {
         capture_default_mode: settings.default_mode,
         capture_auto_organize: settings.auto_organize,
         capture_skip_review: settings.skip_review,
+        capture_enter_to_submit: settings.enter_to_submit,
         capture_default_category: settings.default_category,
         capture_voice_language: settings.voice_language,
         capture_photo_quality: settings.photo_quality,
@@ -169,6 +172,13 @@ export default function SettingsCapture() {
             description="Save captures immediately without a confirmation screen."
             checked={settings.skip_review}
             onChange={(v) => update("skip_review", v)}
+          />
+
+          <SettingToggleRow
+            title="Enter to Capture"
+            description="Press Enter to capture your thought instead of tapping the button. Use Shift+Enter for a new line."
+            checked={settings.enter_to_submit}
+            onChange={(v) => update("enter_to_submit", v)}
           />
         </SettingCard>
 
