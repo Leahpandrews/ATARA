@@ -598,7 +598,7 @@ export default function Capture() {
 
         {/* mosaic assembling — the organizing visual */}
         <video
-          src="https://media.base44.com/videos/public/6a3ff10ead88517a2b22c5c8/9fa7a8e7c_Video.MP4"
+          src="https://base44.app/api/apps/6a3ff10ead88517a2b22c5c8/files/mp/public/6a3ff10ead88517a2b22c5c8/c2ff1e11f_atara-mosaic-settling.mp4"
           autoPlay
           loop
           muted
