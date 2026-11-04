@@ -191,7 +191,10 @@ export default function ThoughtDetail() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <div className="flex items-center justify-between px-5 h-14 sticky top-0 bg-background/80 backdrop-blur-xl z-20">
+      <div
+        className="flex items-center justify-between px-5 min-h-14 sticky top-0 bg-background/80 backdrop-blur-xl z-20"
+        style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
+      >
         <button onClick={() => navigate(-1)} className="w-10 h-10 flex items-center justify-center">
           <ArrowLeft className="w-5 h-5 text-foreground" />
         </button>
@@ -380,7 +383,10 @@ export default function ThoughtDetail() {
         )}
       </div>
 
-      <div className="fixed bottom-0 inset-x-0 bg-background/90 backdrop-blur-xl border-t border-border/30 px-5 py-4 z-30">
+      <div
+        className="fixed bottom-0 inset-x-0 bg-background/90 backdrop-blur-xl border-t border-border/30 px-5 pt-4 z-30"
+        style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom, 0px))" }}
+      >
         <div className="flex gap-3 max-w-md mx-auto">
           {editMode ? (
             <>

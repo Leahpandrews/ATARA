@@ -3,7 +3,13 @@ import { LogoA } from "@/components/brand/BrandLogos";
 export default function OnboardingShell({ step, total, title, subtitle, children }) {
   return (
     <div className="min-h-screen bg-background flex justify-center">
-      <div className="w-full max-w-md min-h-screen flex flex-col px-5 pt-8 pb-8">
+      <div
+        className="w-full max-w-md min-h-screen flex flex-col px-5"
+        style={{
+          paddingTop: "calc(2rem + env(safe-area-inset-top, 0px))",
+          paddingBottom: "calc(2rem + env(safe-area-inset-bottom, 0px))",
+        }}
+      >
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-2">
             <div className="w-9 h-9 rounded-2xl bg-primary/10 flex items-center justify-center">
