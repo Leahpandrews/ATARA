@@ -831,7 +831,7 @@ export default function Capture() {
         </button>
       </div>
 
-      <div className="flex-1 px-5">
+      <div className="px-5">
         <h1 className="text-2xl font-bold text-foreground mb-1">What's on your mind?</h1>
         <p className="text-sm text-muted-foreground mb-5">Just get your thoughts out...{aiName} will handle the rest!</p>
 
@@ -977,7 +977,7 @@ export default function Capture() {
         )}
         </div>
 
-        <div className="px-5 pb-6">
+        <div className="px-5 pb-6 pt-3">
         <button
           onClick={handleOrganize}
           disabled={!text.trim() && !photoUrl && !fileUrl}
