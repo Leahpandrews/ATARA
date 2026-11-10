@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Save to ATARA</title>
+    <style>
+      :root {
+        --ink: #14293d;
+        --muted: #4b6681;
+        --ivory: #f2eade;
+        --card: #f9f5ec;
+        --terra: #ca947d;
+        --line: #e3d9c8;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        width: 340px;
+        font: 14px/1.45 Inter, system-ui, -apple-system, sans-serif;
+        color: var(--ink);
+        background: var(--ivory);
+      }
+      header {
+        padding: 14px 16px 10px;
+        border-bottom: 1px solid var(--line);
+      }
+      header h1 {
+        margin: 0;
+        font: 600 14px/1 Newsreader, Georgia, serif;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      main { padding: 14px 16px 16px; }
+      .hidden { display: none; }
+      p { margin: 0 0 10px; }
+      .muted { color: var(--muted); }
+      .page {
+        border: 1px solid var(--line);
+        background: var(--card);
+        border-radius: 12px;
+        padding: 10px;
+        margin-bottom: 12px;
+      }
+      .page strong {
+        display: block;
+        font-size: 13px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .page span { font-size: 12px; color: var(--muted); word-break: break-all; }
+      .highlight {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px dashed var(--line);
+        max-height: 90px;
+        overflow: auto;
+        font-size: 13px;
+        font-style: italic;
+      }
+      textarea {
+        width: 100%;
+        min-height: 68px;
+        resize: vertical;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px;
+        font: inherit;
+        color: var(--ink);
+        background: #fff;
+      }
+      button {
+        width: 100%;
+        margin-top: 10px;
+        padding: 11px 14px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--terra);
+        color: var(--ink);
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      button[disabled] { opacity: 0.55; cursor: default; }
+      button.secondary {
+        background: transparent;
+        border: 1px solid var(--line);
+        font-weight: 500;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .status { margin-top: 10px; font-size: 13px; min-height: 18px; }
+      .status.ok { color: #41603a; }
+      .status.err { color: #a33c2e; }
+    </style>
+  </head>
+  <body>
+    <header><h1>Atara</h1></header>
+    <main>
+      <div id="view-connect" class="hidden">
+        <p class="muted">Save any page, its highlight and a note to your ATARA inbox.</p>
+        <p class="muted">
+          Connect once — you'll sign in on ataraapp.com and this extension links itself. Nothing to paste.
+        </p>
+        <button id="connect">Connect to ATARA</button>
+        <div id="connect-status" class="status"></div>
+      </div>
+
+      <div id="view-save" class="hidden">
+        <div class="page">
+          <strong id="page-title">Untitled page</strong>
+          <span id="page-url"></span>
+          <div id="highlight" class="highlight hidden"></div>
+        </div>
+        <textarea id="note" placeholder="Add a note (optional)"></textarea>
+        <button id="save">Save to inbox</button>
+        <button id="disconnect" class="secondary">Disconnect <span id="email"></span></button>
+        <div id="save-status" class="status"></div>
+      </div>
+
+      <div id="view-busy" class="hidden">
+        <p class="muted" id="busy-text">Working…</p>
+      </div>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

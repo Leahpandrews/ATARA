@@ -1,0 +1,54 @@
+{
+  "name": "ExtensionLink",
+  "type": "object",
+  "properties": {
+    "challenge_hash": {
+      "type": "string",
+      "description": "SHA-256 of the pairing challenge the extension generated. Used to look the link up on claim."
+    },
+    "token": {
+      "type": "string",
+      "description": "The signed-in user's session token, handed to their own extension. Deleted the moment it is claimed (or after expiry), never exposed to any app user."
+    },
+    "user_id": {
+      "type": "string",
+      "description": "The app user who approved this pairing."
+    },
+    "user_email": {
+      "type": "string",
+      "description": "Email shown in the extension so the user can confirm which account is connected."
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Pairing links stop being claimable shortly after they are created."
+    }
+  },
+  "required": [
+    "challenge_hash",
+    "token",
+    "user_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
