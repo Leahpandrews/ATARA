@@ -52,6 +52,7 @@ const Usage = lazy(() => import('./pages/Usage'));
 const ThankYou = lazy(() => import('./pages/ThankYou'));
 const Landing = lazy(() => import('./pages/Landing'));
 const ImportAI = lazy(() => import('./pages/ImportAI'));
+const ConnectExtension = lazy(() => import('./pages/ConnectExtension'));
 
 const AuthenticatedApp = () => {
   const { isAuthenticated, isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -96,6 +97,7 @@ const AuthenticatedApp = () => {
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
       <Route element={<AnimatedOutlet />}>
         <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="/connect-extension" element={<ConnectExtension />} />
         <Route path="/thought/:id" element={<ThoughtDetail />} />
       </Route>
       <Route element={<Layout />}>

@@ -17,6 +17,7 @@ export const CAPTURE_SOURCES = [
   "ios_control_center",
   "ios_widget",
   "share_sheet",
+  "chrome_extension",
   "android_assistant",
   "android_app_action",
   "android_quick_settings",

@@ -16,6 +16,7 @@ import {
   Zap,
   CheckCircle2,
   Globe,
+  Chrome,
   ChevronRight,
 } from "lucide-react";
 
@@ -98,6 +99,28 @@ export default function AddAtaraEverywhere() {
           </span>
           .
         </p>
+
+        <div className="p-4 rounded-2xl bg-card border border-border/30 shadow-sm">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
+              <Chrome className="w-5 h-5 text-primary" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-foreground">Chrome Extension</p>
+              <p className="text-sm text-muted-foreground">Save a page, its highlight and a note to your inbox.</p>
+            </div>
+          </div>
+          <Link
+            to="/connect-extension"
+            className="w-full h-12 rounded-full bg-primary text-primary-foreground font-semibold flex items-center justify-center"
+          >
+            Connect Chrome extension
+          </Link>
+          <p className="text-sm text-muted-foreground mt-2">
+            Install the extension first, then press Connect inside it — it links to your account
+            automatically, with nothing to copy or paste.
+          </p>
+        </div>
 
         <div className="p-4 rounded-2xl bg-card border border-border/30 shadow-sm">
           <div className="flex items-center gap-3 mb-2">
